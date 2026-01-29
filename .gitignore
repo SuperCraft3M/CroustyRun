@@ -1,0 +1,52 @@
+# --- PyCharm ---
+.idea/
+*.iml
+
+# --- Environnements virtuels ---
+.venv/
+venv/
+ENV/
+env/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Fichiers de logs
+*.log
+
+# Fichiers de config/credentials local
+*.env
+.env.*
+
+# Fichiers de builds et distributions
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Tests / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+coverage.xml
+.pytest_cache/
+
+# Caches divers
+.cache/
+.mypy_cache/
+.pytype/
+.pyre/
+.dmypy.json
+
+# Systèmes d'OS
+.DS_Store
+Thumbs.db
+
+# Autres outils
+pip-wheel-metadata/
