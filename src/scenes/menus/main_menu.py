@@ -1,27 +1,33 @@
-import pygame
 import os
 from src.scenes.scene import Scene
+from src.utils.functions import *
 
 class MainMenu(Scene):
     def __init__(self, game):
         super().__init__(game)
-        # Charger l'image du bouton
-        self.start_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.jpg")).convert()
-        self.infos_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.jpg")).convert()
-        self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.jpg")).convert()
 
-        # Redimensionner les images
-        button_width = 300
-        button_height = 100
-        self.start_button_img = pygame.transform.scale(self.start_button_img, (button_width, button_height))
-        self.infos_button_img = pygame.transform.scale(self.infos_button_img, (button_width, button_height))
-        self.quit_button_img = pygame.transform.scale(self.quit_button_img, (button_width, button_height))
+        # Paramètres de positionnement par défaut
+        center_x = self.game.screen_width / 2
+        screen_height = pygame.display.get_surface().get_height()
+
+        # Charger les éléments de fond
+        self.background_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")).convert()
+        self.ground = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "ground.png")).convert_alpha()
+
+        # Charger l'image du
+        # convert_alpha() est utilisé pour les images avec transparence, comme les boutons, afin de préserver les zones transparentes [CONSOMME PLUS DE PROCESSEUR]
+        self.start_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
+        self.infos_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
+        self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
+
+        # Position des éléments de fond
+        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
+        self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
 
         # Positions des boutons
-        center_x = self.game.screen_width / 2
-        self.start_button_rect = self.start_button_img.get_rect(center=(center_x, self.game.screen_height / 2 - 120))
-        self.options_button_rect = self.infos_button_img.get_rect(center=(center_x, self.game.screen_height / 2))
-        self.quit_button_rect = self.quit_button_img.get_rect(center=(center_x, self.game.screen_height / 2 + 120))
+        self.quit_button_rect = self.quit_button_img.get_rect(midbottom=(center_x, self.game.screen_height - 50))
+        self.options_button_rect = self.infos_button_img.get_rect(midbottom=(center_x, self.quit_button_rect.top - 20))
+        self.start_button_rect = self.start_button_img.get_rect(midbottom=(center_x, self.options_button_rect.top - 20))
 
 
     def handle_events(self, event):
@@ -32,11 +38,13 @@ class MainMenu(Scene):
                 # self.game.change_scene("options_menu") # TODO: Implement options scene
                 print("Options button clicked")
             elif self.quit_button_rect.collidepoint(event.pos):
-                self.game.quit()
+                quit_game()
 
 
     def draw(self, screen):
-        screen.fill((0, 0, 0))
+        screen.blit(self.background_img, self.background_rect)
+        screen.blit(self.ground, self.ground_rect)
+
         screen.blit(self.start_button_img, self.start_button_rect)
         screen.blit(self.infos_button_img, self.options_button_rect)
         screen.blit(self.quit_button_img, self.quit_button_rect)
