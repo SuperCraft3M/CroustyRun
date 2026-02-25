@@ -1,10 +1,12 @@
 import os
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
-from scenes.menus.main_menu import MainMenu
-from scenes.cutscenes.intro import IntroCutscene
-from scenes.menus.pause_menu import PauseMenu
-from scenes.levels.level1 import Level1
-from utils.functions import *
+
+from src.scenes.menus.DevModeScene import DevModeScene
+from src.scenes.menus.main_menu import MainMenu
+from src.scenes.cutscenes.intro import IntroCutscene
+from src.scenes.menus.pause_menu import PauseMenu
+from src.scenes.levels.level1 import Level1
+from src.utils.functions import *
 
 
 class Game:
@@ -31,7 +33,9 @@ class Game:
 
         self.clock = pygame.time.Clock()
         self.current_scene = None
+        self.scenes = {} # On ajout l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
         self.scenes = {
+            "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
             "intro_cutscene": IntroCutscene(self),
             "level1": Level1(self),

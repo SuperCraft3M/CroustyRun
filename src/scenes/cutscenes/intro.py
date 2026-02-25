@@ -37,3 +37,4 @@ class IntroCutscene(Scene):
         if self.current_message_index < len(self.messages):
             text, position = self.messages[self.current_message_index]
             self.textbox.draw(screen, text, position)
+

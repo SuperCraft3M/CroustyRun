@@ -38,3 +38,4 @@ class TextBox:
         text_rect = text_surface.get_rect(center=box_rect.center)
         screen.blit(text_surface, text_rect)
 
+

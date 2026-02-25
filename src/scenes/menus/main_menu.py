@@ -1,10 +1,15 @@
 import os
+
+from src.config import isDevMode
 from src.scenes.scene import Scene
 from src.utils.functions import *
 
 class MainMenu(Scene):
     def __init__(self, game):
         super().__init__(game)
+
+        # Initialisation de la police
+        self.font = pygame.font.Font(None, 36)
 
         # Paramètres de positionnement par défaut
         center_x = self.game.screen_width / 2
@@ -30,6 +35,12 @@ class MainMenu(Scene):
         self.start_button_rect = self.start_button_img.get_rect(midbottom=(center_x, self.options_button_rect.top - 20))
 
 
+        # Elements du DEVMODE
+        if isDevMode:
+            self.dev_mode_text = self.font.render("DEVMODE", True, (255, 0, 0))
+            self.dev_mode_rect = self.dev_mode_text.get_rect(topright=(self.game.screen_width - 10, 10))
+
+
     def handle_events(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.start_button_rect.collidepoint(event.pos):
@@ -39,6 +50,9 @@ class MainMenu(Scene):
                 print("Options button clicked")
             elif self.quit_button_rect.collidepoint(event.pos):
                 quit_game()
+            # DEVMODE : Scene de choix automatique de la scene
+            elif self.dev_mode_rect.collidepoint(event.pos):
+                self.game.change_scene("devModeScene")
 
 
     def draw(self, screen):
@@ -48,3 +62,6 @@ class MainMenu(Scene):
         screen.blit(self.start_button_img, self.start_button_rect)
         screen.blit(self.infos_button_img, self.options_button_rect)
         screen.blit(self.quit_button_img, self.quit_button_rect)
+
+        if isDevMode:
+            screen.blit(self.dev_mode_text, self.dev_mode_rect)
