@@ -1,7 +1,7 @@
 import os
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
 
-from src.scenes.menus.DevModeScene import DevModeScene
+from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
@@ -27,13 +27,13 @@ class Game:
         self.screen = pygame.display.set_mode((self.screen_width, self.screen_height))
         pygame.display.set_caption("CroustyRun")
 
-        # Ton chargement d'icône actuel
+        # Chargement de l'icone dans la window en haut
         icon_path = os.path.join(os.path.dirname(__file__), "..", "assets", "elements", "luckyCrousty.png")
         pygame.display.set_icon(pygame.image.load(icon_path).convert_alpha())
 
         self.clock = pygame.time.Clock()
         self.current_scene = None
-        self.scenes = {} # On ajout l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
+        self.scenes = {} # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
         self.scenes = {
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),

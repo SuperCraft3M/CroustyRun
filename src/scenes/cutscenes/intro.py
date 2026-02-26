@@ -16,6 +16,7 @@ class IntroCutscene(Scene):
         self.timer = 3 * 60 # 3 secondes par message
 
     def handle_events(self, event):
+        super().handle_events(event)
         # Passer au message suivant avec un clic de souris
         if event.type == pygame.MOUSEBUTTONDOWN:
             self.next_message()
@@ -37,4 +38,6 @@ class IntroCutscene(Scene):
         if self.current_message_index < len(self.messages):
             text, position = self.messages[self.current_message_index]
             self.textbox.draw(screen, text, position)
+
+        super().draw(screen)
 
