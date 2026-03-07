@@ -1,0 +1,214 @@
+import os
+import pygame
+from src.config import GRAVITY
+
+FPS = 60
+JUMP_VELOCITY = -14
+MOVE_SPEED = 5
+GRAVITY_ACCEL = 0.55
+
+class Player:
+    def __init__(self, start_x, ground_y):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        self.images = [
+            pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
+        ]
+
+        self.rect = self.images[0].get_rect(bottomleft=(start_x, ground_y))
+
+        # Animation
+        self.animation_index = 0
+        self.current_image = self.images[0]
+        self.animation_timer = 0
+        self.animation_delay = 8
+        self.last_direction = 1
+
+        # Touches
+        self.pressed_keys = []
+        self.space_pressed = False
+
+        # Physique
+        self.velocity_y = 0
+        self.on_ground = False
+        self.is_jumping = False
+
+        # Échelle
+        self.climbing = False  # True = joueur accroché à une échelle
+
+    def handle_events(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key in [pygame.K_d, pygame.K_RIGHT, pygame.K_q, pygame.K_LEFT]:
+                if event.key not in self.pressed_keys:
+                    self.pressed_keys.append(event.key)
+            if event.key == pygame.K_SPACE:
+                self.space_pressed = True
+        elif event.type == pygame.KEYUP:
+            if event.key in self.pressed_keys:
+                self.pressed_keys.remove(event.key)
+            if event.key == pygame.K_SPACE:
+                self.space_pressed = False
+
+    def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None):
+        if solid_rects is None:
+            solid_rects = []
+        if ladder_rects is None:
+            ladder_rects = []
+        if top_platforms is None:
+            top_platforms = []
+
+        keys = pygame.key.get_pressed()
+        wants_up   = keys[pygame.K_z] or keys[pygame.K_UP]
+        wants_down = keys[pygame.K_s] or keys[pygame.K_DOWN]
+
+        all_solids = list(solid_rects)
+        if ground_rect:
+            all_solids.append(ground_rect)
+
+        # Solides sans les top_platforms (utilisés pendant la descente d'échelle)
+        solids_no_top = [s for s in all_solids if s not in top_platforms]
+
+        current_ladder = self._get_current_ladder(ladder_rects)
+        on_ladder = current_ladder is not None
+        ladder_to_descend = self._get_ladder_to_descend(ladder_rects)
+
+        # ----------------------------------------------------------------
+        # LOGIQUE ESCALADE
+        # ----------------------------------------------------------------
+        if self.climbing:
+            if not on_ladder:
+                self.climbing = False
+            else:
+                self.is_jumping = False
+                self.velocity_y = 0
+
+                if wants_up:
+                    self.rect.y -= 3
+                elif wants_down:
+                    # En descente, ignorer les top_platforms pour ne pas être bloqué
+                    test = self.rect.move(0, 3)
+                    blocked = any(test.colliderect(s) for s in solids_no_top)
+                    if not blocked:
+                        self.rect.y += 3
+                # Aucune touche → figé
+
+        elif on_ladder and wants_up:
+            self.climbing = True
+            self.velocity_y = 0
+            self.is_jumping = False
+            self.rect.y -= 3
+
+        elif ladder_to_descend is not None and wants_down and self.on_ground:
+            # Descente depuis le top_platform : on entre dans l'échelle en ignorant le top_platform
+            self.climbing = True
+            self.velocity_y = 0
+            self.is_jumping = False
+            self.rect.y += 4  # Passer sous le top_platform
+
+        # ----------------------------------------------------------------
+        # SAUT
+        # ----------------------------------------------------------------
+        if self.space_pressed and self.on_ground and not self.climbing:
+            self.velocity_y = JUMP_VELOCITY
+            self.is_jumping = True
+            self.on_ground = False
+
+        # ----------------------------------------------------------------
+        # GRAVITÉ
+        # ----------------------------------------------------------------
+        if not self.climbing:
+            self.velocity_y += GRAVITY_ACCEL
+            self.rect.y += int(self.velocity_y)
+
+        # ----------------------------------------------------------------
+        # COLLISIONS VERTICALES
+        # Pendant la descente d'échelle, ignorer les top_platforms
+        # ----------------------------------------------------------------
+        collision_solids = solids_no_top if (self.climbing and wants_down) else all_solids
+
+        self.on_ground = False
+        for solid in collision_solids:
+            if self.rect.colliderect(solid):
+                if self.velocity_y >= 0 and self.rect.bottom - int(self.velocity_y) <= solid.top + 6:
+                    self.rect.bottom = solid.top
+                    self.velocity_y = 0
+                    self.on_ground = True
+                    self.is_jumping = False
+                elif self.velocity_y < 0:
+                    self.rect.top = solid.bottom
+                    self.velocity_y = 0
+
+        # ----------------------------------------------------------------
+        # DÉPLACEMENT HORIZONTAL
+        # ----------------------------------------------------------------
+        if self.pressed_keys:
+            key = self.pressed_keys[-1]
+            if key in [pygame.K_d, pygame.K_RIGHT]:
+                self._move_horizontal(1, all_solids)
+            elif key in [pygame.K_q, pygame.K_LEFT]:
+                self._move_horizontal(-1, all_solids)
+
+        if self.rect.left < 0:
+            self.rect.left = 0
+
+        self._update_animation()
+
+    # ----------------------------------------------------------------
+    # HELPERS
+    # ----------------------------------------------------------------
+
+    def _get_current_ladder(self, ladder_rects):
+        """
+        Retourne l'échelle que le joueur chevauche (centre X du joueur dans
+        la largeur de l'échelle ET chevauchement vertical), ou None.
+        """
+        player_center_x = self.rect.centerx
+        for lr in ladder_rects:
+            # Le centre horizontal du joueur doit être dans la largeur de l'échelle
+            if lr.left <= player_center_x <= lr.right:
+                # Le joueur doit chevaucher verticalement l'échelle
+                if self.rect.bottom > lr.top and self.rect.top < lr.bottom:
+                    return lr
+        return None
+
+    def _get_ladder_to_descend(self, ladder_rects):
+        """
+        Retourne une échelle dont le top est juste sous les pieds du joueur
+        (le joueur se tient sur son top_platform et peut initier la descente).
+        """
+        player_center_x = self.rect.centerx
+        for lr in ladder_rects:
+            if lr.left <= player_center_x <= lr.right:
+                if abs(self.rect.bottom - lr.top) <= 8:
+                    return lr
+        return None
+
+    def _move_horizontal(self, direction, all_solids):
+        self.rect.x += MOVE_SPEED * direction
+        self.last_direction = direction
+
+        for solid in all_solids:
+            if self.rect.colliderect(solid):
+                if direction == 1:
+                    self.rect.right = solid.left
+                else:
+                    self.rect.left = solid.right
+
+        if self.rect.left < 0:
+            self.rect.left = 0
+
+        self.animation_timer += 1
+        if self.animation_timer >= self.animation_delay:
+            self.animation_timer = 0
+            self.animation_index = (self.animation_index + 1) % 3
+            img = self.images[self.animation_index]
+            self.current_image = img if direction == 1 else pygame.transform.flip(img, True, False)
+
+    def _update_animation(self):
+        pass  # L'image reste sur la dernière frame (dynamique)
+
+    def draw(self, screen, offset_x=0):
+        temp_rect = self.rect.move(-offset_x, 0)
+        screen.blit(self.current_image, temp_rect)
+

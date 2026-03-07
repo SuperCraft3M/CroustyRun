@@ -1,0 +1,95 @@
+import os
+import pygame
+
+# Chemin de base vers les assets
+_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+
+# Cache d'images pour ne charger chaque image qu'une seule fois
+_image_cache = {}
+
+def _load(filename):
+    if filename not in _image_cache:
+        _image_cache[filename] = pygame.image.load(
+            os.path.join(_ASSETS, filename)
+        ).convert_alpha()
+    return _image_cache[filename]
+
+
+class Ladder:
+    """Échelle : le joueur peut monter (Z/↑) et descendre (S/↓).
+    is_top=True  → génère un top_platform solide au sommet (échelle la plus haute).
+    is_top=False → pas de top_platform (sections intermédiaires traversables).
+    """
+
+    def __init__(self, x, bottom_y, is_top=False):
+        self.image = _load("ladder.png")
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        self.is_top = is_top
+        # Plateforme solide au sommet uniquement pour l'échelle la plus haute
+        if is_top:
+            self.top_platform = pygame.Rect(self.rect.left, self.rect.top, self.rect.width, 5)
+        else:
+            self.top_platform = None
+
+    def draw(self, screen, camera_offset_x=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+
+
+class Obstacle:
+    """Bloc indestructible : solide sur tous les côtés."""
+
+    def __init__(self, x, bottom_y):
+        self.image = _load("block_unbreakable.png")
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+
+
+class Brick:
+    """Brique de plateforme (version 1 ou 2)."""
+
+    def __init__(self, x, bottom_y, version=1):
+        filename = "brickV1.png" if version == 1 else "brickV2.png"
+        self.image = _load(filename)
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+
+
+class LuckyCrousty:
+    """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
+
+    def __init__(self, x, bottom_y):
+        self.image = _load("luckyCrousty.png")
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+
+
+def build_solid_rects(elements):
+    """
+    Retourne la liste de tous les rects solides.
+    Les Ladder ne sont PAS solides (traversables) sauf leur top_platform si is_top=True.
+    """
+    rects = []
+    for el in elements:
+        if isinstance(el, Ladder):
+            if el.top_platform is not None:
+                rects.append(el.top_platform)
+        else:
+            rects.append(el.rect)
+    return rects
+
+
+def build_top_platforms(elements):
+    """Retourne la liste des top_platform des échelles (pour les exclure lors de la descente)."""
+    return [el.top_platform for el in elements if isinstance(el, Ladder) and el.top_platform is not None]
+
+
+def build_ladder_rects(elements):
+    """Retourne la liste des rects d'échelles (pour la détection de climbing)."""
+    return [el.rect for el in elements if isinstance(el, Ladder)]
+
