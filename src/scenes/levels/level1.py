@@ -9,6 +9,9 @@ class Level1(Scene):
         super().__init__(game)
         self.font = pygame.font.Font(None, 36)
 
+        # Définir la longueur du niveau
+        self.level_width = 3000
+
         # Paramètres de positionnement par défaut
         screen_height = pygame.display.get_surface().get_height()
 
@@ -26,13 +29,23 @@ class Level1(Scene):
         # Initialisation du personnage avec sa position de départ
         self.player = Player(start_x=50, ground_y=self.ground_rect.top)
 
+        # Définit le décalage de la caméra
+        self.camera_offset_x = 0
+
     def draw(self, screen):
+
         # Affichage du décor
         screen.blit(self.background_img, self.background_rect)
-        screen.blit(self.ground, self.ground_rect)
+
+        ground_width = self.ground.get_width()
+        for x in range(0, self.level_width, ground_width):
+            temp_ground_rect = self.ground_rect.copy()
+            temp_ground_rect.x = x - self.camera_offset_x
+
+            screen.blit(self.ground, temp_ground_rect)
 
         # Affichage du joueur
-        self.player.draw(screen)
+        self.player.draw(screen, self.camera_offset_x)
 
         # Affichage des éléments parent (ex: Bouton Dev Mode)
         super().draw(screen)
@@ -45,3 +58,10 @@ class Level1(Scene):
     def update(self):
         # On met à jour la logique du joueur
         self.player.update()
+        if self.player.rect.right > self.level_width:
+            self.player.rect.right = self.level_width
+        # Mise a jour du mouvement de la caméra
+        self.camera_offset_x = max(0,
+                                   min(self.player.rect.centerx - (self.game.screen_width / 2), self.level_width - self.game.screen_width)
+                                   )
+

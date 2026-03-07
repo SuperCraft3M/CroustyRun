@@ -73,6 +73,7 @@ class Player:
                 # Inverse l'image horizontalement pour la gauche
                 self.current_image = pygame.transform.flip(img, True, False)
 
-    def draw(self, screen):
+    def draw(self, screen, offset_x=0):
         """Dessine le joueur sur l'écran."""
-        screen.blit(self.current_image, self.rect)
+        temp_rect = self.rect.move(-offset_x, 0)
+        screen.blit(self.current_image, temp_rect)
