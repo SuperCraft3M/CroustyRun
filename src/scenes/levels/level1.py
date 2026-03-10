@@ -39,8 +39,11 @@ class Level1(Scene):
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
-            MobilePlatform(x=1300,  bottom_y=ground_y - 50, type_mouvement="horizontale", cible=1900),
         ]
+        platform_solids = build_solid_rects(self.elements)
+        mobile_platform = MobilePlatform(x=500, all_solids=platform_solids, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900)
+        self.elements.append(mobile_platform)
+
 
         # --- Listes de collision construites automatiquement ---
         self.solid_rects = self.ground_tiles + build_solid_rects(self.elements)
