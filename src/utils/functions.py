@@ -1,6 +1,5 @@
 import pygame
 import sys
-import os
 
 def quit_game():
     """Ferme proprement le jeu et le système."""
@@ -18,28 +17,28 @@ def draw_dev_mode_button(screen, font):
     return None
 
 class timer :
-    def __init__(o, filename="timer.json"):
-        o.start_time = 0
-        o.accumulated_time = 0
-        o.running = False
-        o.filename = filename
+    def __init__(self, filename="timer.json"):
+        self.start_time = 0
+        self.accumulated_time = 0
+        self.running = False
+        self.filename = filename
 
-    def start(o):
-        if not o.running :
-            o.start_time = pygame.time.get_ticks()
-            o.running = True
+    def start(self):
+        if not self.running :
+            self.start_time = pygame.time.get_ticks()
+            self.running = True
 
-    def pause(o):
-        if o.running:
-            o.accumulated_time += pygame.time.get_ticks() - o.start_time
-            o.running = False
+    def pause(self):
+        if self.running:
+            self.accumulated_time += pygame.time.get_ticks() - self.start_time
+            self.running = False
 
-    def time_now(o):
-        if o.running:
-            return o.accumulated_time + (pygame.time.get_ticks() - o.start_time)
-        return o.accumulated_time
+    def time_now(self):
+        if self.running:
+            return self.accumulated_time + (pygame.time.get_ticks() - self.start_time)
+        return self.accumulated_time
 
-    def afficher_temps(screen, timer, police, taille_screen, show=1):
+    def afficher_temps(self, screen, timer, police, taille_screen, show=1):
         if show == 1:
             temps_ms = timer.time_now()
             temps_sec = temps_ms // 1000
