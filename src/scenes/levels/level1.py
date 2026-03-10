@@ -1,6 +1,9 @@
-from src.scenes.scene import Scene
+import pygame
+import os
+from src.scenes.scene import *
 from src.components.player import Player
 from src.components.game_elements import *
+from src.utils.functions import *
 
 
 class Level1(Scene):
@@ -11,7 +14,6 @@ class Level1(Scene):
         self.level_width = 3000
         screen_height = pygame.display.get_surface().get_height()
 
-        # --- Fond ---
         self.background_img = pygame.image.load(
             os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")).convert()
         self.ground = pygame.image.load(
@@ -20,7 +22,6 @@ class Level1(Scene):
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
         self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
 
-        # --- Sol : rects de collision pour chaque tuile répétée ---
         ground_tile_w = self.ground.get_width()
         ground_tile_h = self.ground.get_height()
         self.ground_tiles = [
@@ -28,7 +29,6 @@ class Level1(Scene):
             for x in range(0, self.level_width, ground_tile_w)
         ]
 
-        # --- Éléments de gameplay instanciés ---
         ground_y = self.ground_rect.top
         self.elements = [
             Ladder(x=300, bottom_y=ground_y,           is_top=False),
@@ -40,36 +40,36 @@ class Level1(Scene):
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
         ]
 
-        # --- Listes de collision construites automatiquement ---
         self.solid_rects = self.ground_tiles + build_solid_rects(self.elements)
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
-        # --- Joueur ---
         self.player = Player(start_x=50, ground_y=ground_y)
 
-        # --- Caméra ---
         self.camera_offset_x = 0
 
+    def enter(self):
+        self.game.timer.start()
+
+    def exit(self):
+        self.game.timer.pause()
+
     def draw(self, screen):
-        # Fond
         screen.blit(self.background_img, self.background_rect)
 
-        # Sol en tuiles
         ground_width = self.ground.get_width()
         for x in range(0, self.level_width, ground_width):
             temp_rect = self.ground_rect.copy()
             temp_rect.x = x - self.camera_offset_x
             screen.blit(self.ground, temp_rect)
 
-        # Éléments de gameplay
         for el in self.elements:
             el.draw(screen, self.camera_offset_x)
 
-        # Joueur
         self.player.draw(screen, self.camera_offset_x)
 
-        # Bouton Dev Mode
+        afficher_temps(screen, self.game.timer, self.font, self.game.screen_width)
+
         super().draw(screen)
 
     def handle_events(self, event):
@@ -84,11 +84,10 @@ class Level1(Scene):
             top_platforms=self.top_platforms
         )
 
-        # Limites du niveau
-        if self.player.rect.right > self.level_width:
+        if self.player.rect.right >= self.level_width:
             self.player.rect.right = self.level_width
+            self.game.timer.pause()
 
-        # Caméra
         self.camera_offset_x = max(
             0,
             min(

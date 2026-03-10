@@ -1,5 +1,5 @@
 import pygame
-from src.utils.functions import draw_dev_mode_button
+from src.utils.functions import *
 
 
 class Scene:
