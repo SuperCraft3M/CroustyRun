@@ -39,7 +39,7 @@ class Level1(Scene):
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
-            MobilePlatform(x=1300, bottom_y=ground_y - 50, type_mouvement="horizontale", cible=1900),
+            MobilePlatform(x=1200, y=ground_y - 50, type_mouvement="vertical", cible=1500),
         ]
 
         # --- Listes de collision construites automatiquement ---
