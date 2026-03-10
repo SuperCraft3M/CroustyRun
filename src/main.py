@@ -7,6 +7,7 @@ from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
 from src.scenes.levels.level1 import Level1
 from src.utils.functions import *
+from src.utils.json_parser import *
 
 
 class Game:
@@ -44,6 +45,8 @@ class Game:
         }
         self.current_scene_name = ""
         self.change_scene("main_menu")
+
+        self.scores = load("scores.json")
 
     def run(self):
         while True:
