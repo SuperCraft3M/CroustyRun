@@ -115,16 +115,7 @@ def _load_bg(path):
 
 class GroundSection:
     """
-    Représente une tranche de sol d'une variante donnée.
-
-    Paramètres (généré par IA)
-    ----------
-    start_x     : int  — position X de départ (en pixels dans le niveau)
-    end_x       : int  — position X de fin (exclusif)
-    variant     : int  — 1, 2 ou 3
-    level_height: int  — hauteur totale du niveau (pour ancrer le bas du sol)
-    has_left_omen  : bool — afficher la transition « omen » à gauche
-    has_right_omen : bool — afficher la transition « omen » à droite
+    Représente une tranche de sol d'une variante donnée
     """
 
     def __init__(self, start_x, end_x, variant, level_height, has_left=True,
@@ -158,13 +149,13 @@ class GroundSection:
         # Pré-calcul des tuiles à dessiner
         self._build_tiles()
 
-    # ── propriété commode pour level1 ──────────────────────────────────
+    # propriété commode pour level1
     @property
     def ground_y(self):
         """Retourne le Y du dessus du sol (équivalent de ground_rect.top)."""
         return self.top_y
 
-    # ── construction interne ────────────────────────────────────────────
+    # construction interne
     def _build_tiles(self):
         """Calcule la liste des (image, x_in_level) à afficher."""
         self._tiles = []
@@ -203,18 +194,18 @@ class GroundSection:
         if self.has_right_omen:
             self._tiles.append((self.img_right_omen, self.end_x - right_omen_w))
 
-    # ── rendu ───────────────────────────────────────────────────────────
+    # rendu
     def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
         for img, lx in self._tiles:
             screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
 
-    # ── collision ───────────────────────────────────────────────────────
+    # collision
     def get_collision_rect(self):
         return self.rect
 
 
 def build_ground_collision_rects(ground_sections):
-    """Retourne la liste des rects de collision de toutes les sections de sol."""
+    """Retourne la liste des rects de collision de toutes les sections de sol"""
     return [s.get_collision_rect() for s in ground_sections]
 
 
