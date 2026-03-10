@@ -16,15 +16,61 @@ def draw_dev_mode_button(screen, font):
         return dev_mode_rect
     return None
 
-def afficher_temps(screen, timer, police, taille_screen, show=1):
-    if show == 1:
-        temps_ms = timer.time_now()
-        temps_sec = temps_ms // 1000
-        temps_min = temps_sec // 60
-        timer_text = police.render(f"{temps_min} : {temps_sec} :{ temps_ms} ", True, (255, 255, 255))
-        text_rect = timer_text.get_rect()
-        text_rect.topright = (taille_screen - 20, 20)
-        screen.blit(timer_text, text_rect)
+# Fonction déplacée/augmentée au niveau module pour être importable et utilisée depuis les scènes
+def afficher_temps(screen, timer_obj, police, taille_screen, show=1):
+    """
+    Affiche le temps accumulé fourni par timer_obj (instance de timer) :
+    - format affiché : mm:ss:cc (centièmes) pour limiter le "saut" visuel des millisecondes
+    - position : à gauche du texte DEVMODE si isDevMode est actif, sinon ancré à droite
+    - arrière-plan : rectangle semi-transparent pour lisibilité
+    - police : utilise une police monospacée stylée (Consolas) basée sur la taille de la police fournie
+    """
+    if show != 1 or timer_obj is None:
+        return
+
+    # Récupère le temps et convertit : minutes, secondes, centièmes (2 chiffres)
+    temps_ms = timer_obj.time_now()
+    total_sec = temps_ms // 1000
+    secs = total_sec % 60
+    mins = total_sec // 60
+    centis = (temps_ms % 1000) // 10  # centièmes pour stabilité visuelle
+
+    # Crée / choisit une police monospacée stylée basée sur la taille de la police fournie
+    try:
+        base_size = max(18, int(police.get_height())) if police is not None else 24
+    except Exception:
+        base_size = 24
+    mono = pygame.font.SysFont("consolas", base_size, bold=True)
+
+    # Texte du timer
+    timer_str = f"{mins:02d}:{secs:02d}:{centis:02d}"
+    timer_text = mono.render(timer_str, True, (255, 255, 255))
+
+    padding_x = 10
+    padding_y = 6
+    rect_w = timer_text.get_width() + padding_x * 2
+    rect_h = timer_text.get_height() + padding_y * 2
+
+    # Position : haut droite, ou sous le bouton DEVMODE (aussi à droite) si actif
+    from src.config import isDevMode
+    x = screen.get_width() - rect_w - 10
+    y = 10
+    if isDevMode and police is not None:
+        try:
+            dev_h = police.get_height()
+            y = 10 + dev_h + 8  # juste en dessous du texte DEVMODE
+        except Exception:
+            pass
+
+    # Dessiner un fond semi-transparent derrière le timer (surface avec alpha)
+    s = pygame.Surface((rect_w, rect_h), pygame.SRCALPHA)
+    s.fill((0, 0, 0, 150))  # noir semi-transparent
+    screen.blit(s, (x, y))
+
+    # Dessiner le texte du timer centré verticalement dans la zone
+    text_x = x + padding_x
+    text_y = y + padding_y
+    screen.blit(timer_text, (text_x, text_y))
 
 
 class Timer :

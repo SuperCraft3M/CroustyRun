@@ -76,6 +76,15 @@ class Level1(Scene):
         # Bouton Dev Mode
         super().draw(screen)
 
+    def enter(self):
+        self.game.timer.start()
+
+    def exit(self):
+        self.game.timer.pause()
+        # Réinitialise le timer pour la prochaine partie
+        self.game.timer.accumulated_time = 0
+        self.game.timer.running = False
+
     def handle_events(self, event):
         super().handle_events(event)
         self.player.handle_events(event)
@@ -91,6 +100,11 @@ class Level1(Scene):
         # Limites du niveau
         if self.player.rect.right > self.level_width:
             self.player.rect.right = self.level_width
+
+        # Fin du niveau : le joueur atteint le bord droit
+        if self.player.rect.right >= self.level_width:
+            if self.game.timer.running:
+                self.game.timer.pause()
 
         # Caméra
         self.camera_offset_x = max(

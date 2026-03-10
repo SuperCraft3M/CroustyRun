@@ -32,6 +32,7 @@ class Game:
         pygame.display.set_icon(pygame.image.load(icon_path).convert_alpha())
 
         self.clock = pygame.time.Clock()
+        self.timer = Timer()
         self.current_scene = None
         self.scenes = {} # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
         self.scenes = {
