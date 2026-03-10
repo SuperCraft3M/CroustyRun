@@ -94,7 +94,7 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 class MobilePlatform:
-    def __init__(self, x, bottom_y):
+    def __init__(self, x, bottom_y, type_mouvement):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
@@ -113,6 +113,7 @@ class MobilePlatform:
         # Mouvement
         self.vitesse_x = 2
         self.vitesse_y = 2
+        self.type_mouvement = type_mouvement
 
         # On définit des limites par rapport à la position de départ
         self.limite_haut = bottom_y - 100
@@ -129,12 +130,20 @@ class MobilePlatform:
 
     def mouvement_vertical(self):
         self.rect.y += self.vitesse_y
-
         if self.rect.top <= self.limite_haut or self.rect.bottom >= self.limite_bas:
             self.vitesse_y *= -1
 
+    def mouvement_horizontal(self):
+        self.rect.x += self.vitesse_x
+        if self.rect.left <= self.limite_gauche or self.rect.right >= self.limite_droite:
+            self.vitesse_x *= -1
+
     def draw(self, screen, offset_x=0):
         self.animation_rotation()
+        if self.type_mouvement == 0:
+            self.mouvement_horizontal(self)
+        elif self.type_mouvement == 1:
+            self.mouvement_vertical()
         temp_rect = self.rect.move(-offset_x, 0)
         screen.blit(self.current_image, temp_rect)
 
