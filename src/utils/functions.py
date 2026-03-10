@@ -17,7 +17,7 @@ def draw_dev_mode_button(screen, font):
     return None
 
 # Fonction déplacée/augmentée au niveau module pour être importable et utilisée depuis les scènes
-def afficher_temps(screen, timer_obj, police, taille_screen, show=1):
+def show_time(screen, timer_obj, police, show=1):
     """
     Affiche le temps accumulé fourni par timer_obj (instance de timer) :
     - format affiché : mm:ss:cc (centièmes) pour limiter le "saut" visuel des millisecondes
@@ -33,7 +33,7 @@ def afficher_temps(screen, timer_obj, police, taille_screen, show=1):
     total_sec = temps_ms // 1000
     secs = total_sec % 60
     mins = total_sec // 60
-    centis = (temps_ms % 1000) // 10  # centièmes pour stabilité visuelle
+    cents = (temps_ms % 1000) // 10  # centièmes pour stabilité visuelle
 
     # Crée / choisit une police monospacée stylée basée sur la taille de la police fournie
     try:
@@ -43,7 +43,7 @@ def afficher_temps(screen, timer_obj, police, taille_screen, show=1):
     mono = pygame.font.SysFont("consolas", base_size, bold=True)
 
     # Texte du timer
-    timer_str = f"{mins:02d}:{secs:02d}:{centis:02d}"
+    timer_str = f"{mins:02d}:{secs:02d}:{cents:02d}"
     timer_text = mono.render(timer_str, True, (255, 255, 255))
 
     padding_x = 10

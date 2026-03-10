@@ -3,7 +3,6 @@ from src.components.player import Player
 from src.components.game_elements import *
 from src.utils.functions import *
 
-
 class Level1(Scene):
     def __init__(self, game):
         super().__init__(game)
@@ -11,7 +10,6 @@ class Level1(Scene):
 
         self.level_width = 3000
         self.level_height = 3000
-        screen_height = pygame.display.get_surface().get_height()
 
         # --- Fond ---
         self.background_img = pygame.image.load(
@@ -78,7 +76,7 @@ class Level1(Scene):
         self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
-        afficher_temps(screen, self.game.timer, self.font, self.game.screen_width)
+        show_time(screen, self.game.timer, self.font)
 
         # Bouton Dev Mode
         super().draw(screen)
