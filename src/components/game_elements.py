@@ -94,7 +94,7 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 class MobilePlatform:
-    def __init__(self, x, bottom_y, type_mouvement, cible):
+    def __init__(self, all_solids, x, bottom_y, type_mouvement, cible):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
@@ -111,6 +111,7 @@ class MobilePlatform:
         self.animation_delay = 9
 
         # Mouvement
+        self.all_solids = all_solids
         self.vitesse = 2
         self.type_mouvement = type_mouvement
 
@@ -127,19 +128,28 @@ class MobilePlatform:
                 self.current_image = self.images[self.animation_index]
 
     def mouvement_vertical(self):
+        collision_mur = False
         self.rect.y += self.vitesse
         borne_haute = min(self.start_y, self.cible)
         borne_basse = max(self.start_y, self.cible)
-
-        if self.rect.top <= borne_haute or self.rect.bottom >= borne_basse:
+        for solid in self.all_solids:
+            if self.rect.colliderect(solid):
+                collision_mur = True
+                break
+        if self.rect.top <= borne_haute or self.rect.bottom >= borne_basse or collision_mur == True:
             self.vitesse *= -1
 
     def mouvement_horizontal(self):
+        collision_mur = False
         self.rect.x += self.vitesse
         borne_gauche = min(self.start_x, self.cible)
         borne_droite = max(self.start_x, self.cible)
 
-        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite:
+        for solid in self.all_solids:
+            if self.rect.colliderect(solid):
+                collision_mur = True
+                break
+        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur == True:
             self.vitesse *= -1
 
     def draw(self, screen, offset_x=0):
