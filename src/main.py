@@ -1,6 +1,5 @@
 import os
-import sys
-import ctypes
+import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
 
 from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
@@ -12,12 +11,15 @@ from src.utils.functions import *
 
 class Game:
     def __init__(self):
+        # BLOC UNIQUE POUR L'ICÔNE DE LA BARRE DES TÂCHES SUR WINDOWS
         if sys.platform == "win32":
             try:
+                # On définit un identifiant unique pour ton jeu
                 myappid = 'lesBoss.croustyrun.v1'
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
             except Exception:
                 pass
+        # ------------------------------------
 
         pygame.init()
         self.screen_width = 1280
@@ -25,14 +27,13 @@ class Game:
         self.screen = pygame.display.set_mode((self.screen_width, self.screen_height))
         pygame.display.set_caption("CroustyRun")
 
+        # Chargement de l'icone dans la window en haut
         icon_path = os.path.join(os.path.dirname(__file__), "..", "assets", "elements", "luckyCrousty.png")
         pygame.display.set_icon(pygame.image.load(icon_path).convert_alpha())
 
         self.clock = pygame.time.Clock()
-
-        self.timer = timer()
-
         self.current_scene = None
+        self.scenes = {} # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
         self.scenes = {
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
@@ -47,7 +48,6 @@ class Game:
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    self.timer.pause()
                     quit_game()
                 self.current_scene.handle_events(event)
 
