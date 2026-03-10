@@ -1,3 +1,4 @@
+import math
 import os
 import pygame
 
@@ -7,6 +8,7 @@ _BG_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "back
 
 # Cache d'images pour ne charger chaque image qu'une seule fois
 _image_cache = {}
+
 
 def _load(filename):
     if filename not in _image_cache:
@@ -95,9 +97,7 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 
-# ─────────────────────────────────────────────
 #  SOL DYNAMIQUE
-# ─────────────────────────────────────────────
 
 # Hauteur visible (collision) de chaque variante de sol
 GROUND_HEIGHTS = {1: 165, 2: 303, 3: 441}
@@ -133,71 +133,76 @@ class GroundSection:
         folder = f"ground_{v}/"
 
         # Chargement des tuiles
-        self.img_left       = _load_bg(folder + f"ground_left_{v}.png")
-        self.img_right      = _load_bg(folder + f"ground_right_{v}.png")
-        self.img_mid        = _load_bg(folder + f"ground_mid_{v}.png")
-        self.img_left_omen  = _load_bg(folder + f"ground_left_omen_{v}.png")
+        self.img_left = _load_bg(folder + f"ground_left_{v}.png")
+        self.img_right = _load_bg(folder + f"ground_right_{v}.png")
+        self.img_mid = _load_bg(folder + f"ground_mid_{v}.png")
+        self.img_left_omen = _load_bg(folder + f"ground_left_omen_{v}.png")
         self.img_right_omen = _load_bg(folder + f"ground_right_omen_{v}.png")
 
         self.ground_height = GROUND_HEIGHTS[variant]
         # Coordonnée Y du haut du sol (ancré en bas du niveau)
         self.top_y = level_height - self.ground_height
 
-        # Rect de collision couvrant toute la section
-        self.rect = pygame.Rect(start_x, self.top_y, end_x - start_x, self.ground_height)
+        # Recalibre end_x sur la largeur réelle (N tuiles mid entières)
+        self.end_x = self._compute_real_end_x()
+
+        # Rect de collision sur la largeur réelle
+        self.rect = pygame.Rect(start_x, self.top_y, self.end_x - start_x, self.ground_height)
 
         # Pré-calcul des tuiles à dessiner
         self._build_tiles()
 
-    # propriété commode pour level1
     @property
     def ground_y(self):
         """Retourne le Y du dessus du sol (équivalent de ground_rect.top)."""
         return self.top_y
 
-    # construction interne
+    def _compute_real_end_x(self):
+        """Calcule le end_x réel : assez de tuiles mid pour couvrir toute la zone demandée, sans dépasser."""
+        mid_w = self.img_mid.get_width()
+        requested = self.end_x - self.start_x
+        n = max(1, math.ceil(requested / mid_w))
+        return self.start_x + n * mid_w
+
     def _build_tiles(self):
-        """Calcule la liste des (image, x_in_level) à afficher."""
-        self._tiles = []
+        self._mid_tiles     = []
+        self._overlay_tiles = []
+
+        mid_w       = self.img_mid.get_width()
+        right_w     = self.img_right.get_width()
+        left_omen_w = self.img_left_omen.get_width()
+
+        # Mid : remplit [start_x, end_x] (recalibré, donc pile exact)
         x = self.start_x
+        while x < self.end_x:
+            self._mid_tiles.append((self.img_mid, x))
+            x += mid_w
 
-        left_w  = self.img_left.get_width()
-        right_w = self.img_right.get_width()
-        mid_w   = self.img_mid.get_width()
-
-        left_omen_w  = self.img_left_omen.get_width()
-        right_omen_w = self.img_right_omen.get_width()
-
-        # Bordure gauche (+ omen par-dessus)
+        # Bordures (overlay par-dessus les mid)
         if self.has_left:
-            self._tiles.append((self.img_left, x))
-        if self.has_left_omen:
-            self._tiles.append((self.img_left_omen, x))
-        x += left_w
-
-        # Milieu répété jusqu'à laisser la place pour la bordure droite
-        end_mid = self.end_x - right_w
-        while x < end_mid:
-            w = min(mid_w, end_mid - x)
-            if w == mid_w:
-                self._tiles.append((self.img_mid, x))
-            else:
-                # rogner la dernière tuile
-                cropped = pygame.Surface((w, self.img_mid.get_height()), pygame.SRCALPHA)
-                cropped.blit(self.img_mid, (0, 0))
-                self._tiles.append((cropped, x))
-            x += w
-
-        # Bordure droite (+ omen par-dessus)
+            self._overlay_tiles.append((self.img_left, self.start_x - 11))
         if self.has_right:
-            self._tiles.append((self.img_right, self.end_x - right_w))
+            self._overlay_tiles.append((self.img_right, self.end_x - right_w))
+
+        # Omens (overlay aux jonctions)
+        if self.has_left_omen:
+            self._overlay_tiles.append((self.img_left_omen, self.start_x - left_omen_w))
         if self.has_right_omen:
-            self._tiles.append((self.img_right_omen, self.end_x - right_omen_w))
+            self._overlay_tiles.append((self.img_right_omen, self.end_x))
 
     # rendu
-    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
-        for img, lx in self._tiles:
-            screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0, layer="all"):
+        """Dessine les tuiles du sol
+        mid = uniquement les tuiles mid (arrière-plan)
+        overlay = uniquement les bordures et omens (premier plan)
+        all = tout (ancien comportement)
+        """
+        if layer in ("mid", "all"):
+            for img, lx in self._mid_tiles:
+                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+        if layer in ("overlay", "all"):
+            for img, lx in self._overlay_tiles:
+                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
 
     # collision
     def get_collision_rect(self):
@@ -208,4 +213,32 @@ def build_ground_collision_rects(ground_sections):
     """Retourne la liste des rects de collision de toutes les sections de sol"""
     return [s.get_collision_rect() for s in ground_sections]
 
+
+def build_ground_sections(level_height, specs):
+    sections = []
+
+    for i, spec in enumerate(specs):
+        start_x = spec["start_x"]
+        end_x   = spec["end_x"]
+        width   = end_x - start_x
+
+        if i > 0:
+            prev_section = sections[i - 1]
+            if start_x <= prev_section.end_x:
+                start_x = prev_section.end_x
+                end_x   = start_x + width
+
+        section = GroundSection(
+            start_x        = start_x,
+            end_x          = end_x,
+            variant        = spec["variant"],
+            level_height   = level_height,
+            has_left       = spec.get("has_left",       True),
+            has_left_omen  = spec.get("has_left_omen",  False),
+            has_right      = spec.get("has_right",      True),
+            has_right_omen = spec.get("has_right_omen", False),
+        )
+        sections.append(section)
+
+    return sections
 

@@ -17,14 +17,12 @@ class Level1(Scene):
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
 
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
-        # Pour changer de sol : ajouter une nouvelle GroundSection avec un start_x différent
+        # Pour changer de sol : ajouter un nouveau dict avec un start_x différent
         # La section s'étend jusqu'au end_x suivant. La variante définit la hauteur du sol
-        self.ground_sections = [
-            GroundSection(start_x=0, end_x=1500, variant=1, level_height=self.level_height, has_left=False,
-                          has_left_omen=False, has_right=False, has_right_omen=False),
-            GroundSection(start_x=1500, end_x=3000, variant=2, level_height=self.level_height, has_left=False,
-                          has_left_omen=False, has_right=False,  has_right_omen=False),
-        ]
+        self.ground_sections = build_ground_sections(self.level_height, [
+            dict(start_x=0,    end_x=1500, variant=1, has_left=False, has_left_omen=False, has_right=False, has_right_omen=True),
+            dict(start_x=1500, end_x=3000, variant=2, has_left=True,  has_left_omen=False, has_right=False, has_right_omen=False),
+        ])
 
         # Coordonnée Y du sol de la première section (pour placer les éléments)
         ground_y = self.ground_sections[0].ground_y
@@ -58,9 +56,11 @@ class Level1(Scene):
         # Fond
         screen.blit(self.background_img, self.background_rect)
 
-        # Sol en sections dynamiques
+        # Sol : d'abord tous les mid (arrière-plan), puis tous les overlays (premier plan)
         for section in self.ground_sections:
-            section.draw(screen, self.camera_offset_x, self.camera_offset_y)
+            section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="mid")
+        for section in self.ground_sections:
+            section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
         # Éléments de gameplay
         for el in self.elements:
