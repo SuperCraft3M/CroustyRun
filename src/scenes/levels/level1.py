@@ -117,6 +117,10 @@ class Level1(Scene):
         for enemy in self.enemies:
             enemy.update(self.solid_rects)
 
+            if self.player.rect.colliderect(enemy.rect):
+                self.player.add_hearts(-1)
+            # TODO : Faire toute la mécanique de mort avec le timer
+
         # Limites du niveau
         if self.player.rect.right > self.level_width:
             self.player.rect.right = self.level_width

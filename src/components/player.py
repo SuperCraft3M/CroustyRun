@@ -33,6 +33,9 @@ class Player:
         # Échelle
         self.climbing = False  # True = joueur accroché à une échelle
 
+        # Coeurs
+        self.hearts = 3
+
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key in [pygame.K_d, pygame.K_RIGHT, pygame.K_q, pygame.K_LEFT]:
@@ -203,6 +206,19 @@ class Player:
 
     def _update_animation(self):
         pass  # L'image reste sur la dernière frame (dynamique)
+
+    def get_hearts(self):
+        return self.hearts
+
+    def set_hearts(self, value):
+        self.hearts = value
+
+    def add_hearts(self, value):
+        if self.hearts > 0:
+            self.hearts += value
+        else:
+            pass
+        # TODO : Dire que le joueur est mort et afficher le menu pour recommencer
 
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
