@@ -1,3 +1,4 @@
+import pygame
 from src.config import isDevMode
 from src.scenes.scene import Scene
 from src.utils.functions import *

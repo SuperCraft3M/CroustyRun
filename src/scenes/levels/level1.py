@@ -1,3 +1,5 @@
+import pygame
+import os
 from src.scenes.scene import *
 from src.components.player import Player
 from src.components.game_elements import *
