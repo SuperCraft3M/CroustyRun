@@ -59,6 +59,9 @@ class Level1(Scene):
         self.enemies = [
             Fish(start_x=800, ground_y=ground_y),
         ]
+        self.enemies_collided = [
+
+        ]
 
         # --- Caméra ---
         self.camera_offset_x = 0
@@ -66,6 +69,9 @@ class Level1(Scene):
 
         # --- Gestion du Temps ---
         self.time_collide_enemies = 0
+        self.time_blinking = 0
+
+        # --- Gestion des Collisions ---
         self.isEnemyCollision = False
 
     def draw(self, screen):
@@ -85,7 +91,12 @@ class Level1(Scene):
             el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Joueur
-        self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        if self.isEnemyCollision:
+            self.time_blinking += 1
+            if self.time_blinking % 14 < 7:
+                self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        else:
+            self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Ennemis
         for enemy in self.enemies:
@@ -118,17 +129,20 @@ class Level1(Scene):
             top_platforms=self.top_platforms
         )
 
+        # Invincibilité lors des 3 secondes après la collision
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False
             self.time_collide_enemies = 0
+            self.time_blinking = 0
 
-        # Mise à jour des ennemis
+        # Mise à jour des ennemis et collisions
         for i in range(len(self.enemies)):
             self.enemies[i].update(self.solid_rects)
 
             if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
                 self.isEnemyCollision = True
                 self.player.add_hearts(-1)
+                self.enemies_collided.append(self.enemies[i])
                 self.enemies.pop(i)
                 self.time_collide_enemies = time.time()
 
