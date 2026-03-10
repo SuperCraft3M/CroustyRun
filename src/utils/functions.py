@@ -1,5 +1,6 @@
 import pygame
 import sys
+import os
 
 def quit_game():
     """Ferme proprement le jeu et le système."""
@@ -15,3 +16,20 @@ def draw_dev_mode_button(screen, font):
         screen.blit(dev_mode_text, dev_mode_rect)
         return dev_mode_rect
     return None
+
+class timer :
+    def __init__(o, filename="timer.json"):
+        o.start_time = 0
+        o.accumulated_time = 0
+        o.running = False
+        o.filename = filename
+
+    def start(o):
+        if not o.running :
+            o.start_time = pygame.time.get_ticks()
+            o.running = True
+
+    def pause(o):
+        if o.running:
+            o.accumulated_time += pygame.time.get_ticks() - o.start_time
+            o.is_running = False
