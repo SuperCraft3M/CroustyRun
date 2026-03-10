@@ -1,11 +1,7 @@
 import os
 import pygame
-from src.config import GRAVITY
+from src.config import *
 
-FPS = 60
-JUMP_VELOCITY = -14
-MOVE_SPEED = 5
-GRAVITY_ACCEL = 0.55
 
 class Player:
     def __init__(self, start_x, ground_y):

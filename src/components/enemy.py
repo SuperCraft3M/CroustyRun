@@ -1,11 +1,9 @@
 import os
 import pygame
+from src.config import *
 
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-
-FISH_SPEED = 10
-BIN_SPEED = 5
 
 # Cache d'images pour ne charger chaque image qu'une seule fois
 _image_cache = {}
