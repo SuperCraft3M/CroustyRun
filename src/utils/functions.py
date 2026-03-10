@@ -33,3 +33,27 @@ class timer :
         if o.running:
             o.accumulated_time += pygame.time.get_ticks() - o.start_time
             o.is_running = False
+
+    def time_now(o):
+        if o.running:
+            return o.accumulated_time + (pygame.time.get_ticks() - o.start_time)
+        return o.accumulated_time
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
