@@ -1,6 +1,7 @@
 from src.scenes.scene import Scene
 from src.components.player import Player
 from src.components.game_elements import *
+from src.components.enemy import *
 from src.utils.functions import *
 
 class Level1(Scene):
@@ -39,6 +40,7 @@ class Level1(Scene):
             Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
             Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
             Obstacle(x=500, bottom_y=ground_y),
+            Obstacle(x=1000, bottom_y=ground_y),
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
@@ -51,6 +53,11 @@ class Level1(Scene):
 
         # --- Joueur ---
         self.player = Player(start_x=50, ground_y=ground_y)
+
+        # --- Ennemis ---
+        self.enemies = [
+            Fish(start_x=800, ground_y=ground_y),
+        ]
 
         # --- Caméra ---
         self.camera_offset_x = 0
@@ -74,6 +81,10 @@ class Level1(Scene):
 
         # Joueur
         self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+        # Ennemis
+        for enemy in self.enemies:
+            enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
@@ -101,6 +112,10 @@ class Level1(Scene):
             ground_rect=None,
             top_platforms=self.top_platforms
         )
+
+        # Mise à jour des ennemis
+        for enemy in self.enemies:
+            enemy.update(self.solid_rects)
 
         # Limites du niveau
         if self.player.rect.right > self.level_width:
