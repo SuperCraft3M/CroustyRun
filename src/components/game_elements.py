@@ -94,7 +94,7 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 class MobilePlatform:
-    def __init__(self, x, bottom_y, type_mouvement):
+    def __init__(self, x, bottom_y, type_mouvement, cible):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
@@ -111,15 +111,13 @@ class MobilePlatform:
         self.animation_delay = 9
 
         # Mouvement
-        self.vitesse_x = 2
-        self.vitesse_y = 2
+        self.vitesse = 2
         self.type_mouvement = type_mouvement
 
         # On définit des limites par rapport à la position de départ
-        self.limite_haut = bottom_y - 100
-        self.limite_bas = bottom_y + 100
-        self.limite_gauche = x - 150
-        self.limite_droite = x + 150
+        self.start_x = x
+        self.start_y = bottom_y
+        self.cible = cible
 
     def animation_rotation(self):
             self.animation_timer += 1
@@ -129,20 +127,26 @@ class MobilePlatform:
                 self.current_image = self.images[self.animation_index]
 
     def mouvement_vertical(self):
-        self.rect.y += self.vitesse_y
-        if self.rect.top <= self.limite_haut or self.rect.bottom >= self.limite_bas:
-            self.vitesse_y *= -1
+        self.rect.y += self.vitesse
+        borne_haute = min(self.start_y, self.cible)
+        borne_basse = max(self.start_y, self.cible)
+
+        if self.rect.top <= borne_haute or self.rect.bottom >= borne_basse:
+            self.vitesse *= -1
 
     def mouvement_horizontal(self):
-        self.rect.x += self.vitesse_x
-        if self.rect.left <= self.limite_gauche or self.rect.right >= self.limite_droite:
-            self.vitesse_x *= -1
+        self.rect.x += self.vitesse
+        borne_gauche = min(self.start_x, self.cible)
+        borne_droite = max(self.start_x, self.cible)
+
+        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite:
+            self.vitesse *= -1
 
     def draw(self, screen, offset_x=0):
         self.animation_rotation()
-        if self.type_mouvement == 0:
-            self.mouvement_horizontal(self)
-        elif self.type_mouvement == 1:
+        if self.type_mouvement == "horizontal":
+            self.mouvement_horizontal()
+        elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
         temp_rect = self.rect.move(-offset_x, 0)
         screen.blit(self.current_image, temp_rect)
