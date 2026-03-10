@@ -3,6 +3,7 @@ from src.components.player import Player
 from src.components.game_elements import *
 from src.components.enemy import *
 from src.utils.functions import *
+import time
 
 class Level1(Scene):
     def __init__(self, game):
@@ -63,6 +64,10 @@ class Level1(Scene):
         self.camera_offset_x = 0
         self.camera_offset_y = 0
 
+        # --- Gestion du Temps ---
+        self.time_collide_enemies = 0
+        self.isEnemyCollision = False
+
     def draw(self, screen):
         # Fond
         screen.blit(self.background_img, self.background_rect)
@@ -113,12 +118,20 @@ class Level1(Scene):
             top_platforms=self.top_platforms
         )
 
-        # Mise à jour des ennemis
-        for enemy in self.enemies:
-            enemy.update(self.solid_rects)
+        while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
+            self.isEnemyCollision = False
+            self.time_collide_enemies = 0
 
-            if self.player.rect.colliderect(enemy.rect):
+        # Mise à jour des ennemis
+        for i in range(len(self.enemies)):
+            self.enemies[i].update(self.solid_rects)
+
+            if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
+                self.isEnemyCollision = True
                 self.player.add_hearts(-1)
+                self.enemies.pop(i)
+                self.time_collide_enemies = time.time()
+
             # TODO : Faire toute la mécanique de mort avec le timer
 
         # Limites du niveau
