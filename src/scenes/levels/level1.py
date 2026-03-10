@@ -14,22 +14,18 @@ class Level1(Scene):
         # --- Fond ---
         self.background_img = pygame.image.load(
             os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")).convert()
-        self.ground = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "ground.png")).convert_alpha()
-
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
-        self.ground_rect = self.ground.get_rect(bottomleft=(0, self.level_height))
 
-        # --- Sol : rects de collision pour chaque tuile répétée ---
-        ground_tile_w = self.ground.get_width()
-        ground_tile_h = self.ground.get_height()
-        self.ground_tiles = [
-            pygame.Rect(x, self.ground_rect.top, ground_tile_w, ground_tile_h)
-            for x in range(0, self.level_width, ground_tile_w)
-        ]
+        # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
+        # Pour changer de sol : ajouter un nouveau dict avec un start_x différent
+        # La section s'étend jusqu'au end_x suivant. La variante définit la hauteur du sol
+        self.ground_sections = build_ground_sections(self.level_height, [
+            dict(start_x=0,    end_x=1500, variant=1, has_left=False, has_left_omen=False, has_right=False, has_right_omen=True),
+            dict(start_x=1500, end_x=3000, variant=2, has_left=True,  has_left_omen=False, has_right=False, has_right_omen=False),
+        ])
 
-        # --- Éléments de gameplay instanciés ---
-        ground_y = self.ground_rect.top
+        # Coordonnée Y du sol de la première section (pour placer les éléments)
+        ground_y = self.ground_sections[0].ground_y
         self.elements = [
             Ladder(x=300, bottom_y=ground_y,           is_top=False),
             Ladder(x=300, bottom_y=ground_y - 50,      is_top=False),
@@ -45,7 +41,7 @@ class Level1(Scene):
         ]
 
         # --- Listes de collision construites automatiquement ---
-        self.solid_rects = self.ground_tiles + build_solid_rects(self.elements)
+        self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
@@ -60,13 +56,11 @@ class Level1(Scene):
         # Fond
         screen.blit(self.background_img, self.background_rect)
 
-        # Sol en tuiles
-        ground_width = self.ground.get_width()
-        for x in range(0, self.level_width, ground_width):
-            temp_rect = self.ground_rect.copy()
-            temp_rect.x = x - self.camera_offset_x
-            temp_rect.y = self.ground_rect.y -  self.camera_offset_y
-            screen.blit(self.ground, temp_rect)
+        # Sol : d'abord tous les mid (arrière-plan), puis tous les overlays (premier plan)
+        for section in self.ground_sections:
+            section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="mid")
+        for section in self.ground_sections:
+            section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
         # Éléments de gameplay
         for el in self.elements:
