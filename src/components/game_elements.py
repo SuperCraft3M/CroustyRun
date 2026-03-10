@@ -158,6 +158,6 @@ class MobilePlatform:
             self.mouvement_horizontal()
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
-        temp_rect = self.rect.move(-offset_x, 0)
+        temp_rect = self.rect.move(-offset_x,0)
         screen.blit(self.current_image, temp_rect)
 
