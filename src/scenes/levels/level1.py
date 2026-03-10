@@ -1,6 +1,7 @@
-from src.scenes.scene import Scene
+from src.scenes.scene import *
 from src.components.player import Player
 from src.components.game_elements import *
+from src.utils.functions import *
 
 
 class Level1(Scene):
@@ -65,10 +66,7 @@ class Level1(Scene):
 
         self.player.draw(screen, self.camera_offset_x)
 
-        temps_ms = self.game.timer.time_now()
-        temps_sec = temps_ms // 1000
-        timer_text = self.font.render(f"Temps: {temps_sec}s", True, (255, 255, 255))
-        screen.blit(timer_text, (10, 10))
+        afficher_temps(screen, self.game.timer, self.font, self.game.screen_width)
 
         super().draw(screen)
 

@@ -1,5 +1,5 @@
 import pygame
-from src.utils.functions import draw_dev_mode_button
+from src.utils.functions import *
 
 
 class Scene:
@@ -7,6 +7,8 @@ class Scene:
         self.game = game
         self.font = pygame.font.Font(None, 36)
         self.dev_mode_rect = None
+        afficher_temps(screen, self.game.timer, self.font, self.game.screen_width,0)
+
 
     def handle_events(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
