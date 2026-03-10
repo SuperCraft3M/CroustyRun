@@ -93,3 +93,48 @@ def build_ladder_rects(elements):
     """Retourne la liste des rects d'échelles (pour la détection de climbing)."""
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
+class MobilePlatform:
+    def __init__(self, x, bottom_y):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        self.images = [
+            pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "MobilePlatform_V2.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "MobilePlatform_V3.png")).convert_alpha()
+        ]
+
+        self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
+
+        # Animation
+        self.animation_index = 0
+        self.current_image = self.images[0]
+        self.animation_timer = 0
+        self.animation_delay = 9
+
+        # Mouvement
+        self.vitesse_x = 2
+        self.vitesse_y = 2
+
+        # On définit des limites par rapport à la position de départ
+        self.limite_haut = bottom_y - 100
+        self.limite_bas = bottom_y + 100
+        self.limite_gauche = x - 150
+        self.limite_droite = x + 150
+
+    def animation_rotation(self):
+            self.animation_timer += 1
+            if self.animation_timer >= self.animation_delay:
+                self.animation_timer = 0
+                self.animation_index = (self.animation_index + 1) % 3
+                self.current_image = self.images[self.animation_index]
+
+    def mouvement_vertical(self):
+        self.rect.y += self.vitesse_y
+
+        if self.rect.top <= self.limite_haut or self.rect.bottom >= self.limite_bas:
+            self.vitesse_y *= -1
+
+    def draw(self, screen, offset_x=0):
+        self.animation_rotation()
+        temp_rect = self.rect.move(-offset_x, 0)
+        screen.blit(self.current_image, temp_rect)
+
