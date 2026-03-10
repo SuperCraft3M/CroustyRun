@@ -39,6 +39,16 @@ class timer :
             return o.accumulated_time + (pygame.time.get_ticks() - o.start_time)
         return o.accumulated_time
 
+    def afficher_temps(screen, timer, police, taille_screen, show=1):
+        if show == 1:
+            temps_ms = timer.time_now()
+            temps_sec = temps_ms // 1000
+            temps_min = temps_sec // 60
+            timer_text = police.render(f"{temps_min} : {temps_sec} :{ temps_ms} ", True, (255, 255, 255))
+            text_rect = timer_text.get_rect()
+            text_rect.topright = (taille_screen - 20, 20)
+            screen.blit(timer_text, text_rect)
+
 
 
 
