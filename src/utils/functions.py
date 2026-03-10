@@ -32,7 +32,7 @@ class timer :
     def pause(o):
         if o.running:
             o.accumulated_time += pygame.time.get_ticks() - o.start_time
-            o.is_running = False
+            o.running = False
 
     def time_now(o):
         if o.running:
