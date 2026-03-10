@@ -1,3 +1,6 @@
+# Fichier JSON
+src/scores.json
+
 # --- PyCharm ---
 .idea/
 *.iml
