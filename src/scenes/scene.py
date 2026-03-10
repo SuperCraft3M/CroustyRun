@@ -1,6 +1,4 @@
-import pygame
 from src.utils.functions import *
-
 
 class Scene:
     def __init__(self, game):

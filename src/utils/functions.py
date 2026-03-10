@@ -16,7 +16,18 @@ def draw_dev_mode_button(screen, font):
         return dev_mode_rect
     return None
 
-class timer :
+def afficher_temps(screen, timer, police, taille_screen, show=1):
+    if show == 1:
+        temps_ms = timer.time_now()
+        temps_sec = temps_ms // 1000
+        temps_min = temps_sec // 60
+        timer_text = police.render(f"{temps_min} : {temps_sec} :{ temps_ms} ", True, (255, 255, 255))
+        text_rect = timer_text.get_rect()
+        text_rect.topright = (taille_screen - 20, 20)
+        screen.blit(timer_text, text_rect)
+
+
+class Timer :
     def __init__(self, filename="timer.json"):
         self.start_time = 0
         self.accumulated_time = 0
@@ -37,16 +48,6 @@ class timer :
         if self.running:
             return self.accumulated_time + (pygame.time.get_ticks() - self.start_time)
         return self.accumulated_time
-
-    def afficher_temps(self, screen, timer, police, taille_screen, show=1):
-        if show == 1:
-            temps_ms = timer.time_now()
-            temps_sec = temps_ms // 1000
-            temps_min = temps_sec // 60
-            timer_text = police.render(f"{temps_min} : {temps_sec} :{ temps_ms} ", True, (255, 255, 255))
-            text_rect = timer_text.get_rect()
-            text_rect.topright = (taille_screen - 20, 20)
-            screen.blit(timer_text, text_rect)
 
 
 
