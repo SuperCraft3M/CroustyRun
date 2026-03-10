@@ -208,7 +208,7 @@ class Player:
     def _update_animation(self):
         pass  # L'image reste sur la dernière frame (dynamique)
 
-    def draw(self, screen, offset_x=0):
-        temp_rect = self.rect.move(-offset_x, 0)
+    def draw(self, screen, offset_x=0, offset_y=0):
+        temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 

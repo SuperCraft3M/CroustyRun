@@ -31,8 +31,8 @@ class Ladder:
         else:
             self.top_platform = None
 
-    def draw(self, screen, camera_offset_x=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
 class Obstacle:
@@ -42,8 +42,8 @@ class Obstacle:
         self.image = _load("block_unbreakable.png")
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
 
-    def draw(self, screen, camera_offset_x=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
 class Brick:
@@ -54,8 +54,8 @@ class Brick:
         self.image = _load(filename)
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
 
-    def draw(self, screen, camera_offset_x=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
 class LuckyCrousty:
@@ -65,8 +65,8 @@ class LuckyCrousty:
         self.image = _load("luckyCrousty.png")
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
 
-    def draw(self, screen, camera_offset_x=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y))
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
 def build_solid_rects(elements):

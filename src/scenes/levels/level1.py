@@ -10,6 +10,7 @@ class Level1(Scene):
         self.font = pygame.font.Font(None, 36)
 
         self.level_width = 3000
+        self.level_height = 3000
         screen_height = pygame.display.get_surface().get_height()
 
         # --- Fond ---
@@ -19,7 +20,7 @@ class Level1(Scene):
             os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "ground.png")).convert_alpha()
 
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
-        self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
+        self.ground_rect = self.ground.get_rect(bottomleft=(0, self.level_height))
 
         # --- Sol : rects de collision pour chaque tuile répétée ---
         ground_tile_w = self.ground.get_width()
@@ -34,7 +35,11 @@ class Level1(Scene):
         self.elements = [
             Ladder(x=300, bottom_y=ground_y,           is_top=False),
             Ladder(x=300, bottom_y=ground_y - 50,      is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 100,     is_top=True),
+            Ladder(x=300, bottom_y=ground_y - 100, is_top=False),
+            Ladder(x=300, bottom_y=ground_y - 150, is_top=False),
+            Ladder(x=300, bottom_y=ground_y - 200, is_top=False),
+            Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
+            Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
             Obstacle(x=500, bottom_y=ground_y),
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
@@ -51,6 +56,7 @@ class Level1(Scene):
 
         # --- Caméra ---
         self.camera_offset_x = 0
+        self.camera_offset_y = 0
 
     def draw(self, screen):
         # Fond
@@ -61,14 +67,15 @@ class Level1(Scene):
         for x in range(0, self.level_width, ground_width):
             temp_rect = self.ground_rect.copy()
             temp_rect.x = x - self.camera_offset_x
+            temp_rect.y = self.ground_rect.y -  self.camera_offset_y
             screen.blit(self.ground, temp_rect)
 
         # Éléments de gameplay
         for el in self.elements:
-            el.draw(screen, self.camera_offset_x)
+            el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Joueur
-        self.player.draw(screen, self.camera_offset_x)
+        self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         afficher_temps(screen, self.game.timer, self.font, self.game.screen_width)
@@ -112,5 +119,12 @@ class Level1(Scene):
             min(
                 self.player.rect.centerx - (self.game.screen_width / 2),
                 self.level_width - self.game.screen_width
+            )
+        )
+        self.camera_offset_y = max(
+            0,
+            min(
+                self.player.rect.centery - (self.game.screen_height / 2),
+                self.level_height - self.game.screen_height
             )
         )
