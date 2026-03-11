@@ -221,6 +221,14 @@ class Player:
             pass
         # TODO : Dire que le joueur est mort et afficher le menu pour recommencer
 
+    def bounce(self, velocity=None):
+        """Applique un rebond vers le haut (après avoir tué un ennemi en sautant dessus)."""
+        if velocity is None:
+            velocity = JUMP_VELOCITY * 0.75  # Rebond légèrement moins puissant qu'un saut normal
+        self.velocity_y = velocity
+        self.on_ground = False
+        self.is_jumping = True
+
     def set_old_bottom(self):
         self.old_bottom = self.rect.bottom
 

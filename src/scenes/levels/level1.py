@@ -142,6 +142,7 @@ class Level1(Scene):
             if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
                 if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
                     self.enemies.pop(i)
+                    self.player.bounce()
                 else:
                     self.isEnemyCollision = True
                     self.player.add_hearts(-1)
