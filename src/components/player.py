@@ -4,13 +4,26 @@ from src.config import *
 
 
 class Player:
+    # Cache de classe pour les images (chargées une seule fois)
+    _images_cache = None
+    _images_flipped_cache = None
+
     def __init__(self, start_x, ground_y):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-        self.images = [
-            pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
-        ]
+
+        # Charger les images une seule fois pour toutes les instances
+        if Player._images_cache is None:
+            Player._images_cache = [
+                pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
+                pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
+                pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
+            ]
+            Player._images_flipped_cache = [
+                pygame.transform.flip(img, True, False) for img in Player._images_cache
+            ]
+
+        self.images = Player._images_cache
+        self.images_flipped = Player._images_flipped_cache
 
         self.rect = self.images[0].get_rect(bottomleft=(start_x, ground_y))
         self.old_bottom = self.rect.bottom
@@ -203,7 +216,7 @@ class Player:
             self.animation_timer = 0
             self.animation_index = (self.animation_index + 1) % 3
             img = self.images[self.animation_index]
-            self.current_image = img if direction == 1 else pygame.transform.flip(img, True, False)
+            self.current_image = img if direction == 1 else self.images_flipped[self.animation_index]
 
     def _update_animation(self):
         pass  # L'image reste sur la dernière frame (dynamique)

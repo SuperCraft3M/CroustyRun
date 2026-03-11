@@ -5,6 +5,8 @@ class Scene:
         self.game = game
         self.font = pygame.font.Font(None, 36)
         self.dev_mode_rect = None
+        # Pré-render du texte DEVMODE (via le cache dans functions.py)
+        self._dev_mode_text = self.font.render("DEVMODE", True, (255, 0, 0))
 
     def handle_events(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
