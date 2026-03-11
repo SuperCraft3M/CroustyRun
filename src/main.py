@@ -1,6 +1,9 @@
 import os
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
+import cProfile
+import pstats
 
+from src.config import isDevMode
 from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
@@ -53,7 +56,7 @@ class Game:
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    quit_game()
+                    return # Utilisation de return pour permettre au profiler de finir proprement
                 self.current_scene.handle_events(event)
 
             self.current_scene.update()
@@ -71,5 +74,14 @@ class Game:
 
 
 if __name__ == "__main__":
+    if isDevMode:
+        profiler = cProfile.Profile()
+        profiler.enable()
+
     game = Game()
     game.run()
+
+    if isDevMode:
+        profiler.disable()
+        stats = pstats.Stats(profiler).sort_stats('tottime')
+        stats.print_stats(20)
