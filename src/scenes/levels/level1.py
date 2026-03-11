@@ -140,13 +140,16 @@ class Level1(Scene):
             self.enemies[i].update(self.solid_rects)
 
             if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
-                self.isEnemyCollision = True
-                self.player.add_hearts(-1)
-                self.enemies_collided.append(self.enemies[i])
-                self.enemies.pop(i)
-                self.time_collide_enemies = time.time()
+                if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
+                    self.enemies.pop(i)
+                else:
+                    self.isEnemyCollision = True
+                    self.player.add_hearts(-1)
+                    self.enemies_collided.append(self.enemies[i])
+                    self.enemies.pop(i)
+                    self.time_collide_enemies = time.time()
 
-            # TODO : Faire toute la mécanique de mort avec le timer
+        self.player.set_old_bottom()
 
         # Limites du niveau
         if self.player.rect.right > self.level_width:

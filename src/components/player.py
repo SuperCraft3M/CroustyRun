@@ -13,6 +13,7 @@ class Player:
         ]
 
         self.rect = self.images[0].get_rect(bottomleft=(start_x, ground_y))
+        self.old_bottom = self.rect.bottom
 
         # Animation
         self.animation_index = 0
@@ -219,6 +220,10 @@ class Player:
         else:
             pass
         # TODO : Dire que le joueur est mort et afficher le menu pour recommencer
+
+    def set_old_bottom(self):
+        self.old_bottom = self.rect.bottom
+
 
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
