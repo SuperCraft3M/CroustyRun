@@ -7,14 +7,24 @@ def quit_game():
     pygame.quit()
     sys.exit()
 
+# Cache pour le texte DEVMODE (surface pré-rendue)
+_dev_mode_cache = {"font_id": None, "surface": None, "rect": None}
+
 def draw_dev_mode_button(screen, font):
     from src.config import isDevMode
     if isDevMode:
-        dev_mode_text = font.render("DEVMODE", True, (255, 0, 0))
-        dev_mode_rect = dev_mode_text.get_rect(topright=(screen.get_width() - 10, 10))
-        screen.blit(dev_mode_text, dev_mode_rect)
-        return dev_mode_rect
+        font_id = id(font)
+        if _dev_mode_cache["font_id"] != font_id:
+            _dev_mode_cache["font_id"] = font_id
+            _dev_mode_cache["surface"] = font.render("DEVMODE", True, (255, 0, 0))
+            _dev_mode_cache["rect"] = _dev_mode_cache["surface"].get_rect(topright=(screen.get_width() - 10, 10))
+        screen.blit(_dev_mode_cache["surface"], _dev_mode_cache["rect"])
+        return _dev_mode_cache["rect"]
     return None
+
+# Cache pour show_time (police mono + surface de texte pré-rendue)
+_show_time_cache = {"font": None, "base_size": None, "last_str": None, "surface": None,
+                    "bg_surface": None, "rect_w": None, "rect_h": None}
 
 # Fonction déplacée/augmentée au niveau module pour être importable et utilisée depuis les scènes
 def show_time(screen, timer_obj, police, show=1):
@@ -35,21 +45,42 @@ def show_time(screen, timer_obj, police, show=1):
     mins = total_sec // 60
     cents = (temps_ms % 1000) // 10  # centièmes pour stabilité visuelle
 
-    # Crée / choisit une police monospacée stylée basée sur la taille de la police fournie
+    # Crée / réutilise la police monospacée (une seule fois)
     try:
         base_size = max(18, int(police.get_height())) if police is not None else 24
     except Exception:
         base_size = 24
-    mono = pygame.font.SysFont("consolas", base_size, bold=True)
 
-    # Texte du timer
+    if _show_time_cache["base_size"] != base_size:
+        _show_time_cache["base_size"] = base_size
+        _show_time_cache["font"] = pygame.font.SysFont("consolas", base_size, bold=True)
+        _show_time_cache["last_str"] = None  # Forcer le re-render
+
+    mono = _show_time_cache["font"]
+
+    # Texte du timer — ne re-render que si le texte a changé
     timer_str = f"{mins:02d}:{secs:02d}:{cents:02d}"
-    timer_text = mono.render(timer_str, True, (255, 255, 255))
+    if _show_time_cache["last_str"] != timer_str:
+        _show_time_cache["last_str"] = timer_str
+        _show_time_cache["surface"] = mono.render(timer_str, True, (255, 255, 255))
 
+        padding_x = 10
+        padding_y = 6
+        rect_w = _show_time_cache["surface"].get_width() + padding_x * 2
+        rect_h = _show_time_cache["surface"].get_height() + padding_y * 2
+        _show_time_cache["rect_w"] = rect_w
+        _show_time_cache["rect_h"] = rect_h
+
+        # Pré-calculer le fond semi-transparent
+        s = pygame.Surface((rect_w, rect_h), pygame.SRCALPHA)
+        s.fill((0, 0, 0, 150))
+        _show_time_cache["bg_surface"] = s
+
+    timer_text = _show_time_cache["surface"]
+    rect_w = _show_time_cache["rect_w"]
+    rect_h = _show_time_cache["rect_h"]
     padding_x = 10
     padding_y = 6
-    rect_w = timer_text.get_width() + padding_x * 2
-    rect_h = timer_text.get_height() + padding_y * 2
 
     # Position : haut droite, ou sous le bouton DEVMODE (aussi à droite) si actif
     from src.config import isDevMode
@@ -62,10 +93,8 @@ def show_time(screen, timer_obj, police, show=1):
         except Exception:
             pass
 
-    # Dessiner un fond semi-transparent derrière le timer (surface avec alpha)
-    s = pygame.Surface((rect_w, rect_h), pygame.SRCALPHA)
-    s.fill((0, 0, 0, 150))  # noir semi-transparent
-    screen.blit(s, (x, y))
+    # Dessiner le fond semi-transparent derrière le timer
+    screen.blit(_show_time_cache["bg_surface"], (x, y))
 
     # Dessiner le texte du timer centré verticalement dans la zone
     text_x = x + padding_x
