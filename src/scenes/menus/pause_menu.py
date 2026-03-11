@@ -10,11 +10,15 @@ class PauseMenu(Scene):
         self.countdown_font = pygame.font.Font(None, 200)
         self.previous_scene = None
         self.screenshot = None
+        self.isInPause = False
 
         # État du countdown : False = menu pause normal, True = countdown en cours
         self.counting_down = False
         self.countdown_start_ticks = 0
         self.countdown_duration = 3  # secondes
+        self._last_countdown_number = None
+        self._countdown_text = None
+        self._countdown_rect = None
 
         # Overlay sombre pré-calculé une seule fois (jamais recalculé)
         self.overlay = pygame.Surface((self.game.screen_width, self.game.screen_height))
@@ -37,8 +41,12 @@ class PauseMenu(Scene):
         self.title_rect = self.title_text.get_rect(centerx=center_x, bottom=self.resume_button_rect.top - 40)
 
     def enter(self):
+        if self.isInPause:
+            return
+
         self.previous_scene = self.game.previous_scene_name
         self.counting_down = False
+        self.isInPause = True
 
         # Mettre le timer en pause
         if self.game.timer.running:
@@ -76,6 +84,7 @@ class PauseMenu(Scene):
     def _resume(self):
         """Reprendre le jeu : relance le timer et retourne à la scène précédente."""
         self.counting_down = False
+        self.isInPause = False
         self.game.timer.start()
         self.game.change_scene(self.previous_scene)
         pygame.event.clear()
@@ -88,6 +97,9 @@ class PauseMenu(Scene):
 
     def draw(self, screen):
         # Fond : screenshot du jeu flou + overlay sombre
+        if not self.isInPause:
+            return
+
         if self.screenshot:
             screen.blit(self.screenshot, (0, 0))
         else:
@@ -100,9 +112,13 @@ class PauseMenu(Scene):
             remaining = self.countdown_duration - elapsed
             number = max(1, int(remaining) + 1)  # 3, 2, 1
 
-            countdown_text = self.countdown_font.render(str(number), True, (255, 255, 255))
-            countdown_rect = countdown_text.get_rect(center=(self.game.screen_width / 2, self.game.screen_height / 2))
-            screen.blit(countdown_text, countdown_rect)
+            # Ne re-render que si le chiffre a changé
+            if number != self._last_countdown_number:
+                self._last_countdown_number = number
+                self._countdown_text = self.countdown_font.render(str(number), True, (255, 255, 255))
+                self._countdown_rect = self._countdown_text.get_rect(center=(self.game.screen_width / 2, self.game.screen_height / 2))
+
+            screen.blit(self._countdown_text, self._countdown_rect)
         else:
             # Menu pause normal : titre + boutons
             screen.blit(self.title_text, self.title_rect)
