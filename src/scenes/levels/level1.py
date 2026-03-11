@@ -81,15 +81,21 @@ class Level1(Scene):
         # Fond
         screen.blit(self.background_img, self.background_rect)
 
+        # Zone visible à l'écran (pour le culling)
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+        view_rect = pygame.Rect(self.camera_offset_x, self.camera_offset_y, screen_w, screen_h)
+
         # Sol : d'abord tous les mid (arrière-plan), puis tous les overlays (premier plan)
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="mid")
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
-        # Éléments de gameplay
+        # Éléments de gameplay (culling : ne dessiner que les visibles)
         for el in self.elements:
-            el.draw(screen, self.camera_offset_x, self.camera_offset_y)
+            if view_rect.colliderect(el.rect):
+                el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Joueur
         if self.isEnemyCollision:
@@ -99,9 +105,10 @@ class Level1(Scene):
         else:
             self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
-        # Ennemis
+        # Ennemis (culling)
         for enemy in self.enemies:
-            enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
+            if view_rect.colliderect(enemy.rect):
+                enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
