@@ -21,13 +21,14 @@ class Fish:
     """Enemy Poisson - se déplace automatiquement et fait demi-tour sur les obstacles."""
 
     def __init__(self, start_x, ground_y):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
-            pygame.image.load(os.path.join(base_path, "fish_1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "fish_2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "fish_3.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "fish_1.png")).convert_alpha()
+            _load("fish_1.png"),
+            _load("fish_2.png"),
+            _load("fish_3.png"),
+            _load("fish_1.png")
         ]
+        # Pré-calculer les images flippées
+        self.images_flipped = [pygame.transform.flip(img, True, False) for img in self.images]
         self.rect = self.images[0].get_rect(bottomleft=(start_x, ground_y))
 
         # Animation
@@ -64,7 +65,7 @@ class Fish:
             self.animation_timer = 0
             self.animation_index = (self.animation_index + 1) % 3
             img = self.images[self.animation_index]
-            self.current_image = img if self.direction == -1 else pygame.transform.flip(img, True, False)
+            self.current_image = img if self.direction == -1 else self.images_flipped[self.animation_index]
 
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
