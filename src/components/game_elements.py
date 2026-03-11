@@ -136,10 +136,11 @@ class MobilePlatform:
         borne_haute = min(self.start_y, self.cible)
         borne_basse = max(self.start_y, self.cible)
         for solid in self.all_solids:
-            if self.rect.colliderect(solid):
+            if solid is not self.rect and self.rect.colliderect(solid):
                 collision_mur = True
                 break
-        if self.rect.top <= borne_haute or self.rect.bottom >= borne_basse or collision_mur == True:
+        if self.rect.bottom <= borne_haute or self.rect.bottom >= borne_basse or collision_mur:
+            self.rect.y -= self.vitesse
             self.vitesse *= -1
 
     def mouvement_horizontal(self):
@@ -149,19 +150,20 @@ class MobilePlatform:
         borne_droite = max(self.start_x, self.cible)
 
         for solid in self.all_solids:
-            if self.rect.colliderect(solid):
+            if solid is not self.rect and self.rect.colliderect(solid):
                 collision_mur = True
                 break
-        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur == True:
+        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur:
+            self.rect.x -= self.vitesse
             self.vitesse *= -1
 
-    def draw(self, screen, offset_x=0):
+    def draw(self, screen, offset_x=0, offset_y=0):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal()
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
-        temp_rect = self.rect.move(-offset_x,0)
+        temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
 #  SOL DYNAMIQUE
