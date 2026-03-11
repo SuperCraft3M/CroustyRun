@@ -41,7 +41,7 @@ class Level1(Scene):
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
         ]
         platform_solids = build_solid_rects(self.elements)
-        mobile_platform = MobilePlatform(x=500, all_solids=platform_solids, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900)
+        mobile_platform = MobilePlatform(x=750, all_solids=platform_solids, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900)
         self.elements.append(mobile_platform)
 
 
