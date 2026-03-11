@@ -1,7 +1,9 @@
 from src.scenes.scene import Scene
 from src.components.player import Player
 from src.components.game_elements import *
+from src.components.enemy import *
 from src.utils.functions import *
+import time
 
 class Level1(Scene):
     def __init__(self, game):
@@ -35,6 +37,7 @@ class Level1(Scene):
             Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
             Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
             Obstacle(x=500, bottom_y=ground_y),
+            Obstacle(x=1000, bottom_y=ground_y),
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
@@ -55,9 +58,24 @@ class Level1(Scene):
         # --- Joueur ---
         self.player = Player(start_x=50, ground_y=ground_y)
 
+        # --- Ennemis ---
+        self.enemies = [
+            Fish(start_x=800, ground_y=ground_y),
+        ]
+        self.enemies_collided = [
+
+        ]
+
         # --- Caméra ---
         self.camera_offset_x = 0
         self.camera_offset_y = 0
+
+        # --- Gestion du Temps ---
+        self.time_collide_enemies = 0
+        self.time_blinking = 0
+
+        # --- Gestion des Collisions ---
+        self.isEnemyCollision = False
 
     def draw(self, screen):
         # Fond
@@ -74,7 +92,16 @@ class Level1(Scene):
             el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Joueur
-        self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        if self.isEnemyCollision:
+            self.time_blinking += 1
+            if self.time_blinking % 14 < 7:
+                self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        else:
+            self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+        # Ennemis
+        for enemy in self.enemies:
+            enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
@@ -102,6 +129,29 @@ class Level1(Scene):
             ground_rect=None,
             top_platforms=self.top_platforms
         )
+
+        # Invincibilité lors des 3 secondes après la collision
+        while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
+            self.isEnemyCollision = False
+            self.time_collide_enemies = 0
+            self.time_blinking = 0
+
+        # Mise à jour des ennemis et collisions
+        for i in range(len(self.enemies)):
+            self.enemies[i].update(self.solid_rects)
+
+            if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
+                if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
+                    self.enemies.pop(i)
+                    self.player.bounce()
+                else:
+                    self.isEnemyCollision = True
+                    self.player.add_hearts(-1)
+                    self.enemies_collided.append(self.enemies[i])
+                    self.enemies.pop(i)
+                    self.time_collide_enemies = time.time()
+
+        self.player.set_old_bottom()
 
         # Limites du niveau
         if self.player.rect.right > self.level_width:
