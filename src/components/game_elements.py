@@ -157,12 +157,14 @@ class MobilePlatform:
             self.rect.x -= self.vitesse
             self.vitesse *= -1
 
-    def draw(self, screen, offset_x=0, offset_y=0):
+    def update(self):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal()
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
+
+    def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 

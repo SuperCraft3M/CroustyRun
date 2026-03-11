@@ -44,6 +44,7 @@ class Game:
             "pause_menu": PauseMenu(self)
         }
         self.current_scene_name = ""
+        self.previous_scene_name = ""
         self.change_scene("main_menu")
 
         self.scores = load("scores.json")
@@ -63,6 +64,7 @@ class Game:
     def change_scene(self, scene_name):
         if self.current_scene:
             self.current_scene.exit()
+        self.previous_scene_name = self.current_scene_name
         self.current_scene_name = scene_name
         self.current_scene = self.scenes[scene_name]
         self.current_scene.enter()

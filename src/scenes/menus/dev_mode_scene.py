@@ -35,6 +35,11 @@ class DevModeScene(Scene):
         if not isDevMode:
             return
 
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.game.change_scene("pause_menu")
+                return
+
         if event.type == pygame.MOUSEBUTTONDOWN:
             for scene in self.scenes_list:
                 scene_rect = getattr(self, f"{scene}_rect")

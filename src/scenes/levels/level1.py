@@ -110,19 +110,32 @@ class Level1(Scene):
         super().draw(screen)
 
     def enter(self):
-        self.game.timer.start()
+        # Relancer le timer seulement s'il n'est pas déjà en cours
+        # (le pause_menu gère le redémarrage lui-même)
+        if not self.game.timer.running:
+            self.game.timer.start()
 
     def exit(self):
-        self.game.timer.pause()
-        # Réinitialise le timer pour la prochaine partie
-        self.game.timer.accumulated_time = 0
-        self.game.timer.running = False
+        # Mettre le timer en pause (ne pas réinitialiser, car on peut aller en pause)
+        if self.game.timer.running:
+            self.game.timer.pause()
 
     def handle_events(self, event):
         super().handle_events(event)
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            # Réinitialiser les inputs du joueur pour éviter les touches bloquées
+            self.player.pressed_keys.clear()
+            self.player.space_pressed = False
+            self.game.change_scene("pause_menu")
+            return
         self.player.handle_events(event)
 
     def update(self):
+        # Mise à jour des plateformes mobiles
+        for el in self.elements:
+            if hasattr(el, 'update') and callable(el.update):
+                el.update()
+
         self.player.update(
             solid_rects=self.solid_rects,
             ladder_rects=self.ladder_rects,
