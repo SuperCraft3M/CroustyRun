@@ -98,11 +98,10 @@ def build_ladder_rects(elements):
 
 class MobilePlatform:
     def __init__(self, all_solids, x, bottom_y, type_mouvement, cible):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V3.png")).convert_alpha()
+            _load("MobilePlatform_V1.png"),
+            _load("MobilePlatform_V2.png"),
+            _load("MobilePlatform_V3.png")
         ]
 
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
@@ -157,12 +156,14 @@ class MobilePlatform:
             self.rect.x -= self.vitesse
             self.vitesse *= -1
 
-    def draw(self, screen, offset_x=0, offset_y=0):
+    def update(self):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal()
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
+
+    def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
@@ -265,12 +266,25 @@ class GroundSection:
         overlay = uniquement les bordures et omens (premier plan)
         all = tout (ancien comportement)
         """
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+        draw_y = self.top_y - camera_offset_y
+
+        # Culling vertical : ne pas dessiner si le sol est entièrement hors écran
+        if draw_y > screen_h or draw_y + self.ground_height < 0:
+            return
+
         if layer in ("mid", "all"):
             for img, lx in self._mid_tiles:
-                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+                draw_x = lx - camera_offset_x
+                # Culling horizontal
+                if draw_x + img.get_width() > 0 and draw_x < screen_w:
+                    screen.blit(img, (draw_x, draw_y))
         if layer in ("overlay", "all"):
             for img, lx in self._overlay_tiles:
-                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+                draw_x = lx - camera_offset_x
+                if draw_x + img.get_width() > 0 and draw_x < screen_w:
+                    screen.blit(img, (draw_x, draw_y))
 
     # collision
     def get_collision_rect(self):
