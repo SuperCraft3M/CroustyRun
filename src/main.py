@@ -1,6 +1,9 @@
 import os
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
+import cProfile
+import pstats
 
+from src.config import isDevMode
 from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
@@ -44,6 +47,7 @@ class Game:
             "pause_menu": PauseMenu(self)
         }
         self.current_scene_name = ""
+        self.previous_scene_name = ""
         self.change_scene("main_menu")
 
         self.scores = load("scores.json")
@@ -52,7 +56,7 @@ class Game:
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    quit_game()
+                    return # Utilisation de return pour permettre au profiler de finir proprement
                 self.current_scene.handle_events(event)
 
             self.current_scene.update()
@@ -63,11 +67,21 @@ class Game:
     def change_scene(self, scene_name):
         if self.current_scene:
             self.current_scene.exit()
+        self.previous_scene_name = self.current_scene_name
         self.current_scene_name = scene_name
         self.current_scene = self.scenes[scene_name]
         self.current_scene.enter()
 
 
 if __name__ == "__main__":
+    if isDevMode:
+        profiler = cProfile.Profile()
+        profiler.enable()
+
     game = Game()
     game.run()
+
+    if isDevMode:
+        profiler.disable()
+        stats = pstats.Stats(profiler).sort_stats('tottime')
+        stats.print_stats(20)

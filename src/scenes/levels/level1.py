@@ -1,7 +1,9 @@
 from src.scenes.scene import Scene
 from src.components.player import Player
 from src.components.game_elements import *
+from src.components.enemy import *
 from src.utils.functions import *
+import time
 
 class Level1(Scene):
     def __init__(self, game):
@@ -35,13 +37,14 @@ class Level1(Scene):
             Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
             Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
             Obstacle(x=500, bottom_y=ground_y),
+            Obstacle(x=1000, bottom_y=ground_y),
             Brick(x=700, bottom_y=ground_y - 100, version=1),
             Brick(x=900, bottom_y=ground_y - 150, version=2),
             LuckyCrousty(x=1100, bottom_y=ground_y - 200),
         ]
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
-            MobilePlatform(x=750, all_solids=platform_solids, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900),
         ]
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
@@ -55,13 +58,33 @@ class Level1(Scene):
         # --- Joueur ---
         self.player = Player(start_x=50, ground_y=ground_y)
 
+        # --- Ennemis ---
+        self.enemies = [
+            Fish(start_x=800, ground_y=ground_y),
+        ]
+        self.enemies_collided = [
+
+        ]
+
         # --- Caméra ---
         self.camera_offset_x = 0
         self.camera_offset_y = 0
 
+        # --- Gestion du Temps ---
+        self.time_collide_enemies = 0
+        self.time_blinking = 0
+
+        # --- Gestion des Collisions ---
+        self.isEnemyCollision = False
+
     def draw(self, screen):
         # Fond
         screen.blit(self.background_img, self.background_rect)
+
+        # Zone visible à l'écran (pour le culling)
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+        view_rect = pygame.Rect(self.camera_offset_x, self.camera_offset_y, screen_w, screen_h)
 
         # Sol : d'abord tous les mid (arrière-plan), puis tous les overlays (premier plan)
         for section in self.ground_sections:
@@ -69,7 +92,7 @@ class Level1(Scene):
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
-        # Éléments de gameplay
+        # Éléments de gameplay (culling : ne dessiner que les visibles)
         for el in self.elements:
             el.draw(screen, self.camera_offset_x, self.camera_offset_y)
         for el in self.elements:
@@ -78,7 +101,17 @@ class Level1(Scene):
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
         # Joueur
-        self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        if self.isEnemyCollision:
+            self.time_blinking += 1
+            if self.time_blinking % 14 < 7:
+                self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        else:
+            self.player.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+        # Ennemis (culling)
+        for enemy in self.enemies:
+            if view_rect.colliderect(enemy.rect):
+                enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
@@ -87,19 +120,32 @@ class Level1(Scene):
         super().draw(screen)
 
     def enter(self):
-        self.game.timer.start()
+        # Relancer le timer seulement s'il n'est pas déjà en cours
+        # (le pause_menu gère le redémarrage lui-même)
+        if not self.game.timer.running:
+            self.game.timer.start()
 
     def exit(self):
-        self.game.timer.pause()
-        # Réinitialise le timer pour la prochaine partie
-        self.game.timer.accumulated_time = 0
-        self.game.timer.running = False
+        # Mettre le timer en pause (ne pas réinitialiser, car on peut aller en pause)
+        if self.game.timer.running:
+            self.game.timer.pause()
 
     def handle_events(self, event):
         super().handle_events(event)
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            # Réinitialiser les inputs du joueur pour éviter les touches bloquées
+            self.player.pressed_keys.clear()
+            self.player.space_pressed = False
+            self.game.change_scene("pause_menu")
+            return
         self.player.handle_events(event)
 
     def update(self):
+        # Mise à jour des plateformes mobiles
+        for el in self.elements:
+            if hasattr(el, 'update') and callable(el.update):
+                el.update()
+
         self.player.update(
             solid_rects=self.solid_rects,
             ladder_rects=self.ladder_rects,
@@ -114,6 +160,29 @@ class Level1(Scene):
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
+                    
+        # Invincibilité lors des 3 secondes après la collision
+        while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
+            self.isEnemyCollision = False
+            self.time_collide_enemies = 0
+            self.time_blinking = 0
+
+        # Mise à jour des ennemis et collisions
+        for i in range(len(self.enemies)):
+            self.enemies[i].update(self.solid_rects)
+
+            if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
+                if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
+                    self.enemies.pop(i)
+                    self.player.bounce()
+                else:
+                    self.isEnemyCollision = True
+                    self.player.add_hearts(-1)
+                    self.enemies_collided.append(self.enemies[i])
+                    self.enemies.pop(i)
+                    self.time_collide_enemies = time.time()
+
+        self.player.set_old_bottom()
 
         # Limites du niveau
         if self.player.rect.right > self.level_width:

@@ -130,11 +130,10 @@ def build_ladder_rects(elements):
 
 class MobilePlatform:
     def __init__(self, all_solids, x, bottom_y, type_mouvement, cible):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "MobilePlatform_V3.png")).convert_alpha()
+            _load("MobilePlatform_V1.png"),
+            _load("MobilePlatform_V2.png"),
+            _load("MobilePlatform_V3.png")
         ]
 
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
@@ -168,10 +167,11 @@ class MobilePlatform:
         borne_haute = min(self.start_y, self.cible)
         borne_basse = max(self.start_y, self.cible)
         for solid in self.all_solids:
-            if self.rect.colliderect(solid):
+            if solid is not self.rect and self.rect.colliderect(solid):
                 collision_mur = True
                 break
-        if self.rect.top <= borne_haute or self.rect.bottom >= borne_basse or collision_mur == True:
+        if self.rect.bottom <= borne_haute or self.rect.bottom >= borne_basse or collision_mur:
+            self.rect.y -= self.vitesse
             self.vitesse *= -1
 
     def mouvement_horizontal(self, player_rect=None):
@@ -181,10 +181,11 @@ class MobilePlatform:
         borne_droite = max(self.start_x, self.cible)
 
         for solid in self.all_solids:
-            if self.rect.colliderect(solid):
+            if solid is not self.rect and self.rect.colliderect(solid):
                 collision_mur = True
                 break
-        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur == True:
+        if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur:
+            self.rect.x -= self.vitesse
             self.vitesse *= -1
 
         if player_rect is not None and self.rect.colliderect(player_rect):
@@ -196,12 +197,15 @@ class MobilePlatform:
                 else:
                     player_rect.right = self.rect.left
 
-    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
+    def update():
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal(player_rect)
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical(player_rect)
+            self.mouvement_vertical()
+
+    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
@@ -304,12 +308,25 @@ class GroundSection:
         overlay = uniquement les bordures et omens (premier plan)
         all = tout (ancien comportement)
         """
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+        draw_y = self.top_y - camera_offset_y
+
+        # Culling vertical : ne pas dessiner si le sol est entièrement hors écran
+        if draw_y > screen_h or draw_y + self.ground_height < 0:
+            return
+
         if layer in ("mid", "all"):
             for img, lx in self._mid_tiles:
-                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+                draw_x = lx - camera_offset_x
+                # Culling horizontal
+                if draw_x + img.get_width() > 0 and draw_x < screen_w:
+                    screen.blit(img, (draw_x, draw_y))
         if layer in ("overlay", "all"):
             for img, lx in self._overlay_tiles:
-                screen.blit(img, (lx - camera_offset_x, self.top_y - camera_offset_y))
+                draw_x = lx - camera_offset_x
+                if draw_x + img.get_width() > 0 and draw_x < screen_w:
+                    screen.blit(img, (draw_x, draw_y))
 
     # collision
     def get_collision_rect(self):

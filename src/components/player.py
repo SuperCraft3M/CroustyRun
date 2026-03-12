@@ -1,22 +1,32 @@
 import os
 import pygame
-from src.config import GRAVITY
+from src.config import *
 
-FPS = 60
-JUMP_VELOCITY = -14
-MOVE_SPEED = 5
-GRAVITY_ACCEL = 0.55
 
 class Player:
+    # Cache de classe pour les images (chargées une seule fois)
+    _images_cache = None
+    _images_flipped_cache = None
+
     def __init__(self, start_x, ground_y):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-        self.images = [
-            pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
-        ]
+
+        # Charger les images une seule fois pour toutes les instances
+        if Player._images_cache is None:
+            Player._images_cache = [
+                pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
+                pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
+                pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
+            ]
+            Player._images_flipped_cache = [
+                pygame.transform.flip(img, True, False) for img in Player._images_cache
+            ]
+
+        self.images = Player._images_cache
+        self.images_flipped = Player._images_flipped_cache
 
         self.rect = self.images[0].get_rect(bottomleft=(start_x, ground_y))
+        self.old_bottom = self.rect.bottom
 
         # Animation
         self.animation_index = 0
@@ -37,6 +47,9 @@ class Player:
 
         # Échelle
         self.climbing = False  # True = joueur accroché à une échelle
+
+        # Coeurs
+        self.hearts = 3
 
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
@@ -205,10 +218,35 @@ class Player:
             self.animation_timer = 0
             self.animation_index = (self.animation_index + 1) % 3
             img = self.images[self.animation_index]
-            self.current_image = img if direction == 1 else pygame.transform.flip(img, True, False)
+            self.current_image = img if direction == 1 else self.images_flipped[self.animation_index]
 
     def _update_animation(self):
         pass  # L'image reste sur la dernière frame (dynamique)
+
+    def get_hearts(self):
+        return self.hearts
+
+    def set_hearts(self, value):
+        self.hearts = value
+
+    def add_hearts(self, value):
+        if self.hearts > 0:
+            self.hearts += value
+        else:
+            pass
+        # TODO : Dire que le joueur est mort et afficher le menu pour recommencer
+
+    def bounce(self, velocity=None):
+        """Applique un rebond vers le haut (après avoir tué un ennemi en sautant dessus)."""
+        if velocity is None:
+            velocity = JUMP_VELOCITY * 0.75  # Rebond légèrement moins puissant qu'un saut normal
+        self.velocity_y = velocity
+        self.on_ground = False
+        self.is_jumping = True
+
+    def set_old_bottom(self):
+        self.old_bottom = self.rect.bottom
+
 
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
