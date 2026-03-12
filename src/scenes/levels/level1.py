@@ -94,9 +94,12 @@ class Level1(Scene):
 
         # Éléments de gameplay (culling : ne dessiner que les visibles)
         for el in self.elements:
-            if view_rect.colliderect(el.rect):
+            el.draw(screen, self.camera_offset_x, self.camera_offset_y)
+        for el in self.elements:
+            if isinstance(el, MobilePlatform):
+                el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect)
+            else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
-
         # Joueur
         if self.isEnemyCollision:
             self.time_blinking += 1
@@ -150,6 +153,14 @@ class Level1(Scene):
             top_platforms=self.top_platforms
         )
 
+        # Détection : joueur frappe le bas d'un LuckyCrousty
+        for el in self.elements:
+            if isinstance(el, LuckyCrousty) and not el.activated:
+                horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
+                vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
+                if horiz and vert:
+                    el.activated = True
+                    
         # Invincibilité lors des 3 secondes après la collision
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False

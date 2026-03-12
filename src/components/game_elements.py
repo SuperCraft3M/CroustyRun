@@ -65,11 +65,43 @@ class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
     def __init__(self, x, bottom_y):
-        self.image = _load("luckyCrousty.png")
-        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        self.images = [
+            pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "lucky_crousty_V2.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "lucky_crousty_V3.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha()
+        ]
+        self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
 
-    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+        # Animation
+        self.animation_index = 0
+        self.current_image = self.images[0]
+        self.animation_timer = 0
+        self.animation_delay = 10
+        self.activated = False
+        self.image_eteint = pygame.image.load(os.path.join(base_path, "lucky_crousty_eteint.png")).convert_alpha()
+        self.image_power = pygame.image.load(os.path.join(base_path, "crousty_power.png")).convert_alpha()
+        self.rect_power = self.image_power.get_rect(midbottom=(self.rect.centerx, self.rect.top))
+
+    def animation_rotation(self):
+        if self.activated:
+            return
+        self.animation_timer += 1
+        if self.animation_timer >= self.animation_delay:
+            self.animation_timer = 0
+            self.animation_index = (self.animation_index + 1) % 4
+            self.current_image = self.images[self.animation_index]
+
+    def draw(self, screen, offset_x=0, offset_y=0):
+        self.animation_rotation()
+        temp_rect = self.rect.move(-offset_x, -offset_y)
+        img = self.image_eteint if self.activated else self.current_image
+        screen.blit(img, temp_rect)
+        if self.activated:
+            temp_power_rect = self.rect_power.move(-offset_x, -offset_y)
+            screen.blit(self.image_power, temp_power_rect)
+
 
 
 def build_solid_rects(elements):
@@ -142,7 +174,7 @@ class MobilePlatform:
             self.rect.y -= self.vitesse
             self.vitesse *= -1
 
-    def mouvement_horizontal(self):
+    def mouvement_horizontal(self, player_rect=None):
         collision_mur = False
         self.rect.x += self.vitesse
         borne_gauche = min(self.start_x, self.cible)
@@ -156,14 +188,24 @@ class MobilePlatform:
             self.rect.x -= self.vitesse
             self.vitesse *= -1
 
-    def update(self):
+        if player_rect is not None and self.rect.colliderect(player_rect):
+            overlap_x = min(self.rect.right, player_rect.right) - max(self.rect.left, player_rect.left)
+            overlap_y = min(self.rect.bottom, player_rect.bottom) - max(self.rect.top, player_rect.top)
+            if overlap_x < overlap_y:
+                if player_rect.centerx > self.rect.centerx:
+                    player_rect.left = self.rect.right
+                else:
+                    player_rect.right = self.rect.left
+
+    def update():
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
-            self.mouvement_horizontal()
+            self.mouvement_horizontal(player_rect)
         elif self.type_mouvement == "vertical":
+            self.mouvement_vertical(player_rect)
             self.mouvement_vertical()
 
-    def draw(self, screen, offset_x=0, offset_y=0):
+    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
@@ -323,4 +365,3 @@ def build_ground_sections(level_height, specs):
         sections.append(section)
 
     return sections
-
