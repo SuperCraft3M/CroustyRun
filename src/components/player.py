@@ -33,6 +33,7 @@ class Player:
         self.velocity_y = 0
         self.on_ground = False
         self.is_jumping = False
+        self.old_top = self.rect.top
 
         # Échelle
         self.climbing = False  # True = joueur accroché à une échelle
@@ -51,6 +52,7 @@ class Player:
                 self.space_pressed = False
 
     def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None):
+        self.old_top = self.rect.top
         if solid_rects is None:
             solid_rects = []
         if ladder_rects is None:
