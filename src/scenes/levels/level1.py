@@ -93,13 +93,13 @@ class Level1(Scene):
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
         # Éléments de gameplay (culling : ne dessiner que les visibles)
-        for el in self.elements:
-            el.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
         for el in self.elements:
             if isinstance(el, MobilePlatform):
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect)
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
         # Joueur
         if self.isEnemyCollision:
             self.time_blinking += 1

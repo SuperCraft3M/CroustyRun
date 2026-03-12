@@ -197,15 +197,12 @@ class MobilePlatform:
                 else:
                     player_rect.right = self.rect.left
 
-    def update():
+    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal(player_rect)
         elif self.type_mouvement == "vertical":
-            self.mouvement_vertical(player_rect)
             self.mouvement_vertical()
-
-    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
