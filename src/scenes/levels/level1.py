@@ -65,6 +65,7 @@ class Level1(Scene):
         self.enemies = [
             Fish(start_x=800, ground_y=ground1_y),
             Bin_Move(start_x=1800, ground_y=ground2_y),
+            Bin(start_x=2500, ground_y=ground2_y, shoot_interval_seconds=1.5),
         ]
         self.enemies_collided = []
 
@@ -114,6 +115,12 @@ class Level1(Scene):
         for enemy in self.enemies:
             if view_rect.colliderect(enemy.rect):
                 enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+            # Projectiles d'ennemis (si présents)
+            if hasattr(enemy, "projectiles"):
+                for projectile in enemy.projectiles:
+                    if view_rect.colliderect(projectile.rect):
+                        projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
@@ -170,17 +177,32 @@ class Level1(Scene):
             self.time_blinking = 0
 
         # Mise à jour des ennemis et collisions
-        for i in range(len(self.enemies)):
-            self.enemies[i].update(self.solid_rects)
+        for i in range(len(self.enemies) - 1, -1, -1):
+            enemy = self.enemies[i]
 
-            if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
-                if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
+            if isinstance(enemy, Bin):
+                enemy.update(self.player, self.solid_rects)
+            else:
+                enemy.update(self.solid_rects)
+
+            # Collisions projectile -> joueur
+            if hasattr(enemy, "projectiles"):
+                for p_i in range(len(enemy.projectiles) - 1, -1, -1):
+                    projectile = enemy.projectiles[p_i]
+                    if self.player.rect.colliderect(projectile.rect) and not self.isEnemyCollision:
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+                        self.time_collide_enemies = time.time()
+                        enemy.projectiles.pop(p_i)
+
+            if self.player.rect.colliderect(enemy.rect) and not self.isEnemyCollision:
+                if self.player.rect.bottom >= enemy.rect.top and self.player.old_bottom <= enemy.rect.top:
                     self.enemies.pop(i)
                     self.player.bounce()
                 else:
                     self.isEnemyCollision = True
                     self.player.add_hearts(-1)
-                    self.enemies_collided.append(self.enemies[i])
+                    self.enemies_collided.append(enemy)
                     self.enemies.pop(i)
                     self.time_collide_enemies = time.time()
 
