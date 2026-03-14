@@ -27,24 +27,27 @@ class Level1(Scene):
         ])
 
         # Coordonnée Y du sol de la première section (pour placer les éléments)
-        ground_y = self.ground_sections[0].ground_y
+        ground1_y = self.ground_sections[0].ground_y
+        ground2_y = self.ground_sections[1].ground_y
         self.elements = [
-            Ladder(x=300, bottom_y=ground_y,           is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 50,      is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 100, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 150, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 200, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
-            Obstacle(x=500, bottom_y=ground_y),
-            Obstacle(x=1000, bottom_y=ground_y),
-            Brick(x=700, bottom_y=ground_y - 100, version=1),
-            Brick(x=900, bottom_y=ground_y - 150, version=2),
-            LuckyCrousty(x=1100, bottom_y=ground_y - 200),
+            Ladder(x=300, bottom_y=ground1_y,           is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 50,      is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 100, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 150, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 200, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 250, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 300,     is_top=True),
+            Obstacle(x=500, bottom_y=ground1_y),
+            Obstacle(x=1000, bottom_y=ground1_y),
+            Brick(x=700, bottom_y=ground1_y - 100, version=1),
+            Brick(x=900, bottom_y=ground1_y - 150, version=2),
+            LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
+            Obstacle(x=1650, bottom_y=ground2_y),
+            Obstacle(x=2200, bottom_y=ground2_y),
         ]
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
-            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground1_y - 50,type_mouvement="horizontal", cible=1900),
         ]
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
@@ -56,15 +59,14 @@ class Level1(Scene):
         self.top_platforms = build_top_platforms(self.elements)
 
         # --- Joueur ---
-        self.player = Player(start_x=50, ground_y=ground_y)
+        self.player = Player(start_x=50, ground_y=ground1_y)
 
         # --- Ennemis ---
         self.enemies = [
-            Fish(start_x=800, ground_y=ground_y),
+            Fish(start_x=800, ground_y=ground1_y),
+            Bin_Move(start_x=1800, ground_y=ground2_y),
         ]
-        self.enemies_collided = [
-
-        ]
+        self.enemies_collided = []
 
         # --- Caméra ---
         self.camera_offset_x = 0
