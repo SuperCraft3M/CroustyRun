@@ -27,24 +27,27 @@ class Level1(Scene):
         ])
 
         # Coordonnée Y du sol de la première section (pour placer les éléments)
-        ground_y = self.ground_sections[0].ground_y
+        ground1_y = self.ground_sections[0].ground_y
+        ground2_y = self.ground_sections[1].ground_y
         self.elements = [
-            Ladder(x=300, bottom_y=ground_y,           is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 50,      is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 100, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 150, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 200, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 250, is_top=False),
-            Ladder(x=300, bottom_y=ground_y - 300,     is_top=True),
-            Obstacle(x=500, bottom_y=ground_y),
-            Obstacle(x=1000, bottom_y=ground_y),
-            Brick(x=700, bottom_y=ground_y - 100, version=1),
-            Brick(x=900, bottom_y=ground_y - 150, version=2),
-            LuckyCrousty(x=1100, bottom_y=ground_y - 200),
+            Ladder(x=300, bottom_y=ground1_y,           is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 50,      is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 100, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 150, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 200, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 250, is_top=False),
+            Ladder(x=300, bottom_y=ground1_y - 300,     is_top=True),
+            Obstacle(x=500, bottom_y=ground1_y),
+            Obstacle(x=1000, bottom_y=ground1_y),
+            Brick(x=700, bottom_y=ground1_y - 100, version=1),
+            Brick(x=900, bottom_y=ground1_y - 150, version=2),
+            LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
+            Obstacle(x=1650, bottom_y=ground2_y),
+            Obstacle(x=2200, bottom_y=ground2_y),
         ]
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
-            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground_y - 50,type_mouvement="horizontal", cible=1900),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground1_y - 50,type_mouvement="horizontal", cible=1900),
         ]
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
@@ -56,15 +59,15 @@ class Level1(Scene):
         self.top_platforms = build_top_platforms(self.elements)
 
         # --- Joueur ---
-        self.player = Player(start_x=50, ground_y=ground_y)
+        self.player = Player(start_x=50, ground_y=ground1_y)
 
         # --- Ennemis ---
         self.enemies = [
-            Fish(start_x=800, ground_y=ground_y),
+            Fish(start_x=800, ground_y=ground1_y),
+            Bin_Move(start_x=1800, ground_y=ground2_y),
+            Bin(start_x=2500, ground_y=ground2_y, shoot_interval_seconds=1.5),
         ]
-        self.enemies_collided = [
-
-        ]
+        self.enemies_collided = []
 
         # --- Caméra ---
         self.camera_offset_x = 0
@@ -112,6 +115,12 @@ class Level1(Scene):
         for enemy in self.enemies:
             if view_rect.colliderect(enemy.rect):
                 enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+            # Projectiles d'ennemis (si présents)
+            if hasattr(enemy, "projectiles"):
+                for projectile in enemy.projectiles:
+                    if view_rect.colliderect(projectile.rect):
+                        projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
@@ -168,17 +177,32 @@ class Level1(Scene):
             self.time_blinking = 0
 
         # Mise à jour des ennemis et collisions
-        for i in range(len(self.enemies)):
-            self.enemies[i].update(self.solid_rects)
+        for i in range(len(self.enemies) - 1, -1, -1):
+            enemy = self.enemies[i]
 
-            if self.player.rect.colliderect(self.enemies[i].rect) and not self.isEnemyCollision:
-                if self.player.rect.bottom >= self.enemies[i].rect.top and self.player.old_bottom <= self.enemies[i].rect.top:
+            if isinstance(enemy, Bin):
+                enemy.update(self.player, self.solid_rects)
+            else:
+                enemy.update(self.solid_rects)
+
+            # Collisions projectile -> joueur
+            if hasattr(enemy, "projectiles"):
+                for p_i in range(len(enemy.projectiles) - 1, -1, -1):
+                    projectile = enemy.projectiles[p_i]
+                    if self.player.rect.colliderect(projectile.rect) and not self.isEnemyCollision:
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+                        self.time_collide_enemies = time.time()
+                        enemy.projectiles.pop(p_i)
+
+            if self.player.rect.colliderect(enemy.rect) and not self.isEnemyCollision:
+                if self.player.rect.bottom >= enemy.rect.top and self.player.old_bottom <= enemy.rect.top:
                     self.enemies.pop(i)
                     self.player.bounce()
                 else:
                     self.isEnemyCollision = True
                     self.player.add_hearts(-1)
-                    self.enemies_collided.append(self.enemies[i])
+                    self.enemies_collided.append(enemy)
                     self.enemies.pop(i)
                     self.time_collide_enemies = time.time()
 
