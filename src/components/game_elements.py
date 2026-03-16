@@ -207,7 +207,7 @@ class MobilePlatform:
                             level.time_collide_enemies = time.time()
                         break
 
-    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
+    def draw(self, screen, offset_x=0, offset_y=0, player_rect=None, level=None):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
             self.mouvement_horizontal(player_rect, level)
