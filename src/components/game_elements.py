@@ -201,6 +201,10 @@ class MobilePlatform:
                     target_rect = solid.rect if hasattr(solid, 'rect') else solid
                     if target_rect is not self.rect and player_rect.colliderect(target_rect):
                         player_rect.bottom = self.rect.top
+                        if level is not None and not level.isEnemyCollision:
+                            level.isEnemyCollision = True
+                            level.player.add_hearts(-1)
+                            level.time_collide_enemies = time.time()
                         break
 
     def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
