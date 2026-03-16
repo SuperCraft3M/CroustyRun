@@ -174,7 +174,7 @@ class MobilePlatform:
             self.rect.y -= self.vitesse
             self.vitesse *= -1
 
-    def mouvement_horizontal(self, player_rect=None):
+    def mouvement_horizontal(self, player_rect=None, level=None):
         collision_mur = False
         self.rect.x += self.vitesse
         borne_gauche = min(self.start_x, self.cible)
