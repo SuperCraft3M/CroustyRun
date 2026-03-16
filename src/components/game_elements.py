@@ -196,6 +196,12 @@ class MobilePlatform:
                     player_rect.left = self.rect.right
                 else:
                     player_rect.right = self.rect.left
+                # Une fois poussé par la plateforme, on vérifie si le perso touche un mur
+                for solid in self.all_solids:
+                    target_rect = solid.rect if hasattr(solid, 'rect') else solid
+                    if target_rect is not self.rect and player_rect.colliderect(target_rect):
+                        player_rect.bottom = self.rect.top
+                        break
 
     def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         self.animation_rotation()
@@ -205,6 +211,7 @@ class MobilePlatform:
             self.mouvement_vertical()
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
+
 
 #  SOL DYNAMIQUE
 
