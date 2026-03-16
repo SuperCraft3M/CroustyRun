@@ -100,7 +100,7 @@ class Level1(Scene):
         for el in self.elements:
             if isinstance(el, MobilePlatform):
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect, self)
-                else:
+            else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         # Joueur

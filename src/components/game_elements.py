@@ -210,7 +210,7 @@ class MobilePlatform:
     def draw(self, screen, offset_x=0, offset_y=0, player_rect=None):
         self.animation_rotation()
         if self.type_mouvement == "horizontal":
-            self.mouvement_horizontal(player_rect)
+            self.mouvement_horizontal(player_rect, level)
         elif self.type_mouvement == "vertical":
             self.mouvement_vertical()
         temp_rect = self.rect.move(-offset_x, -offset_y)
