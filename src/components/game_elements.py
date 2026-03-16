@@ -1,5 +1,6 @@
 import math
 import os
+import time
 import pygame
 
 # Chemin de base vers les assets
@@ -181,7 +182,8 @@ class MobilePlatform:
         borne_droite = max(self.start_x, self.cible)
 
         for solid in self.all_solids:
-            if solid is not self.rect and self.rect.colliderect(solid):
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if target_rect is not self.rect and self.rect.colliderect(target_rect):
                 collision_mur = True
                 break
         if self.rect.left <= borne_gauche or self.rect.right >= borne_droite or collision_mur:
