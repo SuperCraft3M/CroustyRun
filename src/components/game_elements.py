@@ -303,7 +303,8 @@ class GroundSection:
         if self.has_left:
             self._overlay_tiles.append((self.img_left, self.start_x - 11))
         if self.has_right:
-            self._overlay_tiles.append((self.img_right, self.end_x - right_w))
+            # Aligne le bord droit sur la même jonction X que right_omen
+            self._overlay_tiles.append((self.img_right, self.end_x))
 
         # Omens (overlay aux jonctions)
         if self.has_left_omen:
