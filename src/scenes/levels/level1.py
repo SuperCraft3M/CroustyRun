@@ -233,3 +233,5 @@ class Level1(Scene):
                 self.level_height - self.game.screen_height
             )
         )
+        if self.player.get_hearts() <= 0:
+            self.game.change_scene("game_over")

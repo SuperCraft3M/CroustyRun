@@ -230,11 +230,10 @@ class Player:
         self.hearts = value
 
     def add_hearts(self, value):
+        # L'écran de game over est affiché à partir de level1,
+        # car il ne semble pas possible de changer de scène à partir de cette class.
         if self.hearts > 0:
             self.hearts += value
-        else:
-            pass
-        # TODO : Dire que le joueur est mort et afficher le menu pour recommencer
 
     def bounce(self, velocity=None):
         """Applique un rebond vers le haut (après avoir tué un ennemi en sautant dessus)."""
