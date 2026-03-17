@@ -10,7 +10,7 @@ class Level1(Scene):
         super().__init__(game)
         self.font = pygame.font.Font(None, 36)
 
-        self.level_width = 3000
+        self.level_width = 6000
         self.level_height = 3000
 
         # --- Fond ---
@@ -23,7 +23,8 @@ class Level1(Scene):
         # La section s'étend jusqu'au end_x suivant. La variante définit la hauteur du sol
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=0,    end_x=1500, variant=1, has_left=False, has_left_omen=False, has_right=False, has_right_omen=True),
-            dict(start_x=1500, end_x=3000, variant=2, has_left=True,  has_left_omen=False, has_right=False, has_right_omen=False),
+            dict(start_x=1500, end_x=3000, variant=2, has_left=True,  has_left_omen=False, has_right=False, has_right_omen=True),
+            dict(start_x=3000, end_x=6000, variant=3, has_left=True, has_left_omen=False, has_right=False, has_right_omen=False),
         ])
 
         # Coordonnée Y du sol de la première section (pour placer les éléments)
