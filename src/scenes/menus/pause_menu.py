@@ -62,6 +62,9 @@ class PauseMenu(Scene):
         if self.counting_down:
             return
 
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self._start_countdown()
+
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.resume_button_rect.collidepoint(event.pos):
                 self._start_countdown()
