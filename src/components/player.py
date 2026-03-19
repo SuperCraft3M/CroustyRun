@@ -51,6 +51,11 @@ class Player:
         # Coeurs
         self.hearts = 3
 
+        # IDs des briques traversées actuellement par dessous (phase de montée)
+        self._active_pass_through_bricks = set()
+        self._pass_through_band_bottom = None
+        self._pass_through_band_epsilon = 4
+
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key in [pygame.K_d, pygame.K_RIGHT, pygame.K_q, pygame.K_LEFT]:
@@ -64,17 +69,20 @@ class Player:
             if event.key == pygame.K_SPACE:
                 self.space_pressed = False
 
-    def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None):
+    def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None, bricks_below_ids=None):
         self.old_top = self.rect.top
+        # TODO : OPTIMISATION passer toutes les listes possibles en sets (set o(1) liste o(n)
         if solid_rects is None:
             solid_rects = []
         if ladder_rects is None:
             ladder_rects = []
         if top_platforms is None:
             top_platforms = []
+        if bricks_below_ids is None:
+            bricks_below_ids = set()
 
         keys = pygame.key.get_pressed()
-        wants_up   = keys[pygame.K_z] or keys[pygame.K_UP]
+        wants_up = keys[pygame.K_z] or keys[pygame.K_UP]
         wants_down = keys[pygame.K_s] or keys[pygame.K_DOWN]
 
         all_solids = list(solid_rects)
@@ -142,9 +150,31 @@ class Player:
         # ----------------------------------------------------------------
         collision_solids = solids_no_top if (self.climbing and wants_down) else all_solids
 
+        if self.velocity_y >= 0:
+            self._active_pass_through_bricks.clear()
+            self._pass_through_band_bottom = None
+
         self.on_ground = False
+        active_pass_through = set()
         for solid in collision_solids:
             if self.rect.colliderect(solid):
+                # Si le joueur monte et que ce solid est un Brick par dessous, on traverse
+                solid_id = id(solid)
+                if self.velocity_y < 0 and solid_id in bricks_below_ids:
+                    came_from_below = self.old_top >= (solid.bottom - 2)
+                    if came_from_below:
+                        # Verrouille la bande Y de la rangée traversée (briques adjacentes).
+                        self._pass_through_band_bottom = solid.bottom
+
+                    same_row_band = (
+                            self._pass_through_band_bottom is not None
+                            and abs(solid.bottom - self._pass_through_band_bottom) <= self._pass_through_band_epsilon
+                    )
+                    already_passing = solid_id in self._active_pass_through_bricks
+                    if came_from_below or already_passing or same_row_band:
+                        active_pass_through.add(solid_id)
+                        continue
+
                 if self.velocity_y >= 0 and self.rect.bottom - int(self.velocity_y) <= solid.top + 6:
                     self.rect.bottom = solid.top
                     self.velocity_y = 0
@@ -154,15 +184,23 @@ class Player:
                     self.rect.top = solid.bottom
                     self.velocity_y = 0
 
+        # Conserve seulement les briques encore traversées pendant la montée.
+        if self.velocity_y < 0 and active_pass_through:
+            self._active_pass_through_bricks = active_pass_through
+        else:
+            self._active_pass_through_bricks.clear()
+            if self.velocity_y >= 0:
+                self._pass_through_band_bottom = None
+
         # ----------------------------------------------------------------
         # DÉPLACEMENT HORIZONTAL
         # ----------------------------------------------------------------
         if self.pressed_keys:
             key = self.pressed_keys[-1]
             if key in [pygame.K_d, pygame.K_RIGHT]:
-                self._move_horizontal(1, all_solids)
+                self._move_horizontal(1, all_solids, bricks_below_ids)
             elif key in [pygame.K_q, pygame.K_LEFT]:
-                self._move_horizontal(-1, all_solids)
+                self._move_horizontal(-1, all_solids, bricks_below_ids)
 
         if self.rect.left < 0:
             self.rect.left = 0
@@ -199,16 +237,28 @@ class Player:
                     return lr
         return None
 
-    def _move_horizontal(self, direction, all_solids):
+    def _move_horizontal(self, direction, all_solids, bricks_below_ids):
         self.rect.x += MOVE_SPEED * direction
         self.last_direction = direction
 
         for solid in all_solids:
-            if self.rect.colliderect(solid):
-                if direction == 1:
-                    self.rect.right = solid.left
-                else:
-                    self.rect.left = solid.right
+            if not self.rect.colliderect(solid):
+                continue
+
+            # Pendant une traversée active par dessous, on ignore la correction
+            # horizontale sur les Brick pour éviter le TP latéral entre briques collées.
+            if (
+                    self.velocity_y < 0
+                    and id(solid) in bricks_below_ids
+                    and self._pass_through_band_bottom is not None
+                    and abs(solid.bottom - self._pass_through_band_bottom) <= self._pass_through_band_epsilon
+            ):
+                continue
+
+            if direction == 1:
+                self.rect.right = solid.left
+            else:
+                self.rect.left = solid.right
 
         if self.rect.left < 0:
             self.rect.left = 0
@@ -246,8 +296,6 @@ class Player:
     def set_old_bottom(self):
         self.old_bottom = self.rect.bottom
 
-
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
-

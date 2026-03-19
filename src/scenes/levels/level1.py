@@ -41,12 +41,20 @@ class Level1(Scene):
             Ladder(x=300, bottom_y=ground1_y - 300,     is_top=True),
             Obstacle(x=500, bottom_y=ground1_y),
             Obstacle(x=1000, bottom_y=ground1_y),
-            Brick(x=700, bottom_y=ground1_y - 100, version=1),
-            Brick(x=900, bottom_y=ground1_y - 150, version=2),
+            Brick(x=600, bottom_y=ground1_y - 100, version=1),
+            Brick(x=765, bottom_y=ground1_y - 135, version=1),
+            Brick(x=810, bottom_y=ground1_y - 135, version=2),
+            Brick(x=855, bottom_y=ground1_y - 135, version=1),
+            Brick(x=900, bottom_y=ground1_y - 135, version=2),
             LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
             Obstacle(x=1650, bottom_y=ground2_y),
             Obstacle(x=2200, bottom_y=ground2_y),
         ]
+
+        self.bricks_below_ids = {
+            id(el.rect) for el in self.elements if isinstance(el, Brick)
+        }
+
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
             MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=ground1_y - 50,type_mouvement="horizontal", cible=1900),
@@ -161,7 +169,8 @@ class Level1(Scene):
             solid_rects=self.solid_rects,
             ladder_rects=self.ladder_rects,
             ground_rect=None,
-            top_platforms=self.top_platforms
+            top_platforms=self.top_platforms,
+            bricks_below_ids=self.bricks_below_ids
         )
 
         # Détection : joueur frappe le bas d'un LuckyCrousty
