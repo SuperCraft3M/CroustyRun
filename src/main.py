@@ -8,7 +8,6 @@ from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
-from src.scenes.menus.game_over_menu import GameOverMenu
 from src.scenes.levels.level1 import Level1
 from src.utils.functions import *
 from src.utils.json_parser import *
@@ -46,7 +45,6 @@ class Game:
             "intro_cutscene": IntroCutscene(self),
             "level1": Level1(self),
             "pause_menu": PauseMenu(self),
-            "game_over": GameOverMenu(self)
         }
         self.current_scene_name = ""
         self.previous_scene_name = ""
