@@ -64,14 +64,17 @@ class Player:
             if event.key == pygame.K_SPACE:
                 self.space_pressed = False
 
-    def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None):
+    def update(self, solid_rects=None, ladder_rects=None, ground_rect=None, top_platforms=None, bricks_below_ids=None):
         self.old_top = self.rect.top
+        # TODO : OPTIMISATION passer toutes les listes possibles en sets (set o(1) liste o(n)
         if solid_rects is None:
             solid_rects = []
         if ladder_rects is None:
             ladder_rects = []
         if top_platforms is None:
             top_platforms = []
+        if bricks_below_ids is None:
+            bricks_below_ids = set()
 
         keys = pygame.key.get_pressed()
         wants_up   = keys[pygame.K_z] or keys[pygame.K_UP]
@@ -145,6 +148,10 @@ class Player:
         self.on_ground = False
         for solid in collision_solids:
             if self.rect.colliderect(solid):
+                # Si le joueur monte et que ce solid est un Brick par dessous, on traverse
+                if self.velocity_y < 0 and id(solid) in bricks_below_ids:
+                    continue
+
                 if self.velocity_y >= 0 and self.rect.bottom - int(self.velocity_y) <= solid.top + 6:
                     self.rect.bottom = solid.top
                     self.velocity_y = 0
