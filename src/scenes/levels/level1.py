@@ -206,16 +206,19 @@ class Level1(Scene):
                         self.time_collide_enemies = time.time()
                         enemy.projectiles.pop(p_i)
 
-            if self.player.rect.colliderect(enemy.rect) and not self.isEnemyCollision:
+            if self.player.rect.colliderect(enemy.rect):
                 if self.player.rect.bottom >= enemy.rect.top and self.player.old_bottom <= enemy.rect.top:
                     self.enemies.pop(i)
                     self.player.bounce()
                 else:
-                    self.isEnemyCollision = True
-                    self.player.add_hearts(-1)
                     self.enemies_collided.append(enemy)
                     self.enemies.pop(i)
-                    self.time_collide_enemies = time.time()
+                    if not self.isEnemyCollision:
+                        self.time_collide_enemies = time.time()
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+
+
 
         self.player.set_old_bottom()
 
@@ -243,5 +246,3 @@ class Level1(Scene):
                 self.level_height - self.game.screen_height
             )
         )
-        if self.player.get_hearts() <= 0:
-            self.game.change_scene("game_over")
