@@ -90,8 +90,9 @@ class Level1(Scene):
         # --- Gestion des Collisions ---
         self.isEnemyCollision = False
 
-        # --- Sauvegarde de la dernière position au sol (pour respawn après chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (50, ground1_y)  # Position de départ par défaut
+        self.last_position_save_time = time.time()  # Timer pour sauvegarder toutes les 1 seconde
 
     def draw(self, screen):
         # Fond
@@ -176,9 +177,11 @@ class Level1(Scene):
             bricks_below_ids=self.bricks_below_ids
         )
 
-        # Sauvegarder la position si le joueur est au sol (pour respawn après chute)
-        if self.player.on_ground:
+        # Sauvegarder la position toutes les 1 secondes SI le joueur est au sol
+        temps_actuel = time.time()
+        if temps_actuel - self.last_position_save_time >= 1 and self.player.on_ground:  # 2 secondes ET au sol
             self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
+            self.last_position_save_time = temps_actuel
 
         # Détection : joueur frappe le bas d'un LuckyCrousty
         for el in self.elements:
