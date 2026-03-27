@@ -139,6 +139,38 @@ class Level1(Scene):
         # Afficher le timer
         show_time(screen, self.game.timer, self.font)
 
+        # === BARRE DE PROGRESSION ===
+        # Dimensions de la barre
+        barre_x = 0
+        barre_y = 0  # Tout en haut de l'écran
+        barre_largeur = screen.get_width()
+        barre_hauteur = 8  # Hauteur fine
+
+        # Calculer le pourcentage de progression (position du joueur par rapport au niveau)
+        pourcentage = self.player.rect.centerx / self.level_width
+        # S'assurer que le pourcentage reste entre 0 et 1
+        pourcentage = max(0, min(1, pourcentage))
+
+        # Rectangle de fond (barre vide - gris foncé)
+        fond_rect = pygame.Rect(barre_x, barre_y, barre_largeur, barre_hauteur)
+        pygame.draw.rect(screen, (40, 40, 40), fond_rect)
+
+        # Rectangle de progression (barre remplie - vert qui devient jaune puis rouge)
+        progression_largeur = barre_largeur * pourcentage
+        if progression_largeur > 0:  # Ne dessiner que s'il y a progression
+            progression_rect = pygame.Rect(barre_x, barre_y, progression_largeur, barre_hauteur)
+            # Couleur qui change selon la progression
+            if pourcentage < 0.33:
+                couleur = (200, 100, 0)
+            elif pourcentage < 0.66:
+                couleur = (200, 200, 0)
+            else:
+                couleur = (0, 200, 0)
+            pygame.draw.rect(screen, couleur, progression_rect)
+
+        # Contour de la barre (bordure blanche)
+        pygame.draw.rect(screen, (255, 255, 255), fond_rect, 2)
+
         # Bouton Dev Mode
         super().draw(screen)
 
