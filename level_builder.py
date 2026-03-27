@@ -103,6 +103,7 @@ class LevelElement:
 
     def get_rect(self):
         """Retourne le rectangle de collision de l'élément"""
+        # En coordonnées niveau (Y vers le haut), l'élément occupe [y, y+height].
         return pygame.Rect(self.x, self.y, self.width, self.height)
 
     def contains_point(self, x, y):
@@ -494,18 +495,19 @@ class LevelBuilder:
             return
 
         panel_x = SCREEN_WIDTH - self.properties_panel_width
-        panel_y = self.toolbar_height + 10
+        # Ces valeurs doivent refléter draw_properties_panel pour éviter tout décalage de clic.
+        base_prop_y = 185
 
         # Zone des boutons pour GroundSection
         if self.selected_element.type == "GroundSection":
             # Boutons de variante (1, 2, 3)
-            button_y = panel_y + 80
-            button_width = 60
+            button_y = base_prop_y + 30
+            button_width = 90
             button_spacing = 10
 
             for i in range(1, 4):
-                button_x = panel_x + 20 + (i - 1) * (button_width + button_spacing)
-                button_rect = pygame.Rect(button_x, button_y, button_width, 30)
+                button_x = panel_x + 10 + (i - 1) * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
 
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["variant"] = i
@@ -513,7 +515,7 @@ class LevelBuilder:
                     return
 
             # Cases à cocher pour has_left, has_right, etc.
-            checkbox_y_start = panel_y + 140
+            checkbox_y_start = base_prop_y + 120
             checkbox_height = 30
             checkboxes = [
                 ("has_left", "Left Border"),
@@ -524,7 +526,7 @@ class LevelBuilder:
 
             for i, (param_name, label) in enumerate(checkboxes):
                 checkbox_y = checkbox_y_start + i * checkbox_height
-                checkbox_rect = pygame.Rect(panel_x + 20, checkbox_y, 20, 20)
+                checkbox_rect = pygame.Rect(panel_x + 15, checkbox_y, 20, 20)
 
                 if checkbox_rect.collidepoint(mouse_x, mouse_y):
                     current_value = self.selected_element.params.get(param_name, False)
@@ -533,13 +535,13 @@ class LevelBuilder:
 
         # Boutons pour Brick (version 1/2)
         elif self.selected_element.type == "Brick":
-            button_y = panel_y + 80
-            button_width = 80
-            button_spacing = 10
+            button_y = base_prop_y + 30
+            button_width = 120
+            button_spacing = 15
 
             for i in range(1, 3):
-                button_x = panel_x + 20 + (i - 1) * (button_width + button_spacing)
-                button_rect = pygame.Rect(button_x, button_y, button_width, 30)
+                button_x = panel_x + 10 + (i - 1) * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
 
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["version"] = i
@@ -547,8 +549,8 @@ class LevelBuilder:
 
         # Case à cocher pour Ladder (is_top)
         elif self.selected_element.type == "Ladder":
-            checkbox_y = panel_y + 80
-            checkbox_rect = pygame.Rect(panel_x + 20, checkbox_y, 20, 20)
+            checkbox_y = base_prop_y + 30
+            checkbox_rect = pygame.Rect(panel_x + 15, checkbox_y, 20, 20)
 
             if checkbox_rect.collidepoint(mouse_x, mouse_y):
                 current_value = self.selected_element.params.get("is_top", False)
@@ -557,15 +559,14 @@ class LevelBuilder:
 
         # Boutons pour MobilePlatform (type_mouvement)
         elif self.selected_element.type == "MobilePlatform":
-            button_y = panel_y + 80
-            button_width = 120
-            button_spacing = 10
+            button_y = base_prop_y + 30
+            button_width = 150
             types = ["horizontal", "vertical"]
 
             for i, movement_type in enumerate(types):
-                button_x = panel_x + 20
-                button_y_pos = button_y + i * 40
-                button_rect = pygame.Rect(button_x, button_y_pos, button_width, 30)
+                button_x = panel_x + 10
+                button_y_pos = button_y + i * 45
+                button_rect = pygame.Rect(button_x, button_y_pos, button_width, 35)
 
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["type_mouvement"] = movement_type
@@ -779,7 +780,8 @@ class LevelBuilder:
         """Dessine un élément"""
         # Convertir les coordonnées de l'élément (niveau) en coordonnées world (workspace)
         world_x = element.x + self.level_offset_x
-        world_y = element.y + self.level_offset_y
+        # y est un bottom_y: on convertit le top pour dessiner correctement vers le bas.
+        world_y = element.y + element.height + self.level_offset_y
 
         screen_x, screen_y = self.world_to_screen(world_x, world_y)
 
@@ -824,7 +826,8 @@ class LevelBuilder:
         """Dessine le contour de l'élément sélectionné"""
         # Convertir les coordonnées de l'élément (niveau) en coordonnées world (workspace)
         world_x = element.x + self.level_offset_x
-        world_y = element.y + self.level_offset_y
+        # y est un bottom_y: on convertit le top pour aligner le contour avec l'élément.
+        world_y = element.y + element.height + self.level_offset_y
 
         screen_x, screen_y = self.world_to_screen(world_x, world_y)
 
