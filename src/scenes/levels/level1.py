@@ -90,6 +90,10 @@ class Level1(Scene):
         # --- Gestion des Collisions ---
         self.isEnemyCollision = False
 
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
+        self.last_ground_position = (50, ground1_y)  # Position de départ par défaut
+        self.last_position_save_time = time.time()  # Timer pour sauvegarder toutes les 1 seconde
+
     def draw(self, screen):
         # Fond
         screen.blit(self.background_img, self.background_rect)
@@ -173,6 +177,12 @@ class Level1(Scene):
             bricks_below_ids=self.bricks_below_ids
         )
 
+        # Sauvegarder la position toutes les 1 secondes SI le joueur est au sol
+        temps_actuel = time.time()
+        if temps_actuel - self.last_position_save_time >= 1 and self.player.on_ground:  # 2 secondes ET au sol
+            self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
+            self.last_position_save_time = temps_actuel
+
         # Détection : joueur frappe le bas d'un LuckyCrousty
         for el in self.elements:
             if isinstance(el, LuckyCrousty) and not el.activated:
@@ -223,12 +233,7 @@ class Level1(Scene):
         if self.player.rect.right > self.level_width:
             self.player.rect.right = self.level_width
 
-        # Fin du niveau : le joueur atteint le bord droit
-        if self.player.rect.right >= self.level_width:
-            if self.game.timer.running:
-                self.game.timer.pause()
-
-        # Caméra
+        # Caméra (MISE À JOUR AVANT LA DÉTECTION DE CHUTE)
         self.camera_offset_x = max(
             0,
             min(
@@ -243,5 +248,34 @@ class Level1(Scene):
                 self.level_height - self.game.screen_height
             )
         )
-        if self.player.get_hearts() <= 0:
-            self.game.change_scene("game_over")
+
+        # Détection de chute dans le vide
+        if self.chute_vide() and not self.isEnemyCollision:
+            self.player.add_hearts(-1)
+
+            # Activer l'invincibilité
+            self.isEnemyCollision = True
+            self.time_collide_enemies = time.time()
+
+            # Téléporter immédiatement à la dernière position au sol
+            pos_x, pos_y = self.derniere_position()
+            self.player.rect.centerx = pos_x
+            self.player.rect.centery = pos_y
+
+            # Vérifier game over
+            #if self.player.get_hearts() <= 0:
+               # self.game.change_scene("game_over")
+
+        # Fin du niveau : le joueur atteint le bord droit
+        if self.player.rect.right >= self.level_width:
+            if self.game.timer.running:
+                self.game.timer.pause()
+
+    def derniere_position(self):
+        return self.last_ground_position
+
+    def chute_vide(self):
+        limite_chute = self.camera_offset_y + self.game.screen_height + 100  # +100 pixels de marge
+        return self.player.rect.top > limite_chute
+
+
