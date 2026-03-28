@@ -26,7 +26,7 @@ class PauseMenu(Scene):
         self.overlay.set_alpha(150)
 
         # Charger l'image des boutons (même style que le main menu)
-        self.resume_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
+        self.resume_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_resume.png")).convert_alpha()
         self.main_menu_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_main.png")).convert_alpha()
 
         # Positions des boutons (centrés verticalement)
