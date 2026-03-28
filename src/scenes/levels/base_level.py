@@ -24,6 +24,7 @@ class BaseLevelScene(Scene):
     def __init__(self, game):
         super().__init__(game)
         self.font = pygame.font.Font(None, 36)
+        self.player = None
 
         self.camera_offset_x = 0
         self.camera_offset_y = 0
