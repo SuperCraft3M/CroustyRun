@@ -46,18 +46,18 @@ ELEMENT_TYPES = {
 }
 
 # Tailles EXACTES des éléments (correspondant aux assets réels du jeu)
-# Ces valeurs sont basées sur les dimensions réelles des images
+# Ces valeurs sont basées sur les dimensions réelles des images mesurées
 DEFAULT_SIZES = {
-    "Player": (40, 55),          # Joueur (spawn point)
-    "Ladder": (50, 50),          # Échelle
-    "Obstacle": (45, 45),        # Bloc indestructible
-    "Brick": (45, 17),           # Brique (plus fine)
-    "LuckyCrousty": (45, 45),    # Lucky Crousty
-    "MobilePlatform": (135, 17), # Plateforme mobile
-    "Fish": (50, 35),            # Poisson
-    "Bin_Move": (50, 60),        # Poubelle mobile
-    "Bin": (50, 60),             # Poubelle qui tire
-    "GroundSection": (500, 165)  # Section de sol (variant 1 par défaut)
+    "Player": (67, 131),         # Joueur (spawn point) - player1.png
+    "Ladder": (45, 45),          # Échelle - ladder.png
+    "Obstacle": (45, 46),        # Bloc indestructible - block_unbreakable.png
+    "Brick": (45, 16),           # Brique - brickV1.png / brickV2.png
+    "LuckyCrousty": (45, 46),    # Lucky Crousty - lucky_crousty_V1.png
+    "MobilePlatform": (181, 72), # Plateforme mobile - MobilePlatform_V1.png
+    "Fish": (90, 88),            # Poisson - fish_1.png
+    "Bin_Move": (64, 95),        # Poubelle mobile - bin_move_1.png
+    "Bin": (64, 72),             # Poubelle qui tire - bin_1.png
+    "GroundSection": (403, 165)  # Section de sol (variant 1 par défaut) - ground_mid_1.png
 }
 
 # Hauteurs des variantes de sol (EXACTES depuis le jeu)
@@ -116,6 +116,28 @@ class LevelElement:
             variant = self.params.get("variant", 1)
             self.height = GROUND_HEIGHTS.get(variant, 165)
 
+    def get_resize_edge(self, point_x, point_y, threshold=10):
+        """Détecte si un point est près du bord gauche ou droit d'une GroundSection
+        Retourne 'left', 'right' ou None
+        """
+        if self.type != "GroundSection":
+            return None
+
+        # Vérifier si on est dans la zone verticale de l'élément
+        if not (self.y <= point_y <= self.y + self.height):
+            return None
+
+        # Vérifier le bord gauche
+        if abs(point_x - self.x) <= threshold:
+            return 'left'
+
+        # Vérifier le bord droit
+        right_edge = self.x + self.width
+        if abs(point_x - right_edge) <= threshold:
+            return 'right'
+
+        return None
+
 
 class LevelBuilder:
     """Application principale du Level Builder"""
@@ -160,6 +182,12 @@ class LevelBuilder:
         self.dragging = False
         self.drag_offset = (0, 0)
         self.multi_selection = []
+
+        # Redimensionnement
+        self.resizing = False
+        self.resize_edge = None  # 'left' ou 'right'
+        self.resize_start_x = 0
+        self.resize_start_width = 0
 
         # Grille
         self.show_grid = True
@@ -370,12 +398,33 @@ class LevelBuilder:
                 self.mode = "edit"
 
             elif self.mode == "edit" or self.mode == "select":
-                # Sélectionner un élément existant
-                clicked_element = None
-
                 # Convertir world en coordonnées du niveau
                 level_x = world_x - self.level_offset_x
                 level_y = world_y - self.level_offset_y
+
+                # D'abord vérifier si on clique sur un bord de GroundSection pour redimensionner
+                resize_edge = None
+                resize_element = None
+
+                for element in reversed(self.ground_sections):
+                    edge = element.get_resize_edge(level_x, level_y, threshold=10/self.zoom)
+                    if edge:
+                        resize_edge = edge
+                        resize_element = element
+                        break
+
+                if resize_edge and resize_element:
+                    # Mode redimensionnement
+                    self.resizing = True
+                    self.resize_edge = resize_edge
+                    self.selected_element = resize_element
+                    self.multi_selection = [resize_element]
+                    self.resize_start_x = level_x
+                    self.resize_start_width = resize_element.width
+                    return
+
+                # Sinon, sélectionner un élément existant
+                clicked_element = None
 
                 # Vérifier les sections de sol en premier (plus grandes)
                 for element in reversed(self.ground_sections):
@@ -419,6 +468,8 @@ class LevelBuilder:
         """Gère le relâchement de la souris"""
         if event.button == 1:
             self.dragging = False
+            self.resizing = False
+            self.resize_edge = None
         elif event.button == 2 or event.button == 3:
             self.dragging_camera = False
 
@@ -429,6 +480,41 @@ class LevelBuilder:
             dy = event.pos[1] - self.drag_start[1]
             self.camera_x = self.camera_start[0] - dx / self.zoom
             self.camera_y = self.camera_start[1] - dy / self.zoom
+
+        elif self.resizing and self.selected_element and self.selected_element.type == "GroundSection":
+            # Redimensionnement d'une GroundSection
+            mouse_x, mouse_y = event.pos
+            world_x, world_y = self.screen_to_world(mouse_x, mouse_y)
+
+            # Convertir en coordonnées du niveau
+            level_x = world_x - self.level_offset_x
+
+            # Pour les GroundSection, snap à des multiples de 403 (largeur d'une tuile mid)
+            GROUND_MID_WIDTH = 403
+
+            if self.resize_edge == 'right':
+                # Redimensionner depuis le bord droit
+                new_width = level_x - self.selected_element.x
+
+                # Arrondir à un multiple de 403 pixels
+                num_tiles = max(1, round(new_width / GROUND_MID_WIDTH))
+                snapped_width = num_tiles * GROUND_MID_WIDTH
+
+                self.selected_element.width = snapped_width
+
+            elif self.resize_edge == 'left':
+                # Redimensionner depuis le bord gauche
+                old_right = self.selected_element.x + self.selected_element.width
+                new_x = level_x
+                new_width = old_right - new_x
+
+                # Arrondir à un multiple de 403 pixels
+                num_tiles = max(1, round(new_width / GROUND_MID_WIDTH))
+                snapped_width = num_tiles * GROUND_MID_WIDTH
+
+                # Ajuster x pour que le bord droit reste fixe
+                self.selected_element.x = old_right - snapped_width
+                self.selected_element.width = snapped_width
 
         elif self.dragging and self.selected_element:
             mouse_x, mouse_y = event.pos
@@ -570,6 +656,29 @@ class LevelBuilder:
 
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["type_mouvement"] = movement_type
+                    # Réinitialiser la cible selon le type de mouvement
+                    if movement_type == "horizontal":
+                        self.selected_element.params["cible"] = self.selected_element.x + 500
+                    else:  # vertical
+                        self.selected_element.params["cible"] = self.selected_element.y + 300
+                    return
+
+            # Boutons d'ajustement de la cible
+            adjust_y = base_prop_y + 190
+            adjustments = [(-100, "-100"), (-50, "-50"), (50, "+50"), (100, "+100")]
+            btn_width = 70
+            btn_spacing = 5
+
+            for idx, (delta, label_text) in enumerate(adjustments):
+                row = idx // 2
+                col = idx % 2
+                btn_x = panel_x + 15 + col * (btn_width + btn_spacing)
+                btn_y = adjust_y + row * 30
+                btn_rect = pygame.Rect(btn_x, btn_y, btn_width, 25)
+
+                if btn_rect.collidepoint(mouse_x, mouse_y):
+                    current_cible = self.selected_element.params.get("cible", self.selected_element.x + 500)
+                    self.selected_element.params["cible"] = current_cible + delta
                     return
 
     def screen_to_world(self, screen_x, screen_y):
@@ -612,7 +721,41 @@ class LevelBuilder:
         if keys[pygame.K_DOWN]:
             self.camera_y -= speed  # En bas = Y diminue
 
+        # Mettre à jour le curseur selon la position de la souris
+        self.update_cursor()
+
         # Pas de limite : on peut aller partout dans le workspace
+
+    def update_cursor(self):
+        """Met à jour le curseur selon la position de la souris"""
+        if self.resizing:
+            # En mode redimensionnement, garder le curseur de redimensionnement
+            if self.resize_edge in ['left', 'right']:
+                pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_SIZEWE)
+            return
+
+        mouse_x, mouse_y = pygame.mouse.get_pos()
+
+        # Vérifier si on est dans la zone de niveau
+        if not (self.level_viewport_x <= mouse_x <= self.level_viewport_x + LEVEL_VIEWPORT_WIDTH and
+                self.level_viewport_y <= mouse_y <= self.level_viewport_y + LEVEL_VIEWPORT_HEIGHT):
+            pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
+            return
+
+        # Convertir en coordonnées du niveau
+        world_x, world_y = self.screen_to_world(mouse_x, mouse_y)
+        level_x = world_x - self.level_offset_x
+        level_y = world_y - self.level_offset_y
+
+        # Vérifier si on survole un bord de GroundSection
+        for element in reversed(self.ground_sections):
+            edge = element.get_resize_edge(level_x, level_y, threshold=10/self.zoom)
+            if edge in ['left', 'right']:
+                pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_SIZEWE)
+                return
+
+        # Sinon, curseur normal
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
 
     def draw(self):
         """Dessine l'interface"""
@@ -803,9 +946,51 @@ class LevelBuilder:
             text_rect = text.get_rect(center=rect.center)
             surface.blit(text, text_rect)
 
+        # Dessiner le trajet pour MobilePlatform
+        if element.type == "MobilePlatform":
+            type_mouvement = element.params.get("type_mouvement", "horizontal")
+            cible = element.params.get("cible", element.x + 500)
+
+            # Convertir la cible en coordonnées écran
+            if type_mouvement == "horizontal":
+                # Trajet horizontal : du bord droit de la plateforme jusqu'à la cible X
+                start_world_x = element.x + element.width + self.level_offset_x
+                start_world_y = element.y + (element.height / 2) + self.level_offset_y
+                end_world_x = cible + self.level_offset_x
+                end_world_y = start_world_y
+
+                start_screen_x, start_screen_y = self.world_to_screen(start_world_x, start_world_y)
+                end_screen_x, end_screen_y = self.world_to_screen(end_world_x, end_world_y)
+
+                # Dessiner le trait
+                pygame.draw.line(surface, ORANGE, (start_screen_x, start_screen_y),
+                               (end_screen_x, end_screen_y), 2)
+                # Dessiner un point à la cible
+                pygame.draw.circle(surface, ORANGE, (int(end_screen_x), int(end_screen_y)), 5)
+                pygame.draw.circle(surface, YELLOW, (int(end_screen_x), int(end_screen_y)), 3)
+
+            else:  # vertical
+                # Trajet vertical : du haut de la plateforme jusqu'à la cible Y
+                start_world_x = element.x + (element.width / 2) + self.level_offset_x
+                start_world_y = element.y + element.height + self.level_offset_y
+                end_world_x = start_world_x
+                end_world_y = cible + self.level_offset_y
+
+                start_screen_x, start_screen_y = self.world_to_screen(start_world_x, start_world_y)
+                end_screen_x, end_screen_y = self.world_to_screen(end_world_x, end_world_y)
+
+                # Dessiner le trait
+                pygame.draw.line(surface, ORANGE, (start_screen_x, start_screen_y),
+                               (end_screen_x, end_screen_y), 2)
+                # Dessiner un point à la cible
+                pygame.draw.circle(surface, ORANGE, (int(end_screen_x), int(end_screen_y)), 5)
+                pygame.draw.circle(surface, YELLOW, (int(end_screen_x), int(end_screen_y)), 3)
+
         # Afficher les infos supplémentaires
         if element.type == "GroundSection" and width > 50:
-            variant_text = f"V{element.params.get('variant', 1)}"
+            variant = element.params.get('variant', 1)
+            num_tiles = round(element.width / 403)  # Calculer le nombre de tuiles
+            variant_text = f"V{variant} ({num_tiles}x)"
             variant_surface = self.tiny_font.render(variant_text, True, WHITE)
             surface.blit(variant_surface, (screen_x + 5, screen_y + 5))
 
@@ -838,19 +1023,49 @@ class LevelBuilder:
         pygame.draw.rect(surface, CYAN, rect, 3)
 
         # Poignées de redimensionnement
-        handles = [
-            (screen_x, screen_y),  # Top-left
-            (screen_x + width, screen_y),  # Top-right
-            (screen_x, screen_y + height),  # Bottom-left
-            (screen_x + width, screen_y + height)  # Bottom-right
-        ]
+        if element.type == "GroundSection":
+            # Pour les GroundSection, afficher des poignées sur les bords gauche et droit
+            handle_size = 8
+            handle_height = min(height, 40)  # Hauteur limitée pour les grandes sections
 
-        for handle_x, handle_y in handles:
-            pygame.draw.circle(surface, WHITE, (int(handle_x), int(handle_y)), 4)
-            pygame.draw.circle(surface, CYAN, (int(handle_x), int(handle_y)), 3)
+            # Poignée gauche (milieu du bord gauche)
+            left_handle_x = screen_x
+            left_handle_y = screen_y + height / 2
+            pygame.draw.rect(surface, WHITE,
+                           (left_handle_x - handle_size/2, left_handle_y - handle_height/2,
+                            handle_size, handle_height))
+            pygame.draw.rect(surface, CYAN,
+                           (left_handle_x - handle_size/2 + 1, left_handle_y - handle_height/2 + 1,
+                            handle_size - 2, handle_height - 2))
+
+            # Poignée droite (milieu du bord droit)
+            right_handle_x = screen_x + width
+            right_handle_y = screen_y + height / 2
+            pygame.draw.rect(surface, WHITE,
+                           (right_handle_x - handle_size/2, right_handle_y - handle_height/2,
+                            handle_size, handle_height))
+            pygame.draw.rect(surface, CYAN,
+                           (right_handle_x - handle_size/2 + 1, right_handle_y - handle_height/2 + 1,
+                            handle_size - 2, handle_height - 2))
+        else:
+            # Pour les autres éléments, afficher des poignées aux coins
+            handles = [
+                (screen_x, screen_y),  # Top-left
+                (screen_x + width, screen_y),  # Top-right
+                (screen_x, screen_y + height),  # Bottom-left
+                (screen_x + width, screen_y + height)  # Bottom-right
+            ]
+
+            for handle_x, handle_y in handles:
+                pygame.draw.circle(surface, WHITE, (int(handle_x), int(handle_y)), 4)
+                pygame.draw.circle(surface, CYAN, (int(handle_x), int(handle_y)), 3)
 
         # Afficher la position et la taille
-        info_text = f"({int(element.x)}, {int(element.y)}) - {int(element.width)}x{int(element.height)}"
+        if element.type == "GroundSection":
+            num_tiles = round(element.width / 403)
+            info_text = f"({int(element.x)}, {int(element.y)}) - {int(element.width)}x{int(element.height)} ({num_tiles} tuile{'s' if num_tiles > 1 else ''})"
+        else:
+            info_text = f"({int(element.x)}, {int(element.y)}) - {int(element.width)}x{int(element.height)}"
         info_surface = self.tiny_font.render(info_text, True, CYAN)
         surface.blit(info_surface, (screen_x, screen_y - 15))
 
@@ -1095,8 +1310,36 @@ class LevelBuilder:
             prop_y += 25
 
             cible = self.selected_element.params.get("cible", self.selected_element.x + 500)
-            cible_text = self.small_font.render(f"{int(cible)} px", True, WHITE)
+
+            # Afficher la valeur actuelle
+            coord_type = "X" if current_type == "horizontal" else "Y"
+            cible_text = self.small_font.render(f"{coord_type}: {int(cible)} px", True, WHITE)
             self.screen.blit(cible_text, (panel_x + 15, prop_y))
+
+            # Boutons pour ajuster la cible
+            prop_y += 25
+            adjust_label = self.tiny_font.render("Adjust target:", True, GRAY)
+            self.screen.blit(adjust_label, (panel_x + 15, prop_y))
+            prop_y += 20
+
+            # Boutons -100, -50, +50, +100
+            adjustments = [(-100, "-100"), (-50, "-50"), (50, "+50"), (100, "+100")]
+            btn_width = 70
+            btn_spacing = 5
+
+            for idx, (delta, label_text) in enumerate(adjustments):
+                row = idx // 2
+                col = idx % 2
+                btn_x = panel_x + 15 + col * (btn_width + btn_spacing)
+                btn_y = prop_y + row * 30
+                btn_rect = pygame.Rect(btn_x, btn_y, btn_width, 25)
+
+                pygame.draw.rect(self.screen, BLUE, btn_rect)
+                pygame.draw.rect(self.screen, BLACK, btn_rect, 1)
+
+                btn_text = self.tiny_font.render(label_text, True, WHITE)
+                btn_text_rect = btn_text.get_rect(center=btn_rect.center)
+                self.screen.blit(btn_text, btn_text_rect)
 
         elif self.selected_element.type == "Bin":
             # Intervalle de tir
@@ -1336,27 +1579,28 @@ class LevelBuilder:
                 break
 
         code_lines = [
-            "from src.scenes.scene import Scene",
+            "# -*- coding: utf-8 -*-",
+            "from src.scenes.levels.base_level import BaseLevelScene",
             "from src.components.player import Player",
             "from src.components.game_elements import *",
             "from src.components.enemy import *",
             "from src.utils.functions import *",
-            "import time",
             "",
-            "class GeneratedLevel(Scene):",
+            "",
+            "class GeneratedLevel(BaseLevelScene):",
             "    def __init__(self, game):",
             "        super().__init__(game)",
-            "        self.font = pygame.font.Font(None, 36)",
             "",
             f"        self.level_width = {self.level_width}",
             f"        self.level_height = {self.level_height}",
             "",
             "        # --- Fond ---",
             "        self.background_img = pygame.image.load(",
-            "            os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"..\", \"assets\", \"backgrounds\", \"blue.png\")).convert()",
+            "            os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"..\", \"assets\", \"backgrounds\", \"blue.png\")",
+            "        ).convert()",
             "        self.background_rect = self.background_img.get_rect(topleft=(0, 0))",
             "",
-            "        # --- Sol dynamique ---",
+            "        # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---",
             "        self.ground_sections = build_ground_sections(self.level_height, ["
         ]
 
@@ -1381,14 +1625,9 @@ class LevelBuilder:
 
         # Référencer les ground_y
         if sorted_grounds:
-            code_lines.append("        # Coordonnées Y des sols")
             for i in range(len(sorted_grounds)):
                 code_lines.append(f"        ground{i+1}_y = self.ground_sections[{i}].ground_y")
             code_lines.append("")
-
-        # Générer les éléments
-        code_lines.append("        # --- Éléments ---")
-        code_lines.append("        self.elements = [")
 
         # Séparer les ennemis des autres éléments
         enemies = []
@@ -1405,22 +1644,15 @@ class LevelBuilder:
             else:
                 regular_elements.append(element)
 
-        # Éléments réguliers
+        # Générer les éléments
+        code_lines.append("        self.elements = [")
         for element in regular_elements:
             code_lines.append(self._generate_element_code(element))
-
         code_lines.append("        ]")
-        code_lines.append("")
-
-        # Bricks below IDs
-        code_lines.append("        self.bricks_below_ids = {")
-        code_lines.append("            id(el.rect) for el in self.elements if isinstance(el, Brick)")
-        code_lines.append("        }")
         code_lines.append("")
 
         # Plateformes mobiles
         if mobile_platforms:
-            code_lines.append("        # --- Plateformes mobiles ---")
             code_lines.append("        platform_solids = build_solid_rects(self.elements)")
             code_lines.append("        mobiles_platforms = [")
 
@@ -1432,23 +1664,23 @@ class LevelBuilder:
             code_lines.append("            self.elements.append(mobile_platform)")
             code_lines.append("")
 
-        # Listes de collision
-        code_lines.append("        # --- Listes de collision ---")
-        code_lines.append("        self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)")
-        code_lines.append("        self.ladder_rects = build_ladder_rects(self.elements)")
-        code_lines.append("        self.top_platforms = build_top_platforms(self.elements)")
+        # Utiliser setup_level_common() au lieu de construire manuellement
+        code_lines.append("        # --- Listes de collision construites automatiquement ---")
+        code_lines.append("        self.setup_level_common()")
         code_lines.append("")
 
         # Joueur
         if player_element:
             player_x = int(player_element.x)
-            player_y = int(player_element.y)
+            # Convertir Y du système cartésien (Y=0 en bas) vers pygame (Y=0 en haut)
+            player_y = int(self.level_height - player_element.y)
             code_lines.append("        # --- Joueur ---")
             code_lines.append(f"        self.player = Player(start_x={player_x}, ground_y={player_y})")
         else:
             # Par défaut si pas de Player placé
             if sorted_grounds:
-                player_y = sorted_grounds[0].y
+                # ground_y du GroundSection est déjà en coordonnées pygame
+                player_y = int(self.level_height - sorted_grounds[0].y)
             else:
                 player_y = self.level_height - 100
             code_lines.append("        # --- Joueur ---")
@@ -1456,42 +1688,52 @@ class LevelBuilder:
 
         code_lines.append("")
 
-        # Ennemis
-        if enemies:
-            code_lines.append("        # --- Ennemis ---")
-            code_lines.append("        self.enemies = [")
+        # Configuration du comportement standard
+        code_lines.extend([
+            "        # Config du comportement standard géré par BaseLevelScene.",
+            "        self.show_progress_bar = True",
+            "        self.track_last_ground_position = True",
+            "        self.fall_respawn_enabled = True",
+            "        self.auto_game_over_enabled = False",
+            ""
+        ])
 
+        # Ennemis (toujours créer la liste, même si vide)
+        code_lines.append("        # --- Ennemis ---")
+        if enemies:
+            code_lines.append("        self.enemies = [")
             for enemy in enemies:
                 code_lines.append(self._generate_enemy_code(enemy))
-
             code_lines.append("        ]")
-            code_lines.append("        self.enemies_collided = []")
-            code_lines.append("")
+        else:
+            code_lines.append("        self.enemies = []")
 
-        # Reste du code (caméra, gestion du temps, etc.)
-        code_lines.extend([
-            "        # --- Caméra ---",
-            "        self.camera_offset_x = 0",
-            "        self.camera_offset_y = 0",
-            "",
-            "        # --- Gestion du Temps ---",
-            "        self.time_collide_enemies = 0",
-            "        self.time_blinking = 0",
-            "",
-            "        # --- Gestion des Collisions ---",
-            "        self.isEnemyCollision = False",
-            "",
-            "    # IMPORTANT: Copier les méthodes draw(), update(), handle_events(), enter(), exit()",
-            "    # depuis level1.py pour que le niveau fonctionne correctement !",
-            "    # Ces méthodes gèrent l'affichage, la physique, les collisions et les événements.",
-        ])
+        code_lines.append("")
+
+        # Sauvegarde de la dernière position
+        if player_element:
+            player_x = int(player_element.x)
+            # Convertir Y du système cartésien (Y=0 en bas) vers pygame (Y=0 en haut)
+            player_y = int(self.level_height - player_element.y)
+            code_lines.append("        # --- Sauvegarde de la dernière position (pour respawn après chute) ---")
+            code_lines.append(f"        self.last_ground_position = ({player_x}, {player_y})")
+        else:
+            if sorted_grounds:
+                player_y = int(self.level_height - sorted_grounds[0].y)
+            else:
+                player_y = self.level_height - 100
+            code_lines.append("        # --- Sauvegarde de la dernière position (pour respawn après chute) ---")
+            code_lines.append(f"        self.last_ground_position = (50, {int(player_y)})")
+
+        code_lines.append("")
 
         return "\n".join(code_lines)
 
     def _generate_element_code(self, element):
         """Génère le code pour un élément spécifique"""
         x = int(element.x)
-        y = int(element.y)
+        # Convertir Y du système cartésien (Y=0 en bas) vers pygame (Y=0 en haut)
+        y = int(self.level_height - element.y)
 
         if element.type == "Ladder":
             is_top = element.params.get("is_top", False)
@@ -1512,9 +1754,15 @@ class LevelBuilder:
     def _generate_mobile_platform_code(self, platform):
         """Génère le code pour une plateforme mobile"""
         x = int(platform.x)
-        y = int(platform.y)
+        # Convertir Y du système cartésien (Y=0 en bas) vers pygame (Y=0 en haut)
+        y = int(self.level_height - platform.y)
         type_mouvement = platform.params.get("type_mouvement", "horizontal")
-        cible = int(platform.params.get("cible", x + 500))
+        cible_value = platform.params.get("cible", x + 500)
+        # Convertir la cible Y si mouvement vertical
+        if type_mouvement == "vertical":
+            cible = int(self.level_height - cible_value)
+        else:
+            cible = int(cible_value)
 
         return (f"            MobilePlatform(all_solids=platform_solids + self.ground_sections, "
                 f"x={x}, bottom_y={y}, type_mouvement=\"{type_mouvement}\", cible={cible}),")
@@ -1522,7 +1770,8 @@ class LevelBuilder:
     def _generate_enemy_code(self, enemy):
         """Génère le code pour un ennemi"""
         x = int(enemy.x)
-        y = int(enemy.y)
+        # Convertir Y du système cartésien (Y=0 en bas) vers pygame (Y=0 en haut)
+        y = int(self.level_height - enemy.y)
 
         if enemy.type == "Fish":
             return f"            Fish(start_x={x}, ground_y={y}),"
