@@ -1698,22 +1698,43 @@ class LevelBuilder:
 
     def export_code(self):
         """Exporte le niveau sous forme de code Python"""
+        # Demander le nom du niveau
+        level_name = simpledialog.askstring(
+            "Level Name",
+            "Enter the level class name:",
+            initialvalue="Level1"
+        )
+
+        if not level_name:
+            return
+
+        # Valider et formater le nom (PascalCase, sans espaces ni caractères spéciaux)
+        # Garder uniquement les caractères alphanumériques
+        level_name = ''.join(c for c in level_name if c.isalnum() or c == '_')
+        if not level_name:
+            level_name = "GeneratedLevel"
+        # S'assurer que le premier caractère est une lettre majuscule
+        if level_name[0].isdigit():
+            level_name = "Level" + level_name
+        level_name = level_name[0].upper() + level_name[1:]
+
         filename = filedialog.asksaveasfilename(
             defaultextension=".py",
-            filetypes=[("Python files", "*.py"), ("All files", "*.*")]
+            filetypes=[("Python files", "*.py"), ("All files", "*.*")],
+            initialfile=f"{level_name.lower()}.py"
         )
 
         if not filename:
             return
 
-        code = self.generate_level_code()
+        code = self.generate_level_code(level_name)
 
         with open(filename, 'w') as f:
             f.write(code)
 
-        messagebox.showinfo("Success", f"Level code exported to {filename}")
+        messagebox.showinfo("Success", f"Level '{level_name}' exported to {filename}")
 
-    def generate_level_code(self):
+    def generate_level_code(self, level_name="GeneratedLevel"):
         """Génère le code Python du niveau"""
         # Trier les éléments par position Y (du haut vers le bas)
         sorted_elements = sorted(self.elements, key=lambda el: (el.y, el.x))
@@ -1735,7 +1756,7 @@ class LevelBuilder:
             "from src.utils.functions import *",
             "",
             "",
-            "class GeneratedLevel(BaseLevelScene):",
+            f"class {level_name}(BaseLevelScene):",
             "    def __init__(self, game):",
             "        super().__init__(game)",
             "",
