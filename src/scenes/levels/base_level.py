@@ -1,4 +1,5 @@
 import time
+import os
 
 from src.scenes.scene import Scene
 from src.components.enemy import Bin
@@ -23,6 +24,7 @@ class BaseLevelScene(Scene):
     def __init__(self, game):
         super().__init__(game)
         self.font = pygame.font.Font(None, 36)
+        self.player = None
 
         self.camera_offset_x = 0
         self.camera_offset_y = 0
@@ -41,6 +43,10 @@ class BaseLevelScene(Scene):
         self.fall_respawn_enabled = False
         self.fall_margin_pixels = 100
         self.auto_game_over_enabled = True
+
+        self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
+        self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
+        self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
 
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
@@ -89,6 +95,29 @@ class BaseLevelScene(Scene):
         if self.show_progress_bar:
             self._draw_progress_bar(screen)
         super().draw(screen)
+
+        self._draw_hearts(screen)
+
+
+    def _draw_hearts(self, screen):
+        nb_hearts = self.player.get_hearts()
+
+        if nb_hearts >= 3:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.alive_heart_img, (90, 30))
+            screen.blit(self.alive_heart_img, (150, 30))
+        elif nb_hearts == 2:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.alive_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
+        elif nb_hearts == 1:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.dead_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
+        else:
+            screen.blit(self.dead_heart_img, (30, 30))
+            screen.blit(self.dead_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
 
     def _draw_progress_bar(self, screen):
         barre_x = 0
