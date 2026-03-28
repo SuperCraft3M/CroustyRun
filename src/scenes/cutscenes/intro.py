@@ -1,29 +1,61 @@
 import pygame
+import os
 from src.scenes.scene import Scene
 from src.components.textbox import TextBox
 
 class IntroCutscene(Scene):
     def __init__(self, game):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
         super().__init__(game)
         self.textbox = TextBox(game)
+        # Format: (message, position, timer_en_secondes)
         self.messages = [
-            ("Bienvenue à Zigo-Town !", "bottom_center"),
-            ("Autrefois, l'air sentait bon la frite et le soleil brillait.", "bottom_center"),
-            ("Mais aujourd'hui...", "bottom_center"),
-            ("Beurk ! La pollution a tout recouvert.", "bottom_center"),
-            ("Regarde-moi ça, petit employé...", "top_right"),
-            ("Mes fourneaux sont couverts de suie et mes frites ont un goût de vieux pneu !", "top_right"),
-            ("Je ne peux plus cuisiner dans ce pétrin !", "top_right"),
-            ("Ne t'en fais pas Chef !", "top_left"),
-            ("Je vais mettre mes baskets et nettoyer tout ça.", "top_left"),
-            ("C’est vrai ?", "top_right"),
-            ("Il faut que tu élimines toutes les ordures de la ville...", "top_right"),
-            ("...le vent soufflera et chassera ce vilain nuage gris !", "top_right"),
-            ("C'est le moment ! Saute, cours et attrape tous les déchets.", "bottom_center"),
-            ("En route pour le premier niveau !", "bottom_center")
+            ("Bienvenue à Zigo\-Town !", "bottom_center", 3),
+            ("Autrefois, l’air sentait bon la frite et le soleil brillait.", "bottom_center", 4),
+            ("Mais aujourd’hui...", "bottom_center", 2),
+            ("Beurk ! La pollution a tout recouvert.", "bottom_center", 3),
+            (None, None, 2),
+            ("Regarde\-moi ça, petit employé...", "top_right", 3),
+            ("Mes fourneaux sont couverts de saleté et mes frites ont un goût de poisson !", "top_right", 5),
+            ("Je ne peux plus cuisiner dans cette déchetterie !", "top_right", 4),
+            (None, None, 1.5),
+            ("Ne t’en fais pas, Chef !", "top_left", 3),
+            ("Je vais mettre mes chaussures et nettoyer tout ça.", "top_left", 4),
+            ("C’est vrai ?!?", "top_right", 2),
+            (None, None, 2),
+            ("Dans ce cas, il faut que tu élimines toutes les ordures de la ville...", "top_right", 5),
+            ("...comme ça, le vent soufflera et chassera ce vilain nuage de saleté !", "top_right", 4),
+            ("C’est le moment ! Saute, cours et attrape tous les déchets.", "bottom_center", 4),
+            ("En route pour le premier niveau !", "bottom_center", 3)
         ]
         self.current_message_index = 0
-        self.timer = 4 * 60 # 4 secondes par message
+
+        self.backgroundImg = pygame.image.load(
+            os.path.join(os.path.dirname(__file__), base_path, "backgrounds", "blue.png")).convert()
+        self.ground = pygame.image.load(
+            os.path.join(os.path.dirname(__file__), base_path, "backgrounds",
+                         "ground.png")).convert_alpha()
+
+        self.playerImg = [
+            pygame.image.load(os.path.join(base_path, "elements", "player1.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "elements", "player2.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "elements", "player3.png")).convert_alpha()
+        ]
+
+        self.jefeImg = [
+            pygame.image.load(os.path.join(base_path, "elements", "jefe_intro_crying.png")).convert_alpha(),
+            pygame.image.load(os.path.join(base_path, "elements", "jefe_intro_sit.png")).convert_alpha()
+        ]
+
+        self._init_timer()
+
+    def _init_timer(self):
+        """Initialise le timer pour le message actuel"""
+        if self.current_message_index < len(self.messages):
+            timer_seconds = self.messages[self.current_message_index][2]
+            self.timer = timer_seconds * 60  # Convertir en frames (60 FPS)
+        else:
+            self.timer = 0
 
     def handle_events(self, event):
         super().handle_events(event)
@@ -41,15 +73,16 @@ class IntroCutscene(Scene):
         if self.current_message_index >= len(self.messages):
             self.game.change_scene("level1")
         else:
-            self.timer = 3 * 60 # Réinitialiser le timer pour le prochain message
+            self._init_timer()
 
     def draw(self, screen):
         # TODO : Mettre un fond correct
-        screen.fill((50, 50, 50)) # Un fond un peu plus clair pour voir la boîte
+        screen.fill((50, 50, 50))  # Un fond un peu plus clair pour voir la boîte
 
         if self.current_message_index < len(self.messages):
-            text, position = self.messages[self.current_message_index]
-            self.textbox.draw(screen, text, position)
+            text, position, _ = self.messages[self.current_message_index]
+            # Si le texte est vide ou None, ne rien afficher (pause).
+            if text:
+                self.textbox.draw(screen, text, position)
 
         super().draw(screen)
-
