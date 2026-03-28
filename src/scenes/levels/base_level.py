@@ -174,22 +174,28 @@ class BaseLevelScene(Scene):
             if hasattr(enemy, "projectiles"):
                 for p_i in range(len(enemy.projectiles) - 1, -1, -1):
                     projectile = enemy.projectiles[p_i]
-                    if self.player.rect.colliderect(projectile.rect) and not self.isEnemyCollision:
-                        self.isEnemyCollision = True
-                        self.player.add_hearts(-1)
-                        self.time_collide_enemies = time.time()
+                    if self.player.rect.colliderect(projectile.rect):
                         enemy.projectiles.pop(p_i)
+                        # Perdre une vie seulement si pas en invincibilité
+                        if not self.isEnemyCollision:
+                            self.isEnemyCollision = True
+                            self.player.add_hearts(-1)
+                            self.time_collide_enemies = time.time()
 
-            if self.player.rect.colliderect(enemy.rect) and not self.isEnemyCollision:
+            if self.player.rect.colliderect(enemy.rect):
+                # Tuer l'ennemi en sautant dessus
                 if self.player.rect.bottom >= enemy.rect.top and self.player.old_bottom <= enemy.rect.top:
                     self.enemies.pop(i)
                     self.player.bounce()
                 else:
-                    self.isEnemyCollision = True
-                    self.player.add_hearts(-1)
+                    # Collision latérale : toujours tuer l'ennemi
                     self.enemies_collided.append(enemy)
                     self.enemies.pop(i)
-                    self.time_collide_enemies = time.time()
+                    # Perdre une vie seulement si pas en invincibilité
+                    if not self.isEnemyCollision:
+                        self.time_collide_enemies = time.time()
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
 
         self.player.set_old_bottom()
 
@@ -220,6 +226,7 @@ class BaseLevelScene(Scene):
                 self.player.rect.centerx = pos_x
                 self.player.rect.centery = pos_y
 
+        # TODO : vérifier que ca marche car je crois pas que ca fonctionne
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
             self.game.change_scene("game_over")
 
