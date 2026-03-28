@@ -19,9 +19,9 @@ class MainMenu(Scene):
 
         # Charger l'image du
         # convert_alpha() est utilisé pour les images avec transparence, comme les boutons, afin de préserver les zones transparentes [CONSOMME PLUS DE PROCESSEUR]
-        self.start_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
-        self.infos_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
-        self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_start_menu.png")).convert_alpha()
+        self.start_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_play.png")).convert_alpha()
+        self.infos_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_ranking.png")).convert_alpha()
+        self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_leave.png")).convert_alpha()
 
         # Position des éléments de fond
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
