@@ -5,17 +5,19 @@ from src.components.textbox import TextBox
 
 class IntroCutscene(Scene):
     def __init__(self, game):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets")
         super().__init__(game)
         self.textbox = TextBox(game)
+        screen_height = pygame.display.get_surface().get_height()
+
         # Format: (message, position, timer_en_secondes)
         self.messages = [
-            ("Bienvenue à Zigo\-Town !", "bottom_center", 3),
+            ("Bienvenue à Zigo-Town !", "bottom_center", 3),
             ("Autrefois, l’air sentait bon la frite et le soleil brillait.", "bottom_center", 4),
             ("Mais aujourd’hui...", "bottom_center", 2),
             ("Beurk ! La pollution a tout recouvert.", "bottom_center", 3),
             (None, None, 2),
-            ("Regarde\-moi ça, petit employé...", "top_right", 3),
+            ("Regarde-moi ça, petit employé...", "top_right", 3),
             ("Mes fourneaux sont couverts de saleté et mes frites ont un goût de poisson !", "top_right", 5),
             ("Je ne peux plus cuisiner dans cette déchetterie !", "top_right", 4),
             (None, None, 1.5),
@@ -47,6 +49,14 @@ class IntroCutscene(Scene):
             pygame.image.load(os.path.join(base_path, "elements", "jefe_intro_sit.png")).convert_alpha()
         ]
 
+        # Position des éléments de fond
+        self.background_rect = self.backgroundImg.get_rect(topleft=(0, 0))
+        self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
+
+        # Position des personnages
+        self.player0_rect = self.playerImg[0].get_rect(bottomleft=(100, self.ground_rect.top))
+        self.jefe0_rect = self.jefeImg[0].get_rect(bottomleft=(1000, self.ground_rect.top))
+
         self._init_timer()
 
     def _init_timer(self):
@@ -77,12 +87,23 @@ class IntroCutscene(Scene):
 
     def draw(self, screen):
         # TODO : Mettre un fond correct
-        screen.fill((50, 50, 50))  # Un fond un peu plus clair pour voir la boîte
+        screen.blit(self.backgroundImg, self.background_rect)
+        screen.blit(self.ground, self.ground_rect)
+
+        screen.blit(self.playerImg[0], self.player0_rect)
+        screen.blit(self.jefeImg[0], self.jefe0_rect)
 
         if self.current_message_index < len(self.messages):
             text, position, _ = self.messages[self.current_message_index]
             # Si le texte est vide ou None, ne rien afficher (pause).
             if text:
-                self.textbox.draw(screen, text, position)
+                # Déterminer le rect du personnage selon la position
+                if position == "top_left":
+                    character_rect = self.player0_rect
+                elif position == "top_right":
+                    character_rect = self.jefe0_rect
+                else:
+                    character_rect = None
+                self.textbox.draw(screen, text, position, character_rect)
 
         super().draw(screen)
