@@ -193,6 +193,10 @@ class LevelBuilder:
         self.show_grid = True
         self.snap_to_grid = True
 
+        # Alignement intelligent (style PowerPoint)
+        self.alignment_lines = []  # Lignes d'alignement à afficher
+        self.alignment_threshold = 15  # Distance en pixels pour déclencher l'alignement
+
         # UI
         self.sidebar_width = 200
         self.properties_panel_width = 350
@@ -470,6 +474,7 @@ class LevelBuilder:
             self.dragging = False
             self.resizing = False
             self.resize_edge = None
+            self.alignment_lines = []  # Effacer les lignes d'alignement
         elif event.button == 2 or event.button == 3:
             self.dragging_camera = False
 
@@ -524,19 +529,131 @@ class LevelBuilder:
             level_x = world_x - self.level_offset_x
             level_y = world_y - self.level_offset_y
 
-            delta_x = level_x - self.drag_offset[0] - self.selected_element.x
-            delta_y = level_y - self.drag_offset[1] - self.selected_element.y
+            # Position cible sans alignement
+            target_x = level_x - self.drag_offset[0]
+            target_y = level_y - self.drag_offset[1]
 
-            if self.snap_to_grid:
-                new_x = round((level_x - self.drag_offset[0]) / GRID_SIZE) * GRID_SIZE
-                new_y = round((level_y - self.drag_offset[1]) / GRID_SIZE) * GRID_SIZE
-                delta_x = new_x - self.selected_element.x
-                delta_y = new_y - self.selected_element.y
+            # Réinitialiser les lignes d'alignement
+            self.alignment_lines = []
+
+            # Vérifier si Alt est pressé pour l'alignement intelligent
+            if pygame.key.get_mods() & pygame.KMOD_ALT:
+                target_x, target_y = self.find_alignment(target_x, target_y)
+            elif self.snap_to_grid:
+                target_x = round(target_x / GRID_SIZE) * GRID_SIZE
+                target_y = round(target_y / GRID_SIZE) * GRID_SIZE
+
+            delta_x = target_x - self.selected_element.x
+            delta_y = target_y - self.selected_element.y
 
             # Déplacer tous les éléments sélectionnés
             for element in self.multi_selection:
                 element.x += delta_x
                 element.y += delta_y
+
+    def find_alignment(self, target_x, target_y):
+        """Trouve les alignements possibles avec les autres éléments"""
+        # Récupérer les bords de l'élément en cours de déplacement
+        elem = self.selected_element
+        elem_left = target_x
+        elem_right = target_x + elem.width
+        elem_bottom = target_y
+        elem_top = target_y + elem.height
+        elem_center_x = target_x + elem.width / 2
+        elem_center_y = target_y + elem.height / 2
+
+        best_x = target_x
+        best_y = target_y
+        snap_x = False
+        snap_y = False
+
+        threshold = self.alignment_threshold / self.zoom
+
+        # Collecter tous les éléments (sauf ceux sélectionnés)
+        all_elements = []
+        for e in self.elements:
+            if e not in self.multi_selection:
+                all_elements.append(e)
+        for e in self.ground_sections:
+            if e not in self.multi_selection:
+                all_elements.append(e)
+
+        # Chercher les alignements
+        for other in all_elements:
+            other_left = other.x
+            other_right = other.x + other.width
+            other_bottom = other.y
+            other_top = other.y + other.height
+            other_center_x = other.x + other.width / 2
+            other_center_y = other.y + other.height / 2
+
+            # === Alignements horizontaux (X) ===
+            # Bord gauche -> Bord gauche
+            if not snap_x and abs(elem_left - other_left) < threshold:
+                best_x = other_left
+                snap_x = True
+                self.alignment_lines.append(('v', other_left))
+
+            # Bord droit -> Bord droit
+            if not snap_x and abs(elem_right - other_right) < threshold:
+                best_x = other_right - elem.width
+                snap_x = True
+                self.alignment_lines.append(('v', other_right))
+
+            # Bord gauche -> Bord droit (coller à droite d'un objet)
+            if not snap_x and abs(elem_left - other_right) < threshold:
+                best_x = other_right
+                snap_x = True
+                self.alignment_lines.append(('v', other_right))
+
+            # Bord droit -> Bord gauche (coller à gauche d'un objet)
+            if not snap_x and abs(elem_right - other_left) < threshold:
+                best_x = other_left - elem.width
+                snap_x = True
+                self.alignment_lines.append(('v', other_left))
+
+            # Centre -> Centre (alignement central horizontal)
+            if not snap_x and abs(elem_center_x - other_center_x) < threshold:
+                best_x = other_center_x - elem.width / 2
+                snap_x = True
+                self.alignment_lines.append(('v', other_center_x))
+
+            # === Alignements verticaux (Y) ===
+            # Bord bas -> Bord bas
+            if not snap_y and abs(elem_bottom - other_bottom) < threshold:
+                best_y = other_bottom
+                snap_y = True
+                self.alignment_lines.append(('h', other_bottom))
+
+            # Bord haut -> Bord haut
+            if not snap_y and abs(elem_top - other_top) < threshold:
+                best_y = other_top - elem.height
+                snap_y = True
+                self.alignment_lines.append(('h', other_top))
+
+            # Bord bas -> Bord haut (empiler en dessous)
+            if not snap_y and abs(elem_bottom - other_top) < threshold:
+                best_y = other_top
+                snap_y = True
+                self.alignment_lines.append(('h', other_top))
+
+            # Bord haut -> Bord bas (empiler au-dessus)
+            if not snap_y and abs(elem_top - other_bottom) < threshold:
+                best_y = other_bottom - elem.height
+                snap_y = True
+                self.alignment_lines.append(('h', other_bottom))
+
+            # Centre -> Centre (alignement central vertical)
+            if not snap_y and abs(elem_center_y - other_center_y) < threshold:
+                best_y = other_center_y - elem.height / 2
+                snap_y = True
+                self.alignment_lines.append(('h', other_center_y))
+
+            # Si on a trouvé un alignement dans les deux directions, on peut arrêter
+            if snap_x and snap_y:
+                break
+
+        return best_x, best_y
 
     def handle_sidebar_click(self, mouse_x, mouse_y):
         """Gère les clics dans la sidebar"""
@@ -808,6 +925,10 @@ class LevelBuilder:
             for element in self.multi_selection:
                 self.draw_selected_element(level_surface, element)
 
+        # Dessiner les lignes d'alignement
+        if self.alignment_lines:
+            self.draw_alignment_lines(level_surface)
+
         # Blitter la surface du niveau au centre de l'écran
         self.screen.blit(level_surface, (self.level_viewport_x, self.level_viewport_y))
 
@@ -1068,6 +1189,32 @@ class LevelBuilder:
             info_text = f"({int(element.x)}, {int(element.y)}) - {int(element.width)}x{int(element.height)}"
         info_surface = self.tiny_font.render(info_text, True, CYAN)
         surface.blit(info_surface, (screen_x, screen_y - 15))
+
+    def draw_alignment_lines(self, surface):
+        """Dessine les lignes d'alignement (style PowerPoint)"""
+        # Couleur magenta/rose pour les lignes d'alignement
+        ALIGN_COLOR = (255, 0, 255)
+
+        for line_type, coord in self.alignment_lines:
+            if line_type == 'v':  # Ligne verticale
+                # Convertir la coordonnée X du niveau en coordonnées écran
+                world_x = coord + self.level_offset_x
+                screen_x, _ = self.world_to_screen(world_x, 0)
+
+                # Dessiner une ligne verticale sur toute la hauteur visible
+                pygame.draw.line(surface, ALIGN_COLOR,
+                               (int(screen_x), 0),
+                               (int(screen_x), LEVEL_VIEWPORT_HEIGHT), 1)
+
+            elif line_type == 'h':  # Ligne horizontale
+                # Convertir la coordonnée Y du niveau en coordonnées écran
+                world_y = coord + self.level_offset_y
+                _, screen_y = self.world_to_screen(0, world_y)
+
+                # Dessiner une ligne horizontale sur toute la largeur visible
+                pygame.draw.line(surface, ALIGN_COLOR,
+                               (0, int(screen_y)),
+                               (LEVEL_VIEWPORT_WIDTH, int(screen_y)), 1)
 
     def draw_sidebar(self):
         """Dessine la sidebar avec les éléments disponibles"""
@@ -1429,6 +1576,7 @@ class LevelBuilder:
             ("F4", "Select"),
             ("G", "Grid"),
             ("N", "Snap"),
+            ("Alt+Drag", "Align"),
             ("Del", "Delete"),
             ("Ctrl+D", "Dup"),
             ("Shift+Click", "Multi"),
