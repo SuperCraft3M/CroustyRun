@@ -95,6 +95,29 @@ class BaseLevelScene(Scene):
             self._draw_progress_bar(screen)
         super().draw(screen)
 
+        self._draw_hearts(screen)
+
+
+    def _draw_hearts(self, screen):
+        nb_hearts = self.player.get_hearts()
+
+        if nb_hearts >= 3:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.alive_heart_img, (90, 30))
+            screen.blit(self.alive_heart_img, (150, 30))
+        elif nb_hearts == 2:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.alive_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
+        elif nb_hearts == 1:
+            screen.blit(self.alive_heart_img, (30, 30))
+            screen.blit(self.dead_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
+        else:
+            screen.blit(self.dead_heart_img, (30, 30))
+            screen.blit(self.dead_heart_img, (90, 30))
+            screen.blit(self.dead_heart_img, (150, 30))
+
     def _draw_progress_bar(self, screen):
         barre_x = 0
         barre_y = 0
