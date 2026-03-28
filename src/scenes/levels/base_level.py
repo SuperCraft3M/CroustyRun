@@ -1,4 +1,5 @@
 import time
+import os
 
 from src.scenes.scene import Scene
 from src.components.enemy import Bin
@@ -41,6 +42,10 @@ class BaseLevelScene(Scene):
         self.fall_respawn_enabled = False
         self.fall_margin_pixels = 100
         self.auto_game_over_enabled = True
+
+        self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
+        self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
+        self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
 
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
