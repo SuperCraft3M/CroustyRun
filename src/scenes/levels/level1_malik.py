@@ -23,7 +23,7 @@ class Level1_malik(BaseLevelScene):
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=0, end_x=2015, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2200, end_x=3812, variant=2, has_left=True, has_left_omen=True, has_right=True, has_right_omen=True),
-            dict(start_x=2645, end_x=3854, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=2645, end_x=3854, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1705),
             dict(start_x=4000, end_x=5209, variant=3, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=6342, end_x=7148, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
