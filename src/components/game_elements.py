@@ -134,7 +134,7 @@ class Cloud:
         # Réapparition du nuage de l'autre coté lorsqu'il sort
         if self.speed > 0 and self.rect.left > self.level_width:
             self.rect.right = 0
-        elif self.speed > 0 and self.rect.right < 0:
+        elif self.speed < 0 and self.rect.right < 0:
             self.rect.left = self.level_width
 
     def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
