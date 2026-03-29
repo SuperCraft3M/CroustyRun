@@ -13,6 +13,7 @@ from src.utils.functions import *
 from src.utils.json_parser import *
 from src.scenes.levels.level1_malik import Level1_malik
 from src.scenes.levels.level2_malik import Level2_malik
+from src.scenes.levels.level3_malik import Level3_malik
 
 
 class Game:
@@ -49,6 +50,7 @@ class Game:
             "pause_menu": PauseMenu(self),
             "level1_malik" : Level1_malik(self),
             "level2_malik" : Level2_malik(self),
+            "level3_malik" : Level3_malik(self),
         }
         self.current_scene_name = ""
         self.previous_scene_name = ""

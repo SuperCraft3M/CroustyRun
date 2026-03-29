@@ -10,10 +10,10 @@ from tkinter import Tk, filedialog, simpledialog, messagebox
 
 # Configuration
 GRID_SIZE = 50
-SCREEN_WIDTH = 1280
-SCREEN_HEIGHT = 720
-LEVEL_VIEWPORT_WIDTH = 1280  # Zone de travail du niveau (720p)
-LEVEL_VIEWPORT_HEIGHT = 720
+SCREEN_WIDTH = 1600
+SCREEN_HEIGHT = 900
+LEVEL_VIEWPORT_WIDTH = 1400  # Zone de travail du niveau (720p)
+LEVEL_VIEWPORT_HEIGHT = 850
 CAMERA_SPEED = 10
 ZOOM_LEVELS = [0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
 
@@ -1702,7 +1702,7 @@ class LevelBuilder:
         level_name = simpledialog.askstring(
             "Level Name",
             "Enter the level class name:",
-            initialvalue="Level2_malik"
+            initialvalue="Level3_malik"
         )
 
         if not level_name:
