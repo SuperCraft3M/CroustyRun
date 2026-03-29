@@ -110,7 +110,7 @@ class Cloud:
         is_obstacle=True  → le nuage est solide (collision)
         is_obstacle=False → le nuage est purement décoratif (pas de collision)
     """
-    def __init__(self, x, y, state="clean", speed=1, level_width=6000, is_obstacle=False):
+    def __init__(self, x, altitude, state="clean", speed=1, level_height=3000, level_width=6000, is_obstacle=False):
         version = random.randint(1, 3)
         if state == "clean":
             path = f"clouds/clean/cloud_V{version}.png"
@@ -122,7 +122,7 @@ class Cloud:
             path = f"clouds/clean/cloud_V{version}.png"
 
         self.image = _load(path)
-        self.rect = self.image.get_rect(topleft=(x, y))
+        self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
 
         self.speed = speed
         self.level_width = level_width
