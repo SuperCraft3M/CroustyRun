@@ -94,6 +94,7 @@ class LevelElement:
         elif self.type == "GroundSection":
             variant = self.params.get("variant", 1)
             self.params.setdefault("variant", 1)
+            self.params.setdefault("polluted", "clean")
             self.params.setdefault("has_left", True)
             self.params.setdefault("has_left_omen", False)
             self.params.setdefault("has_right", True)
@@ -718,7 +719,7 @@ class LevelBuilder:
                     return
 
             # Cases à cocher pour has_left, has_right, etc.
-            checkbox_y_start = base_prop_y + 120
+            checkbox_y_start = base_prop_y + 210
             checkbox_height = 30
             checkboxes = [
                 ("has_left", "Left Border"),
@@ -734,6 +735,20 @@ class LevelBuilder:
                 if checkbox_rect.collidepoint(mouse_x, mouse_y):
                     current_value = self.selected_element.params.get(param_name, False)
                     self.selected_element.params[param_name] = not current_value
+                    return
+
+            # Boutons de pollution (clean, midPolluted, polluted)
+            pollution_button_y = base_prop_y + 120
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_width = 100
+            pollution_btn_spacing = 8
+
+            for i, pollution_level in enumerate(pollution_options):
+                button_x = panel_x + 10 + i * (pollution_btn_width + pollution_btn_spacing)
+                button_rect = pygame.Rect(button_x, pollution_button_y, pollution_btn_width, 35)
+
+                if button_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["polluted"] = pollution_level
                     return
 
         # Boutons pour Brick (version 1/2)
@@ -1346,6 +1361,35 @@ class LevelBuilder:
                 height_rect = height_surface.get_rect(center=(button_rect.centerx, button_rect.centery + 8))
                 self.screen.blit(height_surface, height_rect)
 
+            # Niveau de pollution
+            prop_y += 90
+            pollution_label = self.font.render("Pollution:", True, YELLOW)
+            self.screen.blit(pollution_label, (panel_x + 10, prop_y))
+
+            current_polluted = self.selected_element.params.get("polluted", "clean")
+            pollution_button_y = prop_y + 30
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_width = 100
+            pollution_btn_spacing = 8
+
+            for i, pollution_level in enumerate(pollution_options):
+                button_x = panel_x + 10 + i * (pollution_btn_width + pollution_btn_spacing)
+                button_rect = pygame.Rect(button_x, pollution_button_y, pollution_btn_width, 35)
+
+                # Couleur selon si sélectionné
+                if pollution_level == current_polluted:
+                    color = GREEN
+                else:
+                    color = GRAY
+                pygame.draw.rect(self.screen, color, button_rect)
+                pygame.draw.rect(self.screen, BLACK, button_rect, 2)
+
+                # Texte
+                display_text = pollution_level[:6] if len(pollution_level) > 6 else pollution_level
+                text_surface = self.small_font.render(display_text, True, BLACK)
+                text_rect = text_surface.get_rect(center=button_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
             # Cases à cocher pour les bordures
             prop_y += 90
             borders_label = self.font.render("Borders:", True, YELLOW)
@@ -1783,6 +1827,7 @@ class LevelBuilder:
             code_lines.append(
                 f"            dict(start_x={start_x}, end_x={end_x}, "
                 f"variant={params.get('variant', 1)}, "
+                f"polluted=\"{params.get('polluted', 'clean')}\", "
                 f"has_left={params.get('has_left', True)}, "
                 f"has_left_omen={params.get('has_left_omen', False)}, "
                 f"has_right={params.get('has_right', True)}, "
