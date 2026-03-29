@@ -419,4 +419,15 @@ class Cloud:
         self.speed = speed
         self.level_width = level_width
 
+    def update(self):
+        self.rect.x += self.speed
+
+        # Réapparition du nuage de l'autre coté lorsqu'il sort
+        if self.speed > 0 and self.rect.left > self.level_width:
+            self.rect.right = 0
+        elif self.speed > 0 and self.rect.right < 0:
+            self.rect.left = self.level_width
+
+
+
 
