@@ -107,18 +107,35 @@ class LuckyCrousty:
 
 class Cloud:
     """Nuage décoratif ou obstacle.
-    is_obstacle=True  → le nuage est solide (collision)
-    is_obstacle=False → le nuage est purement décoratif (pas de collision)
+        is_obstacle=True  → le nuage est solide (collision)
+        is_obstacle=False → le nuage est purement décoratif (pas de collision)
     """
+    def __init__(self, x, y, state="clean", speed=1, level_width=6000, is_obstacle=False):
+        version = random.randint(1, 3)
+        if state == "clean":
+            path = f"clouds/clean/cloud_V{version}.png"
+        elif state == "midPolluted":
+            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
+        elif state == "polluted":
+            path = f"clouds/polluted/cloud_polluted_v{version}.png"
+        else:
+            path = f"clouds/clean/cloud_V{version}.png"
 
-    def __init__(self, x, bottom_y, version=1, is_obstacle=False):
-        filename = f"cloud_V{version}.png"
-        self.image = _load(filename)
-        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        self.image = _load(path)
+        self.rect = self.image.get_rect(topleft=(x, y))
+
+        self.speed = speed
+        self.level_width = level_width
         self.is_obstacle = is_obstacle
 
-    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+    def update(self):
+        self.rect.x += self.speed
+
+        # Réapparition du nuage de l'autre coté lorsqu'il sort
+        if self.speed > 0 and self.rect.left > self.level_width:
+            self.rect.right = 0
+        elif self.speed > 0 and self.rect.right < 0:
+            self.rect.left = self.level_width
 
 
 def build_solid_rects(elements):
@@ -400,33 +417,7 @@ def build_ground_sections(level_height, specs):
 
     return sections
 
-class Cloud:
 
-    def __init__(self, x, y, state="clean", speed=1, level_width=6000):
-        version = random.randint(1, 3)
-        if state == "clean":
-            path = f"clouds/clean/cloud_V{version}.png"
-        elif state == "midPolluted":
-            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
-        elif state == "polluted":
-            path = f"clouds/polluted/cloud_polluted_v{version}.png"
-        else:
-            path = f"clouds/clean/cloud_V{version}.png"
-
-        self.image = _load(path)
-        self.rect = self.image.get_rect(topleft=(x, y))
-
-        self.speed = speed
-        self.level_width = level_width
-
-    def update(self):
-        self.rect.x += self.speed
-
-        # Réapparition du nuage de l'autre coté lorsqu'il sort
-        if self.speed > 0 and self.rect.left > self.level_width:
-            self.rect.right = 0
-        elif self.speed > 0 and self.rect.right < 0:
-            self.rect.left = self.level_width
 
 
 
