@@ -4,6 +4,7 @@ import cProfile
 import pstats
 
 from src.config import isDevMode
+from src.scenes.cutscenes.afterLvl1 import AfterLvl1Cutscene
 from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
@@ -43,6 +44,7 @@ class Game:
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
             "intro_cutscene": IntroCutscene(self),
+            "afterLvl1_cutscene": AfterLvl1Cutscene(self),
             "level1": Level1(self),
             "pause_menu": PauseMenu(self),
         }
