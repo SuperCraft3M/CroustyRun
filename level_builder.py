@@ -1702,7 +1702,7 @@ class LevelBuilder:
         level_name = simpledialog.askstring(
             "Level Name",
             "Enter the level class name:",
-            initialvalue="Level1"
+            initialvalue="Level2_malik"
         )
 
         if not level_name:
