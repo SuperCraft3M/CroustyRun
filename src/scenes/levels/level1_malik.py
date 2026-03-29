@@ -22,10 +22,10 @@ class Level1_malik(BaseLevelScene):
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=0, end_x=2015, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=2200, end_x=3812, variant=2, has_left=True, has_left_omen=True, has_right=True, has_right_omen=True),
-            dict(start_x=2645, end_x=3854, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1705),
-            dict(start_x=4000, end_x=5209, variant=3, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=6342, end_x=7148, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=2200, end_x=3812, variant=2, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=2651, end_x=3860, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1706),
+            dict(start_x=4300, end_x=5509, variant=3, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=6350, end_x=7156, variant=1, has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
 
         ground1_y = self.ground_sections[0].ground_y
@@ -39,16 +39,18 @@ class Level1_malik(BaseLevelScene):
             Obstacle(x=6390, bottom_y=2836),
             Obstacle(x=394, bottom_y=2835),
             Brick(x=1970, bottom_y=2835, version=1),
-            Brick(x=1970, bottom_y=2805, version=1),
-            Obstacle(x=2350, bottom_y=2700),
+            Brick(x=1971, bottom_y=2816, version=1),
             Obstacle(x=3400, bottom_y=2700),
+            Obstacle(x=2278, bottom_y=2693),
+            Obstacle(x=2278, bottom_y=2650),
             Obstacle(x=3400, bottom_y=2650),
+            LuckyCrousty(x=5803, bottom_y=2641),
             LuckyCrousty(x=1850, bottom_y=2600),
+            Obstacle(x=5393, bottom_y=2552),
             Obstacle(x=4550, bottom_y=2550),
-            Brick(x=5000, bottom_y=2550, version=1),
+            Obstacle(x=5441, bottom_y=2506),
             Ladder(x=2600, bottom_y=2500, is_top=False),
             Obstacle(x=4550, bottom_y=2500),
-            LuckyCrousty(x=5950, bottom_y=2500),
             Ladder(x=2600, bottom_y=2450, is_top=False),
             LuckyCrousty(x=3400, bottom_y=2450),
             Obstacle(x=4550, bottom_y=2450),
@@ -83,9 +85,10 @@ class Level1_malik(BaseLevelScene):
 
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
-            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=5650, bottom_y=2850, type_mouvement="horizontal", cible=6300),
-            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=700, bottom_y=2750, type_mouvement="horizontal", cible=1650),
-            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=4000, bottom_y=2550, type_mouvement="vertical", cible=1300),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=5613, bottom_y=2825, type_mouvement="horizontal", cible=6300),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=3988, bottom_y=2790, type_mouvement="vertical", cible=1500),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=750, bottom_y=2750, type_mouvement="horizontal", cible=1750),
+            MobilePlatform(all_solids=platform_solids + self.ground_sections, x=4224, bottom_y=2202, type_mouvement="horizontal", cible=4602),
         ]
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
@@ -106,10 +109,9 @@ class Level1_malik(BaseLevelScene):
         self.enemies = [
             Fish(start_x=628, ground_y=2835),
             Bin_Move(start_x=1400, ground_y=2835),
-            Fish(start_x=6596, ground_y=2832),
-            Bin(start_x=2898, ground_y=2700, shoot_interval_seconds=1.5),
-            Fish(start_x=3130, ground_y=2700),
-            Bin_Move(start_x=4816, ground_y=2557),
+            Fish(start_x=6598, ground_y=2835),
+            Bin(start_x=6961, ground_y=2835, shoot_interval_seconds=1.5),
+            Bin(start_x=2850, ground_y=2700, shoot_interval_seconds=1.5),
             Bin(start_x=5124, ground_y=2556, shoot_interval_seconds=1.5),
             Fish(start_x=3040, ground_y=1540),
             Bin(start_x=3700, ground_y=1540, shoot_interval_seconds=1.5),
