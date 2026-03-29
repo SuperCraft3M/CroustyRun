@@ -1,0 +1,601 @@
+{
+  "level_width": 7150,
+  "level_height": 3000,
+  "elements": [
+    {
+      "type": "Player",
+      "x": 100,
+      "y": 350,
+      "width": 67,
+      "height": 131,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 394.0,
+      "y": 165.0,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Fish",
+      "x": 628.0,
+      "y": 165.0,
+      "width": 90,
+      "height": 88,
+      "params": {}
+    },
+    {
+      "type": "Bin_Move",
+      "x": 1400.0,
+      "y": 165.0,
+      "width": 64,
+      "height": 95,
+      "params": {}
+    },
+    {
+      "type": "MobilePlatform",
+      "x": 700,
+      "y": 250,
+      "width": 181,
+      "height": 72,
+      "params": {
+        "type_mouvement": "horizontal",
+        "cible": 1650
+      }
+    },
+    {
+      "type": "Brick",
+      "x": 1970,
+      "y": 165.0,
+      "width": 45,
+      "height": 16,
+      "params": {
+        "version": 1
+      }
+    },
+    {
+      "type": "Brick",
+      "x": 1970,
+      "y": 195.0,
+      "width": 45,
+      "height": 16,
+      "params": {
+        "version": 1
+      }
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 1850,
+      "y": 400,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 650,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 600,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 550,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 500,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Bin",
+      "x": 2898.0,
+      "y": 300,
+      "width": 64,
+      "height": 72,
+      "params": {
+        "shoot_interval_seconds": 1.5
+      }
+    },
+    {
+      "type": "Obstacle",
+      "x": 2350,
+      "y": 300,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 700,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 800,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 800,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 750,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 850,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 950,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1050,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1150,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1100,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1000,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 900,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1200,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1250,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1350,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1300,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1400,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 2900,
+      "y": 1650,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Fish",
+      "x": 3040.0,
+      "y": 1460,
+      "width": 90,
+      "height": 88,
+      "params": {}
+    },
+    {
+      "type": "Ladder",
+      "x": 2600,
+      "y": 1450,
+      "width": 45,
+      "height": 45,
+      "params": {
+        "is_top": false
+      }
+    },
+    {
+      "type": "Obstacle",
+      "x": 2710.0,
+      "y": 1460,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Brick",
+      "x": 3809.0,
+      "y": 1460.0,
+      "width": 45,
+      "height": 16,
+      "params": {
+        "version": 1
+      }
+    },
+    {
+      "type": "Brick",
+      "x": 3764.0,
+      "y": 1460.0,
+      "width": 45,
+      "height": 16,
+      "params": {
+        "version": 1
+      }
+    },
+    {
+      "type": "Bin",
+      "x": 3700.0,
+      "y": 1460,
+      "width": 64,
+      "height": 72,
+      "params": {
+        "shoot_interval_seconds": 1.5
+      }
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 3550,
+      "y": 1650,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "MobilePlatform",
+      "x": 4000,
+      "y": 450,
+      "width": 181,
+      "height": 72,
+      "params": {
+        "type_mouvement": "vertical",
+        "cible": 1700
+      }
+    },
+    {
+      "type": "Fish",
+      "x": 3130.0,
+      "y": 300,
+      "width": 90,
+      "height": 88,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 3400,
+      "y": 300,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 3400,
+      "y": 350,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 3400,
+      "y": 550,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Bin_Move",
+      "x": 4816.5,
+      "y": 443.0,
+      "width": 64,
+      "height": 95,
+      "params": {}
+    },
+    {
+      "type": "Bin",
+      "x": 5124.0,
+      "y": 444.0,
+      "width": 64,
+      "height": 72,
+      "params": {
+        "shoot_interval_seconds": 1.5
+      }
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 450,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 500,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 550,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 600,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 650,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 4550,
+      "y": 700,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Brick",
+      "x": 5000,
+      "y": 450,
+      "width": 45,
+      "height": 16,
+      "params": {
+        "version": 1
+      }
+    },
+    {
+      "type": "MobilePlatform",
+      "x": 5650,
+      "y": 150,
+      "width": 181,
+      "height": 72,
+      "params": {
+        "type_mouvement": "horizontal",
+        "cible": 6300
+      }
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 5950,
+      "y": 500,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Fish",
+      "x": 6596.0,
+      "y": 168.0,
+      "width": 90,
+      "height": 88,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 6390.0,
+      "y": 164.0,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    },
+    {
+      "type": "Obstacle",
+      "x": 7150,
+      "y": -750,
+      "width": 45,
+      "height": 46,
+      "params": {}
+    }
+  ],
+  "ground_sections": [
+    {
+      "type": "GroundSection",
+      "x": 0,
+      "y": 0,
+      "width": 2015,
+      "height": 165,
+      "params": {
+        "variant": 1,
+        "has_left": true,
+        "has_left_omen": false,
+        "has_right": true,
+        "has_right_omen": false
+      }
+    },
+    {
+      "type": "GroundSection",
+      "x": 2200,
+      "y": 0,
+      "width": 1612,
+      "height": 303,
+      "params": {
+        "variant": 2,
+        "has_left": true,
+        "has_left_omen": true,
+        "has_right": true,
+        "has_right_omen": true
+      }
+    },
+    {
+      "type": "GroundSection",
+      "x": 2645.0,
+      "y": 1295,
+      "width": 1209,
+      "height": 165,
+      "params": {
+        "variant": 1,
+        "has_left": true,
+        "has_left_omen": false,
+        "has_right": true,
+        "has_right_omen": false
+      }
+    },
+    {
+      "type": "GroundSection",
+      "x": 4000,
+      "y": 0,
+      "width": 1209,
+      "height": 441,
+      "params": {
+        "variant": 3,
+        "has_left": true,
+        "has_left_omen": false,
+        "has_right": true,
+        "has_right_omen": false
+      }
+    },
+    {
+      "type": "GroundSection",
+      "x": 6342.0,
+      "y": 0.0,
+      "width": 806,
+      "height": 165,
+      "params": {
+        "variant": 1,
+        "has_left": true,
+        "has_left_omen": false,
+        "has_right": true,
+        "has_right_omen": false
+      }
+    }
+  ]
+}
