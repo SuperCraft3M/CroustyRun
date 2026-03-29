@@ -104,17 +104,36 @@ class LuckyCrousty:
             screen.blit(self.image_power, temp_power_rect)
 
 
+class Cloud:
+    """Nuage décoratif ou obstacle.
+    is_obstacle=True  → le nuage est solide (collision)
+    is_obstacle=False → le nuage est purement décoratif (pas de collision)
+    """
+
+    def __init__(self, x, bottom_y, version=1, is_obstacle=False):
+        filename = f"cloud_V{version}.png"
+        self.image = _load(filename)
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        self.is_obstacle = is_obstacle
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
 
 def build_solid_rects(elements):
     """
     Retourne la liste de tous les rects solides.
     Les Ladder ne sont PAS solides (traversables) sauf leur top_platform si is_top=True.
+    Les Cloud ne sont solides que si is_obstacle=True.
     """
     rects = []
     for el in elements:
         if isinstance(el, Ladder):
             if el.top_platform is not None:
                 rects.append(el.top_platform)
+        elif isinstance(el, Cloud):
+            if el.is_obstacle:
+                rects.append(el.rect)
         else:
             rects.append(el.rect)
     return rects

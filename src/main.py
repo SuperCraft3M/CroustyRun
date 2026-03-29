@@ -7,7 +7,6 @@ from src.config import isDevMode
 from src.scenes.cutscenes.afterLvl1 import AfterLvl1Cutscene
 from src.scenes.cutscenes.afterLvl2 import AfterLvl2Cutscene
 from src.scenes.cutscenes.ending import EndingCutscene
-from src.scenes.levels.level1_test import Level1_test
 from src.scenes.menus.dev_mode_scene import DevModeScene
 from src.scenes.menus.leaderboard import Leaderboard
 from src.scenes.menus.main_menu import MainMenu
