@@ -8,6 +8,7 @@ from src.scenes.cutscenes.afterLvl1 import AfterLvl1Cutscene
 from src.scenes.cutscenes.afterLvl2 import AfterLvl2Cutscene
 from src.scenes.cutscenes.ending import EndingCutscene
 from src.scenes.menus.dev_mode_scene import DevModeScene
+from src.scenes.menus.leaderboard import Leaderboard
 from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
@@ -45,6 +46,7 @@ class Game:
         self.scenes = {
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
+            "leaderboard": Leaderboard(self),
             "intro_cutscene": IntroCutscene(self),
             "afterLvl1_cutscene": AfterLvl1Cutscene(self),
             "afterLvl2_cutscene": AfterLvl2Cutscene(self),

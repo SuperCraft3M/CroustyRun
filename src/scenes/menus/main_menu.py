@@ -39,8 +39,7 @@ class MainMenu(Scene):
             if self.start_button_rect.collidepoint(event.pos):
                 self.game.change_scene("intro_cutscene")
             elif self.options_button_rect.collidepoint(event.pos):
-                # self.game.change_scene("options_menu") # TODO: Implement options scene
-                print("Options button clicked")
+                self.game.change_scene("leaderboard")
             elif self.quit_button_rect.collidepoint(event.pos):
                 quit_game()
 
