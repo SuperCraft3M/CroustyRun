@@ -1,16 +1,8 @@
 import os
 import threading
 import pygame
+from src.config import DB_CONFIG
 from src.scenes.scene import Scene
-
-# Configuration de la base de données
-DB_CONFIG = {
-    "host": "databases.supercraft.tech",
-    "user": "CroustyRun",  # À remplacer
-    "password": "rHuroqLTeLB]y-Sr",  # À remplacer
-    "database": "CroustyRun"  # À remplacer si nécessaire
-}
-
 
 class Leaderboard(Scene):
     def __init__(self, game):
@@ -50,10 +42,10 @@ class Leaderboard(Scene):
         self.title_rect = self.title_text.get_rect(centerx=center_x, top=30)
 
         # État des données
-        self.scores = []  # Liste de tuples (pseudo, temps)
+        self.scores = []
         self.loading = True
         self.error_message = None
-        self.scores_rendered = []  # Cache des textes rendus
+        self.scores_rendered = []  # Cache
 
     def enter(self):
         """Appelé quand on entre dans la scène - charge les scores"""
