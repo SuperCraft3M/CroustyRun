@@ -110,7 +110,7 @@ class Cloud:
         is_obstacle=True  → le nuage est solide (collision)
         is_obstacle=False → le nuage est purement décoratif (pas de collision)
     """
-    def __init__(self, x, altitude, state="clean", speed=1, level_height=3000, level_width=6000, is_obstacle=False):
+    def __init__(self, x, altitude, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False):
         version = random.randint(1, 3)
         if state == "clean":
             path = f"clouds/clean/cloud_V{version}.png"
@@ -139,6 +139,31 @@ class Cloud:
 
     def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y)) #offset du nuage pour que ça paraisse réaliste
+
+def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1 , 2), level_width=6000, is_obstacle=False):
+    """
+        Génère une liste de nuages placés aléatoirement dans les limites données
+    """
+    clouds = []
+    for i in range(nb_clouds):
+        random_x = random.randint(min_x, max_x)
+        random_alt = random.randint(min_alt, max_alt)
+        random_speed = random.uniform(speed_range[0], speed_range[1])
+
+        cloud = Cloud(
+            x=random_x,
+            altitude=random_alt,
+            level_height=level_height,
+            state=state,
+            speed=random_speed,
+            level_width=level_width,
+            is_obstacle=is_obstacle
+        )
+
+        clouds.append(cloud)
+
+    return clouds
+
 
 
 def build_solid_rects(elements):
