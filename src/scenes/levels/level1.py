@@ -29,6 +29,28 @@ class Level1(BaseLevelScene):
         ground1_y = self.ground_sections[0].ground_y
         ground2_y = self.ground_sections[1].ground_y
 
+        # --- Génération des nuages ---
+        polluted_clouds = generate_random_clouds(
+            nb_clouds = 200,
+            min_x = 0, max_x =self.level_width,
+            min_alt=650, max_alt=1000,
+            level_height = self.level_height,
+            state = "polluted",
+            speed_range = (0.5, 1),
+            level_width = self.level_width,
+            is_obstacle = False
+        )
+        midPolluted_clouds = generate_random_clouds(
+            nb_clouds=200,
+            min_x=0, max_x=self.level_width,
+            min_alt=650, max_alt=1000,
+            level_height=self.level_height,
+            state="midPolluted",
+            speed_range=(0.5, 1),
+            level_width=self.level_width,
+            is_obstacle=False
+        )
+
         self.elements = [
             Ladder(x=300, bottom_y=ground1_y, is_top=False),
             Ladder(x=300, bottom_y=ground1_y - 50, is_top=False),
@@ -48,6 +70,8 @@ class Level1(BaseLevelScene):
             Obstacle(x=1650, bottom_y=ground2_y),
             Obstacle(x=2200, bottom_y=ground2_y),
         ]
+        self.elements.extend(polluted_clouds)
+        self.elements.extend(midPolluted_clouds)
 
         platform_solids = build_solid_rects(self.elements)
         mobiles_platforms = [
