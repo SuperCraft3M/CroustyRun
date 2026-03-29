@@ -124,21 +124,39 @@ class Cloud:
         self.image = _load(path)
         self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
 
+        self.exact_x = float(self.rect.x)
         self.speed = speed
+        self.original_speed = speed
+        self.min_speed = self.original_speed *0.5
+        self.max_speed = self.original_speed * 1.5
+
         self.level_width = level_width
         self.is_obstacle = is_obstacle
 
     def update(self):
-        self.rect.x += self.speed
+        # Variation aléatoire de la vitesse pour que les nuages paraissent plus réalistes et plus smooth
+        variation = random.uniform(-0.05, 0.05)
+        self.speed += variation
+
+        if self.speed < self.min_speed:
+            self.speed = self.min_speed
+        elif self.speed > self.max_speed:
+            self.speed = self.max_speed
+
+        self.exact_x += self.speed
+        self.rect.x = int(self.exact_x)
 
         # Réapparition du nuage de l'autre coté lorsqu'il sort
         if self.speed > 0 and self.rect.left > self.level_width:
             self.rect.right = 0
+            self.exact_x = float(self.rect.x)
         elif self.speed < 0 and self.rect.right < 0:
             self.rect.left = self.level_width
+            self.exact_x = float(self.rect.x)
 
     def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y)) #offset du nuage pour que ça paraisse réaliste
+
 
 def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1 , 2), level_width=6000, is_obstacle=False):
     """
