@@ -137,6 +137,9 @@ class Cloud:
         elif self.speed > 0 and self.rect.right < 0:
             self.rect.left = self.level_width
 
+    def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y)) #offset du nuage pour que ça paraisse réaliste
+
 
 def build_solid_rects(elements):
     """
