@@ -1,0 +1,41 @@
+import pygame
+import os
+from src.scenes.cutscenes.base_cutscene import BaseCutscene
+
+
+class AfterLvl1Cutscene(BaseCutscene):
+    def get_jefe_images(self):
+        return [
+            pygame.transform.flip(
+                pygame.image.load(os.path.join(self.base_path, "elements", "jefe_side.png")).convert_alpha(),
+                True, False
+            ),
+            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_thinking.png")).convert_alpha()
+        ]
+
+    def get_player_start_pos(self):
+        return (-100, 0)
+
+    def get_jefe_start_pos(self):
+        return (1000, 0)
+
+    def get_next_scene(self):
+        return "level2"
+
+    def get_messages(self):
+        return [
+            (None, None, 3, lambda: self.move_player_to(100, 3)),
+            ("Oh tu as réussi le premier niveau !", "top_right", 3, None),
+            ("Bravo ! Grâce à ton courage, le quartier du parc respire à nouveau.", "bottom_center", 5, lambda: self.set_jefe_animation(1)),
+            ("Incroyable !", "top_right", 2, None),
+            ("Je peux enfin voir le bout de mon nez !", "top_right", 3.5, None),
+            ("J'espère que tu n'es pas trop fatigué", "top_right", 3.5, None),
+            ("Regardez Chef, les fleurs recommencent à pousser dehors !", "top_left", 4, None),
+            (None, None, 2, None),
+            ("C'est beau...", "top_right", 2, None),
+            ("...mais attention !", "top_right", 2, None),
+            ("Le quartier de la grande Usine est encore totalement bloqué par des montagnes de plastique.", "top_right", 5, None),
+            (None, None, 2, None),
+            ("La mission n'est pas finie.", "bottom_center", 3, None),
+            ("Prépare-toi les plateformes sont glissantes là-bas !", "bottom_center", 5, lambda: self.move_player_to(1400, 3))
+        ]
