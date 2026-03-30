@@ -15,6 +15,9 @@ from src.scenes.menus.pause_menu import PauseMenu
 from src.scenes.levels.level1 import Level1
 from src.utils.functions import *
 from src.utils.json_parser import *
+from src.scenes.levels.level1_malik import Level1_malik
+from src.scenes.levels.level2_malik import Level2_malik
+from src.scenes.levels.level3_malik import Level3_malik
 
 
 class Game:
@@ -27,7 +30,7 @@ class Game:
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
             except Exception:
                 pass
-        # ------------------------------------
+        #------------------------------------
 
         pygame.init()
         self.screen_width = 1280
@@ -53,6 +56,9 @@ class Game:
             "ending_cutscene": EndingCutscene(self),
             "level1": Level1(self),
             "pause_menu": PauseMenu(self),
+            "level1_malik" : Level1_malik(self),
+            "level2_malik" : Level2_malik(self),
+            "level3_malik" : Level3_malik(self),
         }
         self.current_scene_name = ""
         self.previous_scene_name = ""

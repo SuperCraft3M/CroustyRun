@@ -323,7 +323,7 @@ class GroundSection:
     """
 
     def __init__(self, start_x, end_x, variant, level_height, polluted="clean", has_left=True,
-                 has_left_omen=False, has_right=True, has_right_omen=False):
+                 has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=None):
         self.start_x = start_x
         self.end_x = end_x
         self.variant = variant
@@ -346,8 +346,13 @@ class GroundSection:
         self.img_right_omen = _load_bg(folder + f"ground_right_omen_{v}.png")
 
         self.ground_height = GROUND_HEIGHTS[variant]
-        # Coordonnée Y du haut du sol (ancré en bas du niveau)
-        self.top_y = level_height - self.ground_height
+        # Coordonnée Y du haut du sol
+        # Si bottom_y est spécifié, on l'utilise pour calculer top_y
+        # Sinon, on ancre le sol en bas du niveau (comportement par défaut)
+        if bottom_y is not None:
+            self.top_y = bottom_y - self.ground_height
+        else:
+            self.top_y = level_height - self.ground_height
 
         # Recalibre end_x sur la largeur réelle (N tuiles mid entières)
         self.end_x = self._compute_real_end_x()
@@ -437,27 +442,41 @@ def build_ground_collision_rects(ground_sections):
 def build_ground_sections(level_height, specs):
     sections = []
 
+    # Seuil de différence de Y pour considérer deux sols comme indépendants
+    Y_THRESHOLD = 50  # pixels
+
     for i, spec in enumerate(specs):
         start_x = spec["start_x"]
         end_x   = spec["end_x"]
         width   = end_x - start_x
+        current_bottom_y = spec.get("bottom_y", level_height)
 
-        if i > 0:
-            prev_section = sections[i - 1]
-            if start_x <= prev_section.end_x:
-                start_x = prev_section.end_x
-                end_x   = start_x + width
+        # Chercher si une section précédente au même niveau Y chevauche horizontalement
+        # On ne modifie start_x que si les sols sont au même niveau (ou proche)
+        for prev_section in reversed(sections):
+            prev_bottom_y = prev_section.top_y + prev_section.ground_height
+
+            # Vérifier si les sols sont au même niveau Y (à Y_THRESHOLD près)
+            if abs(current_bottom_y - prev_bottom_y) <= Y_THRESHOLD:
+                # Même niveau, vérifier le chevauchement horizontal
+                if start_x < prev_section.end_x and end_x > prev_section.start_x:
+                    # Il y a chevauchement, ajuster start_x
+                    if start_x <= prev_section.end_x:
+                        start_x = prev_section.end_x
+                        end_x = start_x + width
+                    break  # On a trouvé une section au même niveau, pas besoin de chercher plus
 
         section = GroundSection(
             start_x        = start_x,
             end_x          = end_x,
             variant        = spec["variant"],
-            level_height   = level_height,
-            polluted       = spec.get("polluted",       "clean"),
+            level_height=level_height,
+            polluted=spec.get("polluted",       "clean"),
             has_left       = spec.get("has_left",       True),
             has_left_omen  = spec.get("has_left_omen",  False),
             has_right      = spec.get("has_right",      True),
             has_right_omen = spec.get("has_right_omen", False),
+            bottom_y       = spec.get("bottom_y",       None),
         )
         sections.append(section)
 
