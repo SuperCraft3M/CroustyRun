@@ -92,8 +92,6 @@ class BaseLevelScene(Scene):
                         projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         show_time(screen, self.game.timer, self.font)
-        if self.show_progress_bar:
-            self._draw_progress_bar(screen)
         super().draw(screen)
 
         self._draw_hearts(screen)
@@ -119,30 +117,6 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
 
-    def _draw_progress_bar(self, screen):
-        barre_x = 0
-        barre_y = 0
-        barre_largeur = screen.get_width()
-        barre_hauteur = self.progress_bar_height
-
-        pourcentage = self.player.rect.centerx / self.level_width
-        pourcentage = max(0, min(1, pourcentage))
-
-        fond_rect = pygame.Rect(barre_x, barre_y, barre_largeur, barre_hauteur)
-        pygame.draw.rect(screen, (40, 40, 40), fond_rect)
-
-        progression_largeur = barre_largeur * pourcentage
-        if progression_largeur > 0:
-            progression_rect = pygame.Rect(barre_x, barre_y, progression_largeur, barre_hauteur)
-            if pourcentage < 0.33:
-                couleur = (200, 100, 0)
-            elif pourcentage < 0.66:
-                couleur = (200, 200, 0)
-            else:
-                couleur = (0, 200, 0)
-            pygame.draw.rect(screen, couleur, progression_rect)
-
-        pygame.draw.rect(screen, (255, 255, 255), fond_rect, 2)
 
     def enter(self):
         if not self.game.timer.running:
