@@ -63,6 +63,16 @@ class Brick:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
+class Spike:
+
+    def __init__(self, x, bottom_y):
+        self.image = _load("spike.png")
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
@@ -110,8 +120,9 @@ class Cloud:
         is_obstacle=True  → le nuage est solide (collision)
         is_obstacle=False → le nuage est purement décoratif (pas de collision)
     """
-    def __init__(self, x, altitude, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False):
-        version = random.randint(1, 3)
+    def __init__(self, x, bottom_y=None, altitude=None, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False, version=None):
+        if version is None:
+            version = random.randint(1, 3)
         if state == "clean":
             path = f"clouds/clean/cloud_V{version}.png"
         elif state == "midPolluted":
@@ -122,7 +133,14 @@ class Cloud:
             path = f"clouds/clean/cloud_V{version}.png"
 
         self.image = _load(path)
-        self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
+
+        # Support both bottom_y (direct position) and altitude (from bottom of level)
+        if bottom_y is not None:
+            self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        elif altitude is not None:
+            self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
+        else:
+            self.rect = self.image.get_rect(bottomleft=(x, level_height))
 
         self.exact_x = float(self.rect.x)
         self.speed = speed

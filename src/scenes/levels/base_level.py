@@ -5,6 +5,7 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Spike,
     LuckyCrousty,
     MobilePlatform,
     build_ground_collision_rects,
@@ -149,10 +150,13 @@ class BaseLevelScene(Scene):
         )
 
         if self.track_last_ground_position and self.player.on_ground:
-            temps_actuel = time.time()
-            if temps_actuel - self.last_position_save_time >= self.position_save_interval_seconds:
-                self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
-                self.last_position_save_time = temps_actuel
+            # Ne sauvegarder la position que si le joueur est sur un sol fixe (GroundSection)
+            # et non sur une plateforme mobile
+            if self._is_player_on_fixed_ground():
+                temps_actuel = time.time()
+                if temps_actuel - self.last_position_save_time >= self.position_save_interval_seconds:
+                    self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
+                    self.last_position_save_time = temps_actuel
 
         for el in self.elements:
             if isinstance(el, LuckyCrousty) and not el.activated:
@@ -160,6 +164,15 @@ class BaseLevelScene(Scene):
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
+            if isinstance(el, Spike):
+                touch_top = (self.player.rect.bottom == el.rect.top)
+                overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
+                if touch_top and overlap_x:
+                    if not self.isEnemyCollision:
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+                        self.time_collide_enemies = time.time()
+                        self.player.bounce(velocity=-15)
 
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False
@@ -245,4 +258,21 @@ class BaseLevelScene(Scene):
     def _is_player_falling_out(self):
         limite_chute = self.camera_offset_y + self.game.screen_height + self.fall_margin_pixels
         return self.player.rect.top > limite_chute
+
+    def _is_player_on_fixed_ground(self):
+        """Vérifie si le joueur est sur un sol fixe (GroundSection) et non sur une plateforme mobile."""
+        player_feet = pygame.Rect(
+            self.player.rect.left,
+            self.player.rect.bottom,
+            self.player.rect.width,
+            5  # Petite zone sous les pieds du joueur
+        )
+
+        # Vérifier si le joueur touche une GroundSection
+        for section in self.ground_sections:
+            ground_rect = section.get_collision_rect()
+            if player_feet.colliderect(ground_rect):
+                return True
+
+        return False
 
