@@ -75,6 +75,8 @@ class LuckyCrousty:
             pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha()
         ]
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
+        self.has_spawned = False
+        self.chance = 0
 
         # Animation
         self.animation_index = 0
@@ -84,7 +86,14 @@ class LuckyCrousty:
         self.activated = False
         self.image_eteint = pygame.image.load(os.path.join(base_path, "lucky_crousty_eteint.png")).convert_alpha()
         self.image_power = pygame.image.load(os.path.join(base_path, "crousty_power.png")).convert_alpha()
+        self.image_vie = pygame.image.load(os.path.join(base_path, "crousty_vie.png")).convert_alpha()
+        self.image_vitesse = pygame.image.load(os.path.join(base_path, "crousty_vitesse.png")).convert_alpha()
         self.rect_power = self.image_power.get_rect(midbottom=(self.rect.centerx, self.rect.top))
+
+    def update(self):
+        if self.activated and not self.has_spawned:
+            self.has_spawned = True
+            chance = random.randint(1, 3)
 
     def animation_rotation(self):
         if self.activated:
@@ -101,8 +110,15 @@ class LuckyCrousty:
         img = self.image_eteint if self.activated else self.current_image
         screen.blit(img, temp_rect)
         if self.activated:
-            temp_power_rect = self.rect_power.move(-offset_x, -offset_y)
-            screen.blit(self.image_power, temp_power_rect)
+            temp_bonus_rect = self.rect_power.move(-offset_x, -offset_y)
+
+            if self.chance == 1:
+                screen.blit(self.image_power, temp_bonus_rect)
+            elif self.chance == 2:
+                screen.blit(self.image_vitesse, temp_bonus_rect)
+            elif self.chance == 3:
+                screen.blit(self.image_vie, temp_bonus_rect)
+
 
 
 class Cloud:
