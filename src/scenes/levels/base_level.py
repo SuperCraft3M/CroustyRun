@@ -5,6 +5,7 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Spike,
     LuckyCrousty,
     MobilePlatform,
     build_ground_collision_rects,
@@ -186,6 +187,15 @@ class BaseLevelScene(Scene):
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
+            if isinstance(el, Spike):
+                touch_top = (self.player.rect.bottom == el.rect.top)
+                overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
+                if touch_top and overlap_x:
+                    if not self.isEnemyCollision:
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+                        self.time_collide_enemies = time.time()
+                        self.player.bounce(velocity=-15)
 
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False
