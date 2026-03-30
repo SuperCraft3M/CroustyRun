@@ -2,6 +2,7 @@ import math
 import os
 import time
 import pygame
+import random
 
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
@@ -106,18 +107,81 @@ class LuckyCrousty:
 
 class Cloud:
     """Nuage décoratif ou obstacle.
-    is_obstacle=True  → le nuage est solide (collision)
-    is_obstacle=False → le nuage est purement décoratif (pas de collision)
+        is_obstacle=True  → le nuage est solide (collision)
+        is_obstacle=False → le nuage est purement décoratif (pas de collision)
     """
+    def __init__(self, x, altitude, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False):
+        version = random.randint(1, 3)
+        if state == "clean":
+            path = f"clouds/clean/cloud_V{version}.png"
+        elif state == "midPolluted":
+            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
+        elif state == "polluted":
+            path = f"clouds/polluted/cloud_polluted_v{version}.png"
+        else:
+            path = f"clouds/clean/cloud_V{version}.png"
 
-    def __init__(self, x, bottom_y, version=1, is_obstacle=False):
-        filename = f"cloud_V{version}.png"
-        self.image = _load(filename)
-        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        self.image = _load(path)
+        self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
+
+        self.exact_x = float(self.rect.x)
+        self.speed = speed
+        self.original_speed = speed
+        self.min_speed = self.original_speed *0.5
+        self.max_speed = self.original_speed * 1.5
+
+        self.level_width = level_width
         self.is_obstacle = is_obstacle
 
-    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+    def update(self):
+        # Variation aléatoire de la vitesse pour que les nuages paraissent plus réalistes et plus smooth
+        variation = random.uniform(-0.05, 0.05)
+        self.speed += variation
+
+        if self.speed < self.min_speed:
+            self.speed = self.min_speed
+        elif self.speed > self.max_speed:
+            self.speed = self.max_speed
+
+        self.exact_x += self.speed
+        self.rect.x = int(self.exact_x)
+
+        # Réapparition du nuage de l'autre coté lorsqu'il sort
+        if self.speed > 0 and self.rect.left > self.level_width:
+            self.rect.right = 0
+            self.exact_x = float(self.rect.x)
+        elif self.speed < 0 and self.rect.right < 0:
+            self.rect.left = self.level_width
+            self.exact_x = float(self.rect.x)
+
+    def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y)) #offset du nuage pour que ça paraisse réaliste
+
+
+def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1 , 2), level_width=6000, is_obstacle=False):
+    """
+        Génère une liste de nuages placés aléatoirement dans les limites données
+    """
+    clouds = []
+    for i in range(nb_clouds):
+        random_x = random.randint(min_x, max_x)
+        random_alt = random.randint(min_alt, max_alt)
+        random_speed = random.uniform(speed_range[0], speed_range[1])
+
+        cloud = Cloud(
+            x=random_x,
+            altitude=random_alt,
+            level_height=level_height,
+            state=state,
+            speed=random_speed,
+            level_width=level_width,
+            is_obstacle=is_obstacle
+        )
+
+        clouds.append(cloud)
+
+    return clouds
+
 
 
 def build_solid_rects(elements):
@@ -398,3 +462,9 @@ def build_ground_sections(level_height, specs):
         sections.append(section)
 
     return sections
+
+
+
+
+
+
