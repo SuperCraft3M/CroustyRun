@@ -120,6 +120,49 @@ class LuckyCrousty:
                 screen.blit(self.image_vie, temp_bonus_rect)
 
 
+class CroustyItem:
+    def __init__(self, x, bottom_y, type_index, all_solids):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        # 1: Power, 2: Vitesse, 3: Vie
+        names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
+
+        self.image = pygame.image.load(os.path.join(base_path, names[type_index])).convert_alpha()
+        self.rect = self.image.get_rect(midbottom=(x, bottom_y))
+
+        self.type_index = type_index
+        self.all_solids = all_solids
+        self.vitesse = 3 * random.choice([-1, 1])  # Direction de départ aléatoire
+        self.gravite = 0.5
+        self.vel_y = -5  # Petit saut en sortant de la boîte
+
+    def update(self):
+        # Gravité simple
+        self.vel_y += self.gravite
+        self.rect.y += self.vel_y
+
+        # Collision sol (basique pour ne pas traverser le sol)
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vel_y > 0:
+                    self.rect.bottom = target_rect.top
+                    self.vel_y = 0
+
+        # Mouvement horizontal
+        self.rect.x += self.vitesse
+
+        # Collision murs/obstacles pour rebondir
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vitesse > 0:
+                    self.rect.right = target_rect.left
+                else:
+                    self.rect.left = target_rect.right
+                self.vitesse *= -1  # Rebondit !
+
+    def draw(self, screen, offset_x, offset_y):
+        screen.blit(self.image, (self.rect.x - offset_x, self.rect.y - offset_y))
 
 class Cloud:
     """Nuage décoratif ou obstacle.

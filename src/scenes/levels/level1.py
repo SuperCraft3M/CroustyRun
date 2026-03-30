@@ -84,3 +84,7 @@ class Level1(BaseLevelScene):
         # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (50, ground1_y)
 
+        for el in self.elements:
+            if hasattr(el, 'update'):
+                el.update()
+
