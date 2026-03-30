@@ -2,6 +2,7 @@ import math
 import os
 import time
 import pygame
+import random
 
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
