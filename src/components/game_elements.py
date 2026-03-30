@@ -66,7 +66,7 @@ class Brick:
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
-    def __init__(self, x, bottom_y):
+    def __init__(self, x, bottom_y, forced_type=None):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha(),

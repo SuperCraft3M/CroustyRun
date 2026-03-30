@@ -84,7 +84,10 @@ class Level1(BaseLevelScene):
         # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (50, ground1_y)
 
+        # boucle crousty box
         for el in self.elements:
-            if hasattr(el, 'update'):
+            if isinstance(el, LuckyCrousty):
+                el.update(self)
+            elif hasattr(el, 'update'):
                 el.update()
 
