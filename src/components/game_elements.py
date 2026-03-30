@@ -116,9 +116,48 @@ class LuckyCrousty:
 
 
 class Cloud:
-    """Nuage décoratif ou obstacle.
-        is_obstacle=True  → le nuage est solide (collision)
-        is_obstacle=False → le nuage est purement décoratif (pas de collision)
+    """Nuage placé à des coordonnées précises.
+
+    Paramètres:
+        x: position X (gauche du nuage)
+        bottom_y: position Y du bas du nuage
+        version: variante du nuage (1, 2 ou 3)
+        state: "clean", "midPolluted" ou "polluted"
+        is_obstacle: True → le nuage est solide (collision), False → purement décoratif
+    """
+    def __init__(self, x, bottom_y, version=1, state="clean", is_obstacle=False):
+        if state == "clean":
+            path = f"clouds/clean/cloud_V{version}.png"
+        elif state == "midPolluted":
+            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
+        elif state == "polluted":
+            path = f"clouds/polluted/cloud_polluted_v{version}.png"
+        else:
+            path = f"clouds/clean/cloud_V{version}.png"
+
+        self.image = _load(path)
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        self.is_obstacle = is_obstacle
+
+    def update(self):
+        # Nuage statique, pas de mouvement
+        pass
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
+class RandomCloud:
+    """Nuage généré aléatoirement qui se déplace horizontalement.
+
+    Paramètres:
+        x: position X initiale
+        altitude: hauteur par rapport au bas du niveau
+        state: "clean", "midPolluted" ou "polluted"
+        speed: vitesse de déplacement horizontal
+        level_height: hauteur totale du niveau
+        level_width: largeur totale du niveau
+        is_obstacle: True → le nuage est solide (collision), False → purement décoratif
     """
     def __init__(self, x, bottom_y=None, altitude=None, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False, version=None):
         if version is None:
@@ -145,7 +184,7 @@ class Cloud:
         self.exact_x = float(self.rect.x)
         self.speed = speed
         self.original_speed = speed
-        self.min_speed = self.original_speed *0.5
+        self.min_speed = self.original_speed * 0.5
         self.max_speed = self.original_speed * 1.5
 
         self.level_width = level_width
@@ -172,13 +211,14 @@ class Cloud:
             self.rect.left = self.level_width
             self.exact_x = float(self.rect.x)
 
-    def draw(self, screen, camera_offset_x = 0, camera_offset_y = 0):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y)) #offset du nuage pour que ça paraisse réaliste
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1 , 2), level_width=6000, is_obstacle=False):
+def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1, 2), level_width=6000, is_obstacle=False):
     """
-        Génère une liste de nuages placés aléatoirement dans les limites données
+    Génère une liste de nuages placés aléatoirement dans les limites données.
+    Utilise RandomCloud pour des nuages qui bougent.
     """
     clouds = []
     for i in range(nb_clouds):
@@ -186,7 +226,7 @@ def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_heig
         random_alt = random.randint(min_alt, max_alt)
         random_speed = random.uniform(speed_range[0], speed_range[1])
 
-        cloud = Cloud(
+        cloud = RandomCloud(
             x=random_x,
             altitude=random_alt,
             level_height=level_height,
@@ -206,14 +246,14 @@ def build_solid_rects(elements):
     """
     Retourne la liste de tous les rects solides.
     Les Ladder ne sont PAS solides (traversables) sauf leur top_platform si is_top=True.
-    Les Cloud ne sont solides que si is_obstacle=True.
+    Les Cloud et RandomCloud ne sont solides que si is_obstacle=True.
     """
     rects = []
     for el in elements:
         if isinstance(el, Ladder):
             if el.top_platform is not None:
                 rects.append(el.top_platform)
-        elif isinstance(el, Cloud):
+        elif isinstance(el, (Cloud, RandomCloud)):
             if el.is_obstacle:
                 rects.append(el.rect)
         else:

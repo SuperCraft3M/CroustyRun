@@ -98,6 +98,7 @@ class LevelElement:
             self.params.setdefault("shoot_interval_seconds", 1.5)
         elif self.type == "Cloud":
             self.params.setdefault("version", 1)
+            self.params.setdefault("state", "clean")
             self.params.setdefault("is_obstacle", False)
             # Mettre à jour la taille selon la version
             version = self.params.get("version", 1)
@@ -786,7 +787,7 @@ class LevelBuilder:
                     self.selected_element.params["version"] = i
                     return
 
-        # Boutons pour Cloud (version 1/2/3 + is_obstacle)
+        # Boutons pour Cloud (version 1/2/3 + state + is_obstacle)
         elif self.selected_element.type == "Cloud":
             # Boutons de version
             button_y = base_prop_y + 30
@@ -802,8 +803,22 @@ class LevelBuilder:
                     self.selected_element.update_cloud_size()
                     return
 
+            # Boutons de pollution (state: clean, midPolluted, polluted)
+            pollution_y = base_prop_y + 100
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_width = 90
+            pollution_spacing = 10
+
+            for idx, state in enumerate(pollution_options):
+                btn_x = panel_x + 10 + idx * (pollution_btn_width + pollution_spacing)
+                btn_rect = pygame.Rect(btn_x, pollution_y, pollution_btn_width, 35)
+
+                if btn_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["state"] = state
+                    return
+
             # Case à cocher is_obstacle
-            checkbox_y = base_prop_y + 120
+            checkbox_y = base_prop_y + 190
             checkbox_rect = pygame.Rect(panel_x + 15, checkbox_y, 20, 20)
 
             if checkbox_rect.collidepoint(mouse_x, mouse_y):
@@ -1517,8 +1532,33 @@ class LevelBuilder:
                 text_rect = text_surface.get_rect(center=button_rect.center)
                 self.screen.blit(text_surface, text_rect)
 
+            # Pollution du nuage (state: clean, midPolluted, polluted)
+            prop_y += 80
+            pollution_label = self.font.render("Pollution:", True, YELLOW)
+            self.screen.blit(pollution_label, (panel_x + 10, prop_y))
+
+            current_state = self.selected_element.params.get("state", "clean")
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_y = prop_y + 30
+            pollution_btn_width = 90
+            pollution_spacing = 10
+
+            for idx, state in enumerate(pollution_options):
+                btn_x = panel_x + 10 + idx * (pollution_btn_width + pollution_spacing)
+                btn_rect = pygame.Rect(btn_x, pollution_btn_y, pollution_btn_width, 35)
+
+                color = GREEN if state == current_state else GRAY
+                pygame.draw.rect(self.screen, color, btn_rect)
+                pygame.draw.rect(self.screen, BLACK, btn_rect, 2)
+
+                # Texte raccourci pour affichage
+                display_text = state[:6] if len(state) > 6 else state
+                text_surface = self.small_font.render(display_text, True, BLACK)
+                text_rect = text_surface.get_rect(center=btn_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
             # Case à cocher is_obstacle
-            prop_y += 90
+            prop_y += 80
             obstacle_label = self.font.render("Collision:", True, YELLOW)
             self.screen.blit(obstacle_label, (panel_x + 10, prop_y))
             prop_y += 30
@@ -2074,8 +2114,9 @@ class LevelBuilder:
 
         elif element.type == "Cloud":
             version = element.params.get("version", 1)
+            state = element.params.get("state", "clean")
             is_obstacle = element.params.get("is_obstacle", False)
-            return f"            Cloud(x={x}, bottom_y={y}, version={version}, is_obstacle={is_obstacle}),"
+            return f"            Cloud(x={x}, bottom_y={y}, version={version}, state=\"{state}\", is_obstacle={is_obstacle}),"
 
         return f"            # Unknown element type: {element.type}"
 
