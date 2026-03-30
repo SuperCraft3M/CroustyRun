@@ -1,9 +1,15 @@
 import pygame
 import os
 from src.scenes.cutscenes.base_cutscene import BaseCutscene
+from src.utils.json_parser import save
+from src.scenes.menus.leaderboard import add_score_async
 
 
 class EndingCutscene(BaseCutscene):
+    def __init__(self, game):
+        super().__init__(game)
+        self.score_saved = False
+
     def get_jefe_images(self):
         return [
             pygame.image.load(os.path.join(self.base_path, "elements", "jefe_boss.png")).convert_alpha(),
@@ -39,7 +45,7 @@ class EndingCutscene(BaseCutscene):
 
             ("Grâce à toi, Zigo-Town...", "bottom_center", 3, None),
             ("...est redevenue Crousty-Ville !", "bottom_center", 3, None),
-            ("Mission accomplie !", "bottom_center", 4, None)
+            ("Mission accomplie !", "bottom_center", 4, self.save_final_score)
         ]
 
     def set_jefe_animation(self, index):
@@ -47,12 +53,33 @@ class EndingCutscene(BaseCutscene):
         if self.jefe_animation_index == index:
             return True
 
-        # Ajuster la position Y quand on change d'animation
-        # (jefe_happy est plus grand que jefe_boss)
         if index == 1:
             self.jefe_rect.y -= 100
         else:
             self.jefe_rect.y += 100
 
         self.jefe_animation_index = index
+        return True
+
+    def save_final_score(self):
+        """Sauvegarde le score du joueur dans le fichier JSON et dans la BDD"""
+        if self.score_saved:
+            return True
+        self.score_saved = True
+
+        temps_ms = self.game.timer.time_now()
+        total_sec = temps_ms // 1000
+        secs = total_sec % 60
+        mins = total_sec // 60
+        cents = (temps_ms % 1000) // 10
+        timer_str = f"{mins:02d}:{secs:02d}:{cents:02d}"
+
+        player_name = getattr(self.game, "player_name", "Joueur")
+
+        self.game.scores[player_name] = timer_str
+        save("scores.json", self.game.scores)
+
+        temps_en_secondes = temps_ms / 1000.0
+        add_score_async(player_name, temps_en_secondes)
+
         return True
