@@ -101,14 +101,14 @@ class CroustyItem:
     def check_player_collision(self, player, level):
         if self.rect.colliderect(player.rect):
             if self.type_index == 1:  # POWER
-                # Ajoute ici ton effet de puissance
+                player.activate_power(15)
                 pass
             elif self.type_index == 2:  # VITESSE
-                player.vitesse += 2
+                player.activate_speed(15)
             elif self.type_index == 3:  # VIE
-                player.add_hearts(1)
+                if hasattr(player, 'hearts') and player.hearts < 3:
+                    player.add_hearts(1)
 
-            # On retire l'objet du niveau une fois ramassé
             if self in level.elements:
                 level.elements.remove(self)
 

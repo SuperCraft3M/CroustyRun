@@ -56,6 +56,15 @@ class Player:
         self._pass_through_band_bottom = None
         self._pass_through_band_epsilon = 4
 
+        # crousty pouvoir
+        self.base_vitesse = 5
+        self.vitesse = self.base_vitesse
+
+        self.speed_timer = 0
+        self.power_timer = 0
+        self.last_shot_time = 0
+        self.projectiles = []
+
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key in [pygame.K_d, pygame.K_RIGHT, pygame.K_q, pygame.K_LEFT]:
