@@ -20,6 +20,7 @@ class PauseMenu(Scene):
         self._countdown_text = None
         self._countdown_rect = None
 
+
         # Overlay sombre pré-calculé une seule fois (jamais recalculé)
         self.overlay = pygame.Surface((self.game.screen_width, self.game.screen_height))
         self.overlay.fill((0, 0, 0))

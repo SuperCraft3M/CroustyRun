@@ -6,7 +6,7 @@ from src.components.enemy import *
 from src.utils.functions import *
 
 
-class Level2_malik(BaseLevelScene):
+class Level2(BaseLevelScene):
     def __init__(self, game):
         super().__init__(game)
 
@@ -77,7 +77,7 @@ class Level2_malik(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=106, ground_y=2831)
 
-        # Config du comportement standard géré par BaseLevelScene.
+        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -94,5 +94,9 @@ class Level2_malik(BaseLevelScene):
             Bin(start_x=1794, ground_y=2558, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
+        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
         self.last_ground_position = (106, 2831)
+
+    def on_level_complete(self):
+        """Transition vers la cutscene aprÃ¨s le niveau 2."""
+        self.game.change_scene("afterLvl2_cutscene")
