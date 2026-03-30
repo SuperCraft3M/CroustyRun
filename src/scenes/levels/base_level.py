@@ -162,8 +162,17 @@ class BaseLevelScene(Scene):
         self.player.handle_events(event)
 
     def update(self):
+        # Mise à jour du joueur, de la caméra, etc. (code déjà présent)
+
+        # --- BOUCLE DE MISE À JOUR DES ÉLÉMENTS ---
         for el in self.elements:
-            if hasattr(el, "update") and callable(el.update):
+            if isinstance(el, LuckyCrousty):
+                # On passe 'self' (le niveau) car LuckyCrousty.update(self, level_scene) l'attend
+                el.update(self)
+            elif isinstance(el, MobilePlatform):
+                # Les plateformes mobiles n'ont pas besoin d'argument dans update
+                el.animation_rotation()
+            elif hasattr(el, 'update'):
                 el.update()
 
         self.player.update(

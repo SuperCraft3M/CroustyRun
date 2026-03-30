@@ -45,6 +45,7 @@ class Level1(BaseLevelScene):
             Brick(x=855, bottom_y=ground1_y - 135, version=1),
             Brick(x=900, bottom_y=ground1_y - 135, version=2),
             LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
+            LuckyCrousty(x=1400, bottom_y=ground1_y - 200, forced_type=3),
             Obstacle(x=1650, bottom_y=ground2_y),
             Obstacle(x=2200, bottom_y=ground2_y),
         ]
@@ -83,11 +84,4 @@ class Level1(BaseLevelScene):
 
         # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (50, ground1_y)
-
-        # boucle crousty box
-        for el in self.elements:
-            if isinstance(el, LuckyCrousty):
-                el.update(self)
-            elif hasattr(el, 'update'):
-                el.update()
 

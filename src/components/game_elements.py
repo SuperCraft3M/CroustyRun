@@ -62,6 +62,58 @@ class Brick:
     def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
+class CroustyItem:
+    def __init__(self, x, bottom_y, type_index, all_solids):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
+
+        self.image = pygame.image.load(os.path.join(base_path, names[type_index])).convert_alpha()
+        self.rect = self.image.get_rect(midbottom=(x, bottom_y))
+
+        self.type_index = type_index
+        self.all_solids = all_solids
+        self.vitesse = 3 * random.choice([-1, 1])
+        self.gravite = 0.5
+        self.vel_y = -8
+
+    def update(self):
+        self.vel_y += self.gravite
+        self.rect.y += self.vel_y
+
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vel_y > 0:
+                    self.rect.bottom = target_rect.top
+                    self.vel_y = 0
+
+        self.rect.x += self.vitesse
+
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vitesse > 0:
+                    self.rect.right = target_rect.left
+                else:
+                    self.rect.left = target_rect.right
+                self.vitesse *= -1
+
+    def check_player_collision(self, player, level):
+        if self.rect.colliderect(player.rect):
+            if self.type_index == 1:  # POWER
+                # Ajoute ici ton effet de puissance
+                pass
+            elif self.type_index == 2:  # VITESSE
+                player.vitesse += 2
+            elif self.type_index == 3:  # VIE
+                player.add_hearts(1)
+
+            # On retire l'objet du niveau une fois ramassé
+            if self in level.elements:
+                level.elements.remove(self)
+
+    def draw(self, screen, offset_x, offset_y):
+        screen.blit(self.image, (self.rect.x - offset_x, self.rect.y - offset_y))
 
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
@@ -117,57 +169,9 @@ class LuckyCrousty:
     def draw(self, screen, offset_x=0, offset_y=0):
         self.animation_rotation()
         temp_rect = self.rect.move(-offset_x, -offset_y)
+        # Affiche l'image éteinte si activé, sinon l'animation normale
         img = self.image_eteint if self.activated else self.current_image
         screen.blit(img, temp_rect)
-        if self.activated:
-            temp_bonus_rect = self.rect_power.move(-offset_x, -offset_y)
-
-            if self.chance == 1:
-                screen.blit(self.image_power, temp_bonus_rect)
-            elif self.chance == 2:
-                screen.blit(self.image_vitesse, temp_bonus_rect)
-            elif self.chance == 3:
-                screen.blit(self.image_vie, temp_bonus_rect)
-
-
-class CroustyItem:
-    def __init__(self, x, bottom_y, type_index, all_solids):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-        names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
-
-        self.image = pygame.image.load(os.path.join(base_path, names[type_index])).convert_alpha()
-        self.rect = self.image.get_rect(midbottom=(x, bottom_y))
-
-        self.type_index = type_index
-        self.all_solids = all_solids
-        self.vitesse = 3 * random.choice([-1, 1])
-        self.gravite = 0.5
-        self.vel_y = -5
-
-    def update(self):
-        self.vel_y += self.gravite
-        self.rect.y += self.vel_y
-
-        for solid in self.all_solids:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
-            if self.rect.colliderect(target_rect):
-                if self.vel_y > 0:
-                    self.rect.bottom = target_rect.top
-                    self.vel_y = 0
-
-        self.rect.x += self.vitesse
-
-        for solid in self.all_solids:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
-            if self.rect.colliderect(target_rect):
-                if self.vitesse > 0:
-                    self.rect.right = target_rect.left
-                else:
-                    self.rect.left = target_rect.right
-                self.vitesse *= -1  # Rebondit !
-
-    def draw(self, screen, offset_x, offset_y):
-        screen.blit(self.image, (self.rect.x - offset_x, self.rect.y - offset_y))
 
 class Cloud:
     """Nuage décoratif ou obstacle.
