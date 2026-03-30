@@ -10,10 +10,10 @@ from tkinter import Tk, filedialog, simpledialog, messagebox
 
 # Configuration
 GRID_SIZE = 50
-SCREEN_WIDTH = 1600
-SCREEN_HEIGHT = 900
-LEVEL_VIEWPORT_WIDTH = 1400  # Zone de travail du niveau (720p)
-LEVEL_VIEWPORT_HEIGHT = 850
+SCREEN_WIDTH = 1280
+SCREEN_HEIGHT = 720
+LEVEL_VIEWPORT_WIDTH = 1280  # Zone de travail du niveau (720p)
+LEVEL_VIEWPORT_HEIGHT = 720
 CAMERA_SPEED = 10
 ZOOM_LEVELS = [0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
 
@@ -1915,15 +1915,33 @@ class LevelBuilder:
             start_x = int(section.x)
             end_x = int(section.x + section.width)
 
-            code_lines.append(
-                f"            dict(start_x={start_x}, end_x={end_x}, "
-                f"variant={params.get('variant', 1)}, "
-                f"polluted=\"{params.get('polluted', 'clean')}\", "
-                f"has_left={params.get('has_left', True)}, "
-                f"has_left_omen={params.get('has_left_omen', False)}, "
-                f"has_right={params.get('has_right', True)}, "
-                f"has_right_omen={params.get('has_right_omen', False)}),"
-            )
+            # Calculer bottom_y : convertir Y du système cartésien vers pygame
+            # Dans le builder, Y=0 est en bas. Dans pygame, Y=0 est en haut.
+            # bottom_y en pygame = level_height - section.y (où section.y est le bas dans le builder)
+            bottom_y = int(self.level_height - section.y)
+
+            # Si le sol est au niveau par défaut (en bas, Y=0 dans le builder), on n'inclut pas bottom_y
+            if section.y == 0:
+                code_lines.append(
+                    f"            dict(start_x={start_x}, end_x={end_x}, "
+                    f"variant={params.get('variant', 1)}, "
+                    f"polluted=\"{params.get('polluted', 'clean')}\", "
+                    f"has_left={params.get('has_left', True)}, "
+                    f"has_left_omen={params.get('has_left_omen', False)}, "
+                    f"has_right={params.get('has_right', True)}, "
+                    f"has_right_omen={params.get('has_right_omen', False)}),"
+                )
+            else:
+                code_lines.append(
+                    f"            dict(start_x={start_x}, end_x={end_x}, "
+                    f"variant={params.get('variant', 1)}, "
+                    f"polluted=\"{params.get('polluted', 'clean')}\", "
+                    f"has_left={params.get('has_left', True)}, "
+                    f"has_left_omen={params.get('has_left_omen', False)}, "
+                    f"has_right={params.get('has_right', True)}, "
+                    f"has_right_omen={params.get('has_right_omen', False)}, "
+                    f"bottom_y={bottom_y}),"
+                )
 
         code_lines.append("        ])")
         code_lines.append("")
