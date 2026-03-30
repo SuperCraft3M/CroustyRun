@@ -24,7 +24,7 @@ class Level1_malik(BaseLevelScene):
             dict(start_x=0, end_x=2015, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2200, end_x=3812, variant=2, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2651, end_x=3860, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1706),
-            dict(start_x=4300, end_x=5509, variant=3, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=4300, end_x=5509, variant=3, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=6350, end_x=7156, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
 
