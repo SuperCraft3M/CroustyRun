@@ -308,3 +308,41 @@ class Player:
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
+
+    def activate_speed(self, duration_sec):
+        self.vitesse = self.base_vitesse * 2
+        self.speed_timer = duration_sec * 60  # 60 est ton FPS
+
+    def activate_power(self, duration_sec):
+        self.power_timer = duration_sec * 60
+
+    def update_powerups(self, dt):
+        # Gestion de la vitesse
+        if self.speed_timer > 0:
+            self.speed_timer -= 1
+            if self.speed_timer <= 0:
+                self.vitesse = self.base_vitesse
+
+        # Gestion du Power (tir)
+        if self.power_timer > 0:
+            self.power_timer -= 1
+            # Si on appuie sur ESPACE et qu'on a le power
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_SPACE]:
+                self.shoot_projectile()
+
+    def shoot_projectile(self):
+        current_time = pygame.time.get_ticks()
+        if current_time - self.last_shot_time > 300:  # 1 tir toutes les 0.3s
+            # On définit une cible imaginaire devant le joueur pour la trajectoire
+            direction = 1 if not hasattr(self, 'facing_left') or not self.facing_left else -1
+            target_x = self.rect.centerx + (300 * direction)
+            target_y = self.rect.centery
+
+            new_proj = Projectile(
+                start_pos=self.rect.center,
+                target_pos=(target_x, target_y),
+                apex_offset=80  # Cloche un peu moins haute que la poubelle
+            )
+            self.projectiles.append(new_proj)
+            self.last_shot_time = current_time
