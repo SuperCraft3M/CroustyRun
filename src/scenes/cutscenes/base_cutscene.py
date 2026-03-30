@@ -1,0 +1,216 @@
+import pygame
+import os
+from src.scenes.scene import Scene
+from src.components.textbox import TextBox
+
+
+class BaseCutscene(Scene):
+    def __init__(self, game):
+        super().__init__(game)
+        self.base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets")
+        self.textbox = TextBox(game)
+        self.screen_height = pygame.display.get_surface().get_height()
+
+        # Charger les images de fond (communes à toutes les cutscenes)
+        self.backgroundImg = pygame.image.load(
+            os.path.join(self.base_path, "backgrounds", "blue.png")).convert()
+        self.ground = pygame.image.load(
+            os.path.join(self.base_path, "backgrounds", "ground.png")).convert_alpha()
+
+        # Charger les images du joueur (communes à toutes les cutscenes)
+        self.playerImg = [
+            pygame.image.load(os.path.join(self.base_path, "elements", "player1.png")).convert_alpha(),
+            pygame.image.load(os.path.join(self.base_path, "elements", "player2.png")).convert_alpha(),
+            pygame.image.load(os.path.join(self.base_path, "elements", "player3.png")).convert_alpha()
+        ]
+        self.playerImgFlipped = [
+            pygame.transform.flip(img, True, False) for img in self.playerImg
+        ]
+
+        # Charger les images du jefe (spécifique à chaque cutscene)
+        self.jefeImg = self.get_jefe_images()
+
+        # Position des éléments de fond
+        self.background_rect = self.backgroundImg.get_rect(topleft=(0, 0))
+        self.ground_rect = self.ground.get_rect(bottomleft=(0, self.screen_height))
+
+        # Position des personnages (spécifique à chaque cutscene)
+        player_start = self.get_player_start_pos()
+        jefe_start = self.get_jefe_start_pos()
+        self.player_rect = self.playerImg[0].get_rect(bottomleft=(player_start[0], self.ground_rect.top))
+        self.jefe_rect = self.jefeImg[0].get_rect(bottomleft=(jefe_start[0], self.ground_rect.top))
+
+        # Animation du joueur
+        self.player_animation_index = 0
+        self.player_animation_timer = 0
+        self.player_animation_delay = 8
+        self.player_direction = 1  # 1 = droite, -1 = gauche
+
+        # Animation du jefe
+        self.jefe_animation_index = 0
+
+        # Messages (spécifique à chaque cutscene)
+        self.messages = self.get_messages()
+        self.current_message_index = 0
+
+        # Action en cours
+        self.current_action = None
+
+        self._init_timer()
+
+    # ============================================================
+    # MÉTHODES À SURCHARGER DANS LES SOUS-CLASSES
+    # ============================================================
+
+    def get_jefe_images(self):
+        """Retourne la liste des images du jefe. À surcharger."""
+        raise NotImplementedError("Les sous-classes doivent implémenter get_jefe_images()")
+
+    def get_player_start_pos(self):
+        """Retourne la position initiale du joueur (x, y). À surcharger."""
+        return (-100, 0)
+
+    def get_jefe_start_pos(self):
+        """Retourne la position initiale du jefe (x, y). À surcharger."""
+        return (1000, 0)
+
+    def get_messages(self):
+        """Retourne la liste des messages. À surcharger."""
+        raise NotImplementedError("Les sous-classes doivent implémenter get_messages()")
+
+    def get_next_scene(self):
+        """Retourne le nom de la scène suivante. À surcharger."""
+        raise NotImplementedError("Les sous-classes doivent implémenter get_next_scene()")
+
+    # ============================================================
+    # LOGIQUE COMMUNE
+    # ============================================================
+
+    def _init_timer(self):
+        """Initialise le timer pour le message actuel"""
+        if self.current_message_index < len(self.messages):
+            timer_seconds = self.messages[self.current_message_index][2]
+            self.timer = timer_seconds * 60  # Convertir en frames (60 FPS)
+            # Initialiser l'action si présente
+            if len(self.messages[self.current_message_index]) > 3:
+                self.current_action = self.messages[self.current_message_index][3]
+            else:
+                self.current_action = None
+        else:
+            self.timer = 0
+            self.current_action = None
+
+    def handle_events(self, event):
+        super().handle_events(event)
+        # Passer au message suivant avec un clic de souris (seulement si pas d'action en cours)
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if not self.current_action:
+                self.next_message()
+
+    def update(self):
+        # Exécuter l'action en cours
+        action_complete = True
+        if self.current_action:
+            result = self.current_action()
+            action_complete = result if result is not None else True
+
+        self.timer -= 1
+        # Passer au message suivant si le timer est écoulé ET l'action est terminée
+        if self.timer <= 0 and action_complete:
+            self.next_message()
+
+    def next_message(self):
+        self.current_message_index += 1
+        if self.current_message_index >= len(self.messages):
+            self.game.change_scene(self.get_next_scene())
+        else:
+            self._init_timer()
+
+    # ============================================================
+    # FONCTIONS D'ACTION UTILITAIRES
+    # ============================================================
+
+    def move_player_to(self, target_x, speed=3):
+        """Fait marcher le joueur vers une position. Retourne True quand terminé."""
+        if self.player_rect.x < target_x:
+            self.player_direction = 1
+            self.player_rect.x += speed
+            if self.player_rect.x >= target_x:
+                self.player_rect.x = target_x
+                return True
+        elif self.player_rect.x > target_x:
+            self.player_direction = -1
+            self.player_rect.x -= speed
+            if self.player_rect.x <= target_x:
+                self.player_rect.x = target_x
+                return True
+        else:
+            return True
+
+        # Animer le joueur
+        self._animate_player()
+        return False
+
+    def move_jefe_to(self, target_x, speed=3):
+        """Fait marcher le jefe vers une position. Retourne True quand terminé."""
+        if self.jefe_rect.x < target_x:
+            self.jefe_rect.x += speed
+            if self.jefe_rect.x >= target_x:
+                self.jefe_rect.x = target_x
+                return True
+        elif self.jefe_rect.x > target_x:
+            self.jefe_rect.x -= speed
+            if self.jefe_rect.x <= target_x:
+                self.jefe_rect.x = target_x
+                return True
+        return self.jefe_rect.x == target_x
+
+    def set_player_animation(self, index):
+        """Change l'index d'animation du joueur."""
+        self.player_animation_index = index
+        return True
+
+    def set_jefe_animation(self, index):
+        """Change l'index d'animation du jefe. Peut être surchargé."""
+        self.jefe_animation_index = index
+        return True
+
+    def _animate_player(self):
+        """Met à jour l'animation du joueur."""
+        self.player_animation_timer += 1
+        if self.player_animation_timer >= self.player_animation_delay:
+            self.player_animation_timer = 0
+            self.player_animation_index = (self.player_animation_index + 1) % 3
+
+    # ============================================================
+    # DESSIN
+    # ============================================================
+
+    def draw(self, screen):
+        screen.blit(self.backgroundImg, self.background_rect)
+        screen.blit(self.ground, self.ground_rect)
+
+        # Dessiner le joueur avec l'animation
+        if self.player_direction == 1:
+            player_img = self.playerImg[self.player_animation_index]
+        else:
+            player_img = self.playerImgFlipped[self.player_animation_index]
+        screen.blit(player_img, self.player_rect)
+
+        # Dessiner le jefe
+        screen.blit(self.jefeImg[self.jefe_animation_index], self.jefe_rect)
+
+        if self.current_message_index < len(self.messages):
+            text, position, _, *rest = self.messages[self.current_message_index]
+            # Si le texte est vide ou None, ne rien afficher (pause)
+            if text:
+                # Déterminer le rect du personnage selon la position
+                if position == "top_left":
+                    character_rect = self.player_rect
+                elif position == "top_right":
+                    character_rect = self.jefe_rect
+                else:
+                    character_rect = None
+                self.textbox.draw(screen, text, position, character_rect)
+
+        super().draw(screen)

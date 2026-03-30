@@ -39,6 +39,7 @@ ELEMENT_TYPES = {
     "Brick": {"color": (180, 100, 50), "icon": "B"},
     "LuckyCrousty": {"color": (255, 215, 0), "icon": "?"},
     "MobilePlatform": {"color": (150, 150, 255), "icon": "M"},
+    "Cloud": {"color": (220, 220, 255), "icon": "C"},
     "Fish": {"color": (0, 150, 255), "icon": "F"},
     "Bin_Move": {"color": (100, 200, 100), "icon": "BM"},
     "Bin": {"color": (200, 100, 100), "icon": "BS"},
@@ -54,6 +55,7 @@ DEFAULT_SIZES = {
     "Brick": (45, 16),           # Brique - brickV1.png / brickV2.png
     "LuckyCrousty": (45, 46),    # Lucky Crousty - lucky_crousty_V1.png
     "MobilePlatform": (181, 72), # Plateforme mobile - MobilePlatform_V1.png
+    "Cloud": (215, 78),          # Nuage V1 - cloud_V1.png
     "Fish": (90, 88),            # Poisson - fish_1.png
     "Bin_Move": (64, 95),        # Poubelle mobile - bin_move_1.png
     "Bin": (64, 72),             # Poubelle qui tire - bin_1.png
@@ -62,6 +64,9 @@ DEFAULT_SIZES = {
 
 # Hauteurs des variantes de sol (EXACTES depuis le jeu)
 GROUND_HEIGHTS = {1: 165, 2: 303, 3: 441}
+
+# Tailles des versions de nuages (EXACTES depuis les assets)
+CLOUD_SIZES = {1: (215, 78), 2: (214, 78), 3: (158, 56)}
 
 
 class LevelElement:
@@ -91,9 +96,18 @@ class LevelElement:
             self.params.setdefault("cible", self.x + 500)
         elif self.type == "Bin":
             self.params.setdefault("shoot_interval_seconds", 1.5)
+        elif self.type == "Cloud":
+            self.params.setdefault("version", 1)
+            self.params.setdefault("is_obstacle", False)
+            # Mettre à jour la taille selon la version
+            version = self.params.get("version", 1)
+            size = CLOUD_SIZES.get(version, (215, 78))
+            self.width = size[0]
+            self.height = size[1]
         elif self.type == "GroundSection":
             variant = self.params.get("variant", 1)
             self.params.setdefault("variant", 1)
+            self.params.setdefault("polluted", "clean")
             self.params.setdefault("has_left", True)
             self.params.setdefault("has_left_omen", False)
             self.params.setdefault("has_right", True)
@@ -115,6 +129,14 @@ class LevelElement:
         if self.type == "GroundSection":
             variant = self.params.get("variant", 1)
             self.height = GROUND_HEIGHTS.get(variant, 165)
+
+    def update_cloud_size(self):
+        """Met à jour la taille du nuage selon la version"""
+        if self.type == "Cloud":
+            version = self.params.get("version", 1)
+            size = CLOUD_SIZES.get(version, (215, 78))
+            self.width = size[0]
+            self.height = size[1]
 
     def get_resize_edge(self, point_x, point_y, threshold=10):
         """Détecte si un point est près du bord gauche ou droit d'une GroundSection
@@ -718,7 +740,7 @@ class LevelBuilder:
                     return
 
             # Cases à cocher pour has_left, has_right, etc.
-            checkbox_y_start = base_prop_y + 120
+            checkbox_y_start = base_prop_y + 210
             checkbox_height = 30
             checkboxes = [
                 ("has_left", "Left Border"),
@@ -736,6 +758,20 @@ class LevelBuilder:
                     self.selected_element.params[param_name] = not current_value
                     return
 
+            # Boutons de pollution (clean, midPolluted, polluted)
+            pollution_button_y = base_prop_y + 120
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_width = 100
+            pollution_btn_spacing = 8
+
+            for i, pollution_level in enumerate(pollution_options):
+                button_x = panel_x + 10 + i * (pollution_btn_width + pollution_btn_spacing)
+                button_rect = pygame.Rect(button_x, pollution_button_y, pollution_btn_width, 35)
+
+                if button_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["polluted"] = pollution_level
+                    return
+
         # Boutons pour Brick (version 1/2)
         elif self.selected_element.type == "Brick":
             button_y = base_prop_y + 30
@@ -749,6 +785,31 @@ class LevelBuilder:
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["version"] = i
                     return
+
+        # Boutons pour Cloud (version 1/2/3 + is_obstacle)
+        elif self.selected_element.type == "Cloud":
+            # Boutons de version
+            button_y = base_prop_y + 30
+            button_width = 90
+            button_spacing = 10
+
+            for i in range(1, 4):
+                button_x = panel_x + 10 + (i - 1) * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
+
+                if button_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["version"] = i
+                    self.selected_element.update_cloud_size()
+                    return
+
+            # Case à cocher is_obstacle
+            checkbox_y = base_prop_y + 120
+            checkbox_rect = pygame.Rect(panel_x + 15, checkbox_y, 20, 20)
+
+            if checkbox_rect.collidepoint(mouse_x, mouse_y):
+                current_value = self.selected_element.params.get("is_obstacle", False)
+                self.selected_element.params["is_obstacle"] = not current_value
+                return
 
         # Case à cocher pour Ladder (is_top)
         elif self.selected_element.type == "Ladder":
@@ -1346,6 +1407,35 @@ class LevelBuilder:
                 height_rect = height_surface.get_rect(center=(button_rect.centerx, button_rect.centery + 8))
                 self.screen.blit(height_surface, height_rect)
 
+            # Niveau de pollution
+            prop_y += 90
+            pollution_label = self.font.render("Pollution:", True, YELLOW)
+            self.screen.blit(pollution_label, (panel_x + 10, prop_y))
+
+            current_polluted = self.selected_element.params.get("polluted", "clean")
+            pollution_button_y = prop_y + 30
+            pollution_options = ["clean", "midPolluted", "polluted"]
+            pollution_btn_width = 100
+            pollution_btn_spacing = 8
+
+            for i, pollution_level in enumerate(pollution_options):
+                button_x = panel_x + 10 + i * (pollution_btn_width + pollution_btn_spacing)
+                button_rect = pygame.Rect(button_x, pollution_button_y, pollution_btn_width, 35)
+
+                # Couleur selon si sélectionné
+                if pollution_level == current_polluted:
+                    color = GREEN
+                else:
+                    color = GRAY
+                pygame.draw.rect(self.screen, color, button_rect)
+                pygame.draw.rect(self.screen, BLACK, button_rect, 2)
+
+                # Texte
+                display_text = pollution_level[:6] if len(pollution_level) > 6 else pollution_level
+                text_surface = self.small_font.render(display_text, True, BLACK)
+                text_rect = text_surface.get_rect(center=button_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
             # Cases à cocher pour les bordures
             prop_y += 90
             borders_label = self.font.render("Borders:", True, YELLOW)
@@ -1403,6 +1493,51 @@ class LevelBuilder:
                 text_surface = self.small_font.render(button_text, True, BLACK)
                 text_rect = text_surface.get_rect(center=button_rect.center)
                 self.screen.blit(text_surface, text_rect)
+
+        elif self.selected_element.type == "Cloud":
+            # Version du nuage (1, 2 ou 3)
+            version_label = self.font.render("Version:", True, YELLOW)
+            self.screen.blit(version_label, (panel_x + 10, prop_y))
+
+            current_version = self.selected_element.params.get("version", 1)
+            button_y = prop_y + 30
+            button_width = 90
+            button_spacing = 10
+
+            for i in range(1, 4):
+                button_x = panel_x + 10 + (i - 1) * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
+
+                color = GREEN if i == current_version else GRAY
+                pygame.draw.rect(self.screen, color, button_rect)
+                pygame.draw.rect(self.screen, BLACK, button_rect, 2)
+
+                button_text = f"V{i}"
+                text_surface = self.small_font.render(button_text, True, BLACK)
+                text_rect = text_surface.get_rect(center=button_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
+            # Case à cocher is_obstacle
+            prop_y += 90
+            obstacle_label = self.font.render("Collision:", True, YELLOW)
+            self.screen.blit(obstacle_label, (panel_x + 10, prop_y))
+            prop_y += 30
+
+            is_obstacle = self.selected_element.params.get("is_obstacle", False)
+
+            checkbox_rect = pygame.Rect(panel_x + 15, prop_y, 20, 20)
+            pygame.draw.rect(self.screen, WHITE, checkbox_rect, 2)
+
+            if is_obstacle:
+                pygame.draw.line(self.screen, GREEN,
+                               (checkbox_rect.left + 3, checkbox_rect.top + 3),
+                               (checkbox_rect.right - 3, checkbox_rect.bottom - 3), 3)
+                pygame.draw.line(self.screen, GREEN,
+                               (checkbox_rect.right - 3, checkbox_rect.top + 3),
+                               (checkbox_rect.left + 3, checkbox_rect.bottom - 3), 3)
+
+            label_surface = self.small_font.render("Is Obstacle (collision)", True, WHITE)
+            self.screen.blit(label_surface, (panel_x + 45, prop_y))
 
         elif self.selected_element.type == "Ladder":
             # Case à cocher is_top
@@ -1702,7 +1837,7 @@ class LevelBuilder:
         level_name = simpledialog.askstring(
             "Level Name",
             "Enter the level class name:",
-            initialvalue="Level3_malik"
+            initialvalue="Level1"
         )
 
         if not level_name:
@@ -1780,31 +1915,15 @@ class LevelBuilder:
             start_x = int(section.x)
             end_x = int(section.x + section.width)
 
-            # Calculer bottom_y : convertir Y du système cartésien vers pygame
-            # Dans le builder, Y=0 est en bas. Dans pygame, Y=0 est en haut.
-            # bottom_y en pygame = level_height - section.y (où section.y est le bas dans le builder)
-            bottom_y = int(self.level_height - section.y)
-
-            # Si le sol est au niveau par défaut (en bas, Y=0 dans le builder), on n'inclut pas bottom_y
-            if section.y == 0:
-                code_lines.append(
-                    f"            dict(start_x={start_x}, end_x={end_x}, "
-                    f"variant={params.get('variant', 1)}, "
-                    f"has_left={params.get('has_left', True)}, "
-                    f"has_left_omen={params.get('has_left_omen', False)}, "
-                    f"has_right={params.get('has_right', True)}, "
-                    f"has_right_omen={params.get('has_right_omen', False)}),"
-                )
-            else:
-                code_lines.append(
-                    f"            dict(start_x={start_x}, end_x={end_x}, "
-                    f"variant={params.get('variant', 1)}, "
-                    f"has_left={params.get('has_left', True)}, "
-                    f"has_left_omen={params.get('has_left_omen', False)}, "
-                    f"has_right={params.get('has_right', True)}, "
-                    f"has_right_omen={params.get('has_right_omen', False)}, "
-                    f"bottom_y={bottom_y}),"
-                )
+            code_lines.append(
+                f"            dict(start_x={start_x}, end_x={end_x}, "
+                f"variant={params.get('variant', 1)}, "
+                f"polluted=\"{params.get('polluted', 'clean')}\", "
+                f"has_left={params.get('has_left', True)}, "
+                f"has_left_omen={params.get('has_left_omen', False)}, "
+                f"has_right={params.get('has_right', True)}, "
+                f"has_right_omen={params.get('has_right_omen', False)}),"
+            )
 
         code_lines.append("        ])")
         code_lines.append("")
@@ -1934,6 +2053,11 @@ class LevelBuilder:
 
         elif element.type == "LuckyCrousty":
             return f"            LuckyCrousty(x={x}, bottom_y={y}),"
+
+        elif element.type == "Cloud":
+            version = element.params.get("version", 1)
+            is_obstacle = element.params.get("is_obstacle", False)
+            return f"            Cloud(x={x}, bottom_y={y}, version={version}, is_obstacle={is_obstacle}),"
 
         return f"            # Unknown element type: {element.type}"
 

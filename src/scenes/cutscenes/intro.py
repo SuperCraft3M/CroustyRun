@@ -1,43 +1,41 @@
 import pygame
-from src.scenes.scene import Scene
-from src.components.textbox import TextBox
+import os
+from src.scenes.cutscenes.base_cutscene import BaseCutscene
 
-class IntroCutscene(Scene):
-    def __init__(self, game):
-        super().__init__(game)
-        self.textbox = TextBox(game)
-        self.messages = [
-            ("Bienvenue dans CroustyRun !", "bottom_center"),
-            ("Ceci est un dialogue à gauche.", "top_left"),
-            ("Et un autre à droite.", "top_right"),
-            ("Préparez-vous à courir !", "bottom_center")
+
+class IntroCutscene(BaseCutscene):
+    def get_jefe_images(self):
+        return [
+            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_intro_crying.png")).convert_alpha(),
+            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_intro_sit.png")).convert_alpha()
         ]
-        self.current_message_index = 0
-        self.timer = 3 * 60 # 3 secondes par message
 
-    def handle_events(self, event):
-        super().handle_events(event)
-        # Passer au message suivant avec un clic de souris
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            self.next_message()
+    def get_player_start_pos(self):
+        return (-100, 0)
 
-    def update(self):
-        self.timer -= 1
-        if self.timer <= 0:
-            self.next_message()
+    def get_jefe_start_pos(self):
+        return (1000, 0)
 
-    def next_message(self):
-        self.current_message_index += 1
-        if self.current_message_index >= len(self.messages):
-            self.game.change_scene("level1")
-        else:
-            self.timer = 3 * 60 # Réinitialiser le timer pour le prochain message
+    def get_next_scene(self):
+        return "level1"
 
-    def draw(self, screen):
-        screen.fill((50, 50, 50)) # Un fond un peu plus clair pour voir la boîte
-        if self.current_message_index < len(self.messages):
-            text, position = self.messages[self.current_message_index]
-            self.textbox.draw(screen, text, position)
-
-        super().draw(screen)
-
+    def get_messages(self):
+        return [
+            ("Bienvenue à Zigo-Town !", "bottom_center", 3, lambda: self.move_player_to(100, 3)),
+            ("Autrefois, l'air sentait bon la frite et le soleil brillait.", "bottom_center", 4, None),
+            ("Mais aujourd'hui...", "bottom_center", 2, None),
+            ("Beurk ! La pollution a tout recouvert.", "bottom_center", 3, None),
+            (None, None, 2, None),
+            ("Regarde-moi ça, petit employé...", "top_right", 3, None),
+            ("Mes fourneaux sont couverts de saleté et mes frites ont un goût de poisson !", "top_right", 5, None),
+            ("Je ne peux plus cuisiner dans cette déchetterie !", "top_right", 4, None),
+            (None, None, 2, lambda: self.move_player_to(900, 5)),
+            ("Ne t'en fais pas, Chef !", "top_left", 3, None),
+            ("Je vais mettre mes chaussures et nettoyer tout ça.", "top_left", 4, None),
+            ("C'est vrai ?!?", "top_right", 2, lambda: self.set_jefe_animation(1)),
+            (None, None, 2, None),
+            ("Dans ce cas, il faut que tu élimines toutes les ordures de la ville...", "top_right", 5, None),
+            ("...comme ça, le vent soufflera et chassera ce vilain nuage de saleté !", "top_right", 4, None),
+            ("C'est le moment ! Saute, cours et attrape tous les déchets.", "bottom_center", 4, None),
+            ("En route pour le premier niveau !", "bottom_center", 3, lambda: self.move_player_to(1400, 3))
+        ]
