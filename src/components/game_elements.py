@@ -76,7 +76,7 @@ class LuckyCrousty:
         ]
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
         self.has_spawned = False
-        self.chance = 0
+        self.forced_type = forced_type
 
         # Animation
         self.animation_index = 0
@@ -90,10 +90,20 @@ class LuckyCrousty:
         self.image_vitesse = pygame.image.load(os.path.join(base_path, "crousty_vitesse.png")).convert_alpha()
         self.rect_power = self.image_power.get_rect(midbottom=(self.rect.centerx, self.rect.top))
 
-    def update(self):
+    def update(self, level_scene):
         if self.activated and not self.has_spawned:
+            # Choix du type
+            if self.forced_type is not None:
+                final_type = self.forced_type
+            else:
+                final_type = random.randint(1, 3)
+
+            # On crée l'objet physique et on l'ajoute aux éléments du niveau
+            # On lui passe level_scene.solid_rects pour ses collisions
+            new_item = CroustyItem(self.rect.centerx, self.rect.top, final_type, level_scene.solid_rects)
+            level_scene.elements.append(new_item)
+
             self.has_spawned = True
-            chance = random.randint(1, 3)
 
     def animation_rotation(self):
         if self.activated:
