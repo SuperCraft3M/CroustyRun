@@ -6,7 +6,7 @@ from src.components.enemy import *
 from src.utils.functions import *
 
 
-class Level2_malik(BaseLevelScene):
+class Level2(BaseLevelScene):
     def __init__(self, game):
         super().__init__(game)
 
@@ -96,3 +96,7 @@ class Level2_malik(BaseLevelScene):
 
         # --- Sauvegarde de la derni�re position (pour respawn apr�s chute) ---
         self.last_ground_position = (106, 2831)
+
+    def on_level_complete(self):
+        """Transition vers la cutscene après le niveau 2."""
+        self.game.change_scene("afterLvl2_cutscene")

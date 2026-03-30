@@ -13,11 +13,10 @@ from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
 from src.scenes.levels.level1 import Level1
+from src.scenes.levels.level2 import Level2
+from src.scenes.levels.level3 import Level3
 from src.utils.functions import *
 from src.utils.json_parser import *
-from src.scenes.levels.level1_malik import Level1_malik
-from src.scenes.levels.level2_malik import Level2_malik
-from src.scenes.levels.level3_malik import Level3_malik
 
 
 class Game:
@@ -55,10 +54,9 @@ class Game:
             "afterLvl2_cutscene": AfterLvl2Cutscene(self),
             "ending_cutscene": EndingCutscene(self),
             "level1": Level1(self),
+            "level2": Level2(self),
+            "level3": Level3(self),
             "pause_menu": PauseMenu(self),
-            "level1_malik" : Level1_malik(self),
-            "level2_malik" : Level2_malik(self),
-            "level3_malik" : Level3_malik(self),
         }
         self.current_scene_name = ""
         self.previous_scene_name = ""
