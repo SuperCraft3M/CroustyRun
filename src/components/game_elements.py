@@ -63,6 +63,16 @@ class Brick:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
+class Spike:
+
+    def __init__(self, x, bottom_y):
+        self.image = _load("spike.png")
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 

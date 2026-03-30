@@ -69,6 +69,8 @@ class Level1(BaseLevelScene):
             LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
             Obstacle(x=1650, bottom_y=ground2_y),
             Obstacle(x=2200, bottom_y=ground2_y),
+            Spike(x = 1900, bottom_y=ground2_y),
+            Spike(x=1950, bottom_y=ground2_y),
         ]
         self.elements.extend(polluted_clouds)
         self.elements.extend(midPolluted_clouds)
