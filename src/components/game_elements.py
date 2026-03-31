@@ -62,8 +62,51 @@ class Brick:
     def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
+
+class PlayerProjectile:
+    def __init__(self, x, y, direction):
+        self.image = _load("crousty_power.png")
+        self.rect = self.image.get_rect(center=(x, y))
+
+        # Utilisation de flottants pour la précision
+        self.pos_x = float(x)
+        self.pos_y = float(y)
+
+        # Physique de la cloche (comme l'ennemi Bin)
+        self.vx = 10.0 * direction  # Vitesse horizontale
+        self.vy = -12.0  # Impulsion vers le haut (négatif)
+        self.gravity = 0.6  # Force de gravité
+        self.active = True
+
+    def update(self, solid_rects):
+        # 1. Appliquer la gravité
+        self.vy += self.gravity
+
+        # 2. Déplacer
+        self.pos_x += self.vx
+        self.pos_y += self.vy
+
+        # 3. Mettre à jour le rect (entier)
+        self.rect.x = round(self.pos_x)
+        self.rect.y = round(self.pos_y)
+
+        # 4. Collision avec le décor
+        for solid in solid_rects:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                return False  # Détruire le projectile
+
+        # 5. Sortie d'écran
+        if self.rect.y > 2000 or self.rect.x < -1000 or self.rect.x > 10000:
+            return False
+
+        return True
+
+    def draw(self, screen, camera_offset_x, camera_offset_y):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
 class CroustyItem:
-    def __init__(self, x, bottom_y, type_index, all_solids):
+    def __init__(self, x, bottom_y, type_index, all_solids, vitesse=None, jump_power=-8):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
 
@@ -72,9 +115,12 @@ class CroustyItem:
 
         self.type_index = type_index
         self.all_solids = all_solids
-        self.vitesse = 3 * random.choice([-1, 1])
+        if vitesse is not None:
+            self.vitesse = vitesse
+        else:
+            self.vitesse = 3 * random.choice([-1, 1]
         self.gravite = 0.5
-        self.vel_y = -8
+        self.vel_y = jump_power
 
     def update(self):
         self.vel_y += self.gravite
@@ -100,15 +146,22 @@ class CroustyItem:
 
     def check_player_collision(self, player, level):
         if self.rect.colliderect(player.rect):
-            if self.type_index == 1:  # POWER
+            # 1. POWER (type_index 1)
+            if self.type_index == 1:
                 player.activate_power(15)
-                pass
-            elif self.type_index == 2:  # VITESSE
+
+            # 2. VITESSE (type_index 2)
+            elif self.type_index == 2:
                 player.activate_speed(15)
-            elif self.type_index == 3:  # VIE
-                if hasattr(player, 'hearts') and player.hearts < 3:
+
+            # 3. VIE (type_index 3)
+            elif self.type_index == 3:
+                # On ajoute une vie seulement si le joueur en a 1 ou 2
+                current_hearts = player.get_hearts()
+                if 0 < current_hearts < 3:
                     player.add_hearts(1)
 
+            # Disparition de l'item
             if self in level.elements:
                 level.elements.remove(self)
 

@@ -64,6 +64,7 @@ class Player:
         self.power_timer = 0
         self.last_shot_time = 0
         self.projectiles = []
+        self.facing_right = True
 
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
@@ -214,6 +215,8 @@ class Player:
         if self.rect.left < 0:
             self.rect.left = 0
 
+        self.projectiles = [p for p in self.projectiles if p.update(solid_rects)]
+        self.update_powerups()
         self._update_animation()
 
     # ----------------------------------------------------------------
@@ -247,8 +250,14 @@ class Player:
         return None
 
     def _move_horizontal(self, direction, all_solids, bricks_below_ids):
-        self.rect.x += MOVE_SPEED * direction
+        self.rect.x += self.vitesse * direction
         self.last_direction = direction
+
+        # Mise à jour de l'orientation pour le tir ---
+        if direction == 1:
+            self.facing_right = True
+        elif direction == -1:
+            self.facing_right = False
 
         for solid in all_solids:
             if not self.rect.colliderect(solid):
@@ -309,6 +318,9 @@ class Player:
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
 
+        for p in self.projectiles:
+            p.draw(screen, offset_x, offset_y)
+
     def activate_speed(self, duration_sec):
         self.vitesse = self.base_vitesse * 2
         self.speed_timer = duration_sec * 60  # 60 est ton FPS
@@ -316,33 +328,31 @@ class Player:
     def activate_power(self, duration_sec):
         self.power_timer = duration_sec * 60
 
-    def update_powerups(self, dt):
+    def update_powerups(self):
         # Gestion de la vitesse
-        if self.speed_timer > 0:
+        if getattr(self, 'speed_timer', 0) > 0:
             self.speed_timer -= 1
             if self.speed_timer <= 0:
                 self.vitesse = self.base_vitesse
 
         # Gestion du Power (tir)
-        if self.power_timer > 0:
+        if getattr(self, 'power_timer', 0) > 0:
             self.power_timer -= 1
-            # Si on appuie sur ESPACE et qu'on a le power
-            keys = pygame.key.get_pressed()
-            if keys[pygame.K_SPACE]:
-                self.shoot_projectile()
+            self.shoot()
 
-    def shoot_projectile(self):
-        current_time = pygame.time.get_ticks()
-        if current_time - self.last_shot_time > 300:  # 1 tir toutes les 0.3s
-            # On définit une cible imaginaire devant le joueur pour la trajectoire
-            direction = 1 if not hasattr(self, 'facing_left') or not self.facing_left else -1
+    def shoot(self):
+        now = pygame.time.get_ticks()
+        if now - self.last_shot_time > 800:
+            self.last_shot_time = now
+            direction = 1 if getattr(self, 'facing_right', True) else -1
+
             target_x = self.rect.centerx + (300 * direction)
             target_y = self.rect.centery
 
-            new_proj = Projectile(
-                start_pos=self.rect.center,
-                target_pos=(target_x, target_y),
-                apex_offset=80  # Cloche un peu moins haute que la poubelle
+            from src.components.game_elements import PlayerProjectile
+            new_p = PlayerProjectile(
+                self.rect.centerx,
+                self.rect.top + 20,
+                direction
             )
-            self.projectiles.append(new_proj)
-            self.last_shot_time = current_time
+            self.projectiles.append(new_p)

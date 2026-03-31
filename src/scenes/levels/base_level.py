@@ -6,6 +6,7 @@ from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
     LuckyCrousty,
+    CroustyItem,
     MobilePlatform,
     build_ground_collision_rects,
     build_ladder_rects,
@@ -16,7 +17,6 @@ from src.utils.functions import (
     pygame,
     show_time,
 )
-
 
 class BaseLevelScene(Scene):
     """Classe de base pour mutualiser la boucle gameplay des niveaux."""
@@ -98,6 +98,10 @@ class BaseLevelScene(Scene):
 
         self._draw_hearts(screen)
 
+        # Dessiner les projectiles du joueur
+        for p in self.player.projectiles:
+            p.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
 
     def _draw_hearts(self, screen):
         nb_hearts = self.player.get_hearts()
@@ -165,8 +169,23 @@ class BaseLevelScene(Scene):
         # Mise à jour du joueur, de la caméra, etc. (code déjà présent)
 
         # --- BOUCLE DE MISE À JOUR DES ÉLÉMENTS ---
+
+        #Update des powerups et projectiles du joueur
+        if hasattr(self.player, 'update_powerups'):
+            self.player.update_powerups()
+
+        alive_projectiles = []
+        for p in getattr(self.player, 'projectiles', []):
+            # Le projectile renvoie True s'il est en vie, False s'il tape un mur
+            if p.update(self.solid_rects):
+                alive_projectiles.append(p)
+        self.player.projectiles = alive_projectiles
+
         for el in self.elements:
-            if isinstance(el, LuckyCrousty):
+            if isinstance(el, CroustyItem):
+                el.update()
+                el.check_player_collision(self.player, self)
+            elif isinstance(el, LuckyCrousty):
                 # On passe 'self' (le niveau) car LuckyCrousty.update(self, level_scene) l'attend
                 el.update(self)
             elif isinstance(el, MobilePlatform):
