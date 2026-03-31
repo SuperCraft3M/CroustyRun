@@ -205,15 +205,14 @@ class LuckyCrousty:
             else:
                 final_type = random.randint(1, 3)
 
-            # On crée l'objet physique et on l'ajoute aux éléments du niveau
-            # On lui passe level_scene.solid_rects pour ses collisions
             new_item = CroustyItem(self.rect.centerx,
                 self.rect.top,
                 final_type,
                 level_scene.solid_rects,
                 vitesse=self.item_vitesse,
                 jump_power=self.item_jump)
-
+            if hasattr(level_scene, 'elements'):
+                level_scene.elements.append(new_item)
             self.has_spawned = True
 
     def animation_rotation(self):
@@ -228,7 +227,6 @@ class LuckyCrousty:
     def draw(self, screen, offset_x=0, offset_y=0):
         self.animation_rotation()
         temp_rect = self.rect.move(-offset_x, -offset_y)
-        # Affiche l'image éteinte si activé, sinon l'animation normale
         img = self.image_eteint if self.activated else self.current_image
         screen.blit(img, temp_rect)
 

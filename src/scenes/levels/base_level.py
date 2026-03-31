@@ -191,32 +191,28 @@ class BaseLevelScene(Scene):
 
         for el in self.elements:
             if isinstance(el, LuckyCrousty) and not el.activated:
-                if self.player.rect.colliderect(el.rect.inflate(0, 2)):
-                    if self.player.velocity_y == 0 and self.player.rect.top == el.rect.bottom:
-                        el.activated = True
-                        el.update(self)
+                # Check collision classique
+                horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
+                vert = (self.player.old_top >= el.rect.bottom and self.player.rect.top <= el.rect.bottom)
 
+                if horiz and vert:
+                    el.activated = True
+                    # On force l'update immédiatement pour créer l'item
+                    el.update(self)
+
+                    # 2. UPDATE GÉNÉRAL (Mouvement et Items)
         for el in self.elements[:]:
             if isinstance(el, CroustyItem):
                 el.update()
                 el.check_player_collision(self.player, self)
             elif isinstance(el, MobilePlatform):
                 el.animation_rotation()
-            elif hasattr(el, 'update') and not isinstance(el, LuckyCrousty):
+            # On ajoute l'update pour LuckyCrousty SI il vient d'être activé mais n'a pas encore spawn
+            elif isinstance(el, LuckyCrousty):
+                if el.activated and not el.has_spawned:
+                    el.update(self)
+            elif hasattr(el, 'update'):
                 el.update()
-
-        if self.track_last_ground_position and self.player.on_ground:
-            temps_actuel = time.time()
-            if temps_actuel - self.last_position_save_time >= self.position_save_interval_seconds:
-                self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
-                self.last_position_save_time = temps_actuel
-
-        for el in self.elements:
-            if isinstance(el, LuckyCrousty) and not el.activated:
-                horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
-                vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
-                if horiz and vert:
-                    el.activated = True
 
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False

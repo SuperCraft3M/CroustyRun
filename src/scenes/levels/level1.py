@@ -44,8 +44,8 @@ class Level1(BaseLevelScene):
             Brick(x=810, bottom_y=ground1_y - 135, version=2),
             Brick(x=855, bottom_y=ground1_y - 135, version=1),
             Brick(x=900, bottom_y=ground1_y - 135, version=2),
-            LuckyCrousty(x=1100, bottom_y=ground1_y - 200),
-            LuckyCrousty(x=1400, bottom_y=ground1_y - 200, forced_type=1),
+            LuckyCrousty(x=1100, bottom_y=ground1_y - 200, forced_type=2),
+            LuckyCrousty(x=1400, bottom_y=ground1_y - 200, forced_type=3),
             Obstacle(x=1650, bottom_y=ground2_y),
             Obstacle(x=2200, bottom_y=ground2_y),
         ]
