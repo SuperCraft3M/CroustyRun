@@ -118,7 +118,7 @@ class CroustyItem:
         if vitesse is not None:
             self.vitesse = vitesse
         else:
-            self.vitesse = 3 * random.choice([-1, 1]
+            self.vitesse = 3 * random.choice([-1, 1])
         self.gravite = 0.5
         self.vel_y = jump_power
 
@@ -171,7 +171,7 @@ class CroustyItem:
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
-    def __init__(self, x, bottom_y, forced_type=None):
+    def __init__(self, x, bottom_y, forced_type=None, item_vitesse=None, item_jump=-8):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha(),
@@ -182,6 +182,8 @@ class LuckyCrousty:
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
         self.has_spawned = False
         self.forced_type = forced_type
+        self.item_vitesse = item_vitesse
+        self.item_jump = item_jump
 
         # Animation
         self.animation_index = 0
@@ -205,8 +207,12 @@ class LuckyCrousty:
 
             # On crée l'objet physique et on l'ajoute aux éléments du niveau
             # On lui passe level_scene.solid_rects pour ses collisions
-            new_item = CroustyItem(self.rect.centerx, self.rect.top, final_type, level_scene.solid_rects)
-            level_scene.elements.append(new_item)
+            new_item = CroustyItem(self.rect.centerx,
+                self.rect.top,
+                final_type,
+                level_scene.solid_rects,
+                vitesse=self.item_vitesse,
+                jump_power=self.item_jump)
 
             self.has_spawned = True
 

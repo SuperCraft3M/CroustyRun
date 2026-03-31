@@ -181,19 +181,6 @@ class BaseLevelScene(Scene):
                 alive_projectiles.append(p)
         self.player.projectiles = alive_projectiles
 
-        for el in self.elements:
-            if isinstance(el, CroustyItem):
-                el.update()
-                el.check_player_collision(self.player, self)
-            elif isinstance(el, LuckyCrousty):
-                # On passe 'self' (le niveau) car LuckyCrousty.update(self, level_scene) l'attend
-                el.update(self)
-            elif isinstance(el, MobilePlatform):
-                # Les plateformes mobiles n'ont pas besoin d'argument dans update
-                el.animation_rotation()
-            elif hasattr(el, 'update'):
-                el.update()
-
         self.player.update(
             solid_rects=self.solid_rects,
             ladder_rects=self.ladder_rects,
@@ -201,6 +188,22 @@ class BaseLevelScene(Scene):
             top_platforms=self.top_platforms,
             bricks_below_ids=self.bricks_below_ids,
         )
+
+        for el in self.elements:
+            if isinstance(el, LuckyCrousty) and not el.activated:
+                if self.player.rect.colliderect(el.rect.inflate(0, 2)):
+                    if self.player.velocity_y == 0 and self.player.rect.top == el.rect.bottom:
+                        el.activated = True
+                        el.update(self)
+
+        for el in self.elements[:]:
+            if isinstance(el, CroustyItem):
+                el.update()
+                el.check_player_collision(self.player, self)
+            elif isinstance(el, MobilePlatform):
+                el.animation_rotation()
+            elif hasattr(el, 'update') and not isinstance(el, LuckyCrousty):
+                el.update()
 
         if self.track_last_ground_position and self.player.on_ground:
             temps_actuel = time.time()
