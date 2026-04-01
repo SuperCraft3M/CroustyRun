@@ -4,6 +4,8 @@ import time
 import pygame
 import random
 
+from src.config import GRAVITY_ACCEL
+
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
 _BG_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "backgrounds")
@@ -64,46 +66,34 @@ class Brick:
 
 
 class PlayerProjectile:
-    def __init__(self, x, y, direction):
+    """Projectile du joueur - trajectoire parabolique en cloche (comme la Bin mais sans cible)."""
+
+    def __init__(self, x, y, direction, gravity=GRAVITY_ACCEL, apex_height=120, speed=12):
         self.image = _load("crousty_power.png")
-        self.rect = self.image.get_rect(center=(x, y))
 
-        # Utilisation de flottants pour la précision
-        self.pos_x = float(x)
-        self.pos_y = float(y)
+        self.x = float(x)
+        self.y = float(y)
+        self.gravity = gravity
 
-        # Physique de la cloche (comme l'ennemi Bin)
-        self.vx = 10.0 * direction  # Vitesse horizontale
-        self.vy = -12.0  # Impulsion vers le haut (négatif)
-        self.gravity = 0.6  # Force de gravité
-        self.active = True
+        self.rect = self.image.get_rect(center=(round(self.x), round(self.y)))
 
-    def update(self, solid_rects):
-        # 1. Appliquer la gravité
+        # Vitesse verticale initiale pour atteindre l'apex (comme la Bin)
+        self.vy = -math.sqrt(2 * self.gravity * apex_height)
+
+        # Vitesse horizontale constante (plus rapide)
+        self.vx = speed * direction
+
+    def update(self):
         self.vy += self.gravity
-
-        # 2. Déplacer
-        self.pos_x += self.vx
-        self.pos_y += self.vy
-
-        # 3. Mettre à jour le rect (entier)
-        self.rect.x = round(self.pos_x)
-        self.rect.y = round(self.pos_y)
-
-        # 4. Collision avec le décor
-        for solid in solid_rects:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
-            if self.rect.colliderect(target_rect):
-                return False  # Détruire le projectile
-
-        # 5. Sortie d'écran
-        if self.rect.y > 2000 or self.rect.x < -1000 or self.rect.x > 10000:
-            return False
+        self.x += self.vx
+        self.y += self.vy
+        self.rect.center = (round(self.x), round(self.y))
 
         return True
 
-    def draw(self, screen, camera_offset_x, camera_offset_y):
-        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+    def draw(self, screen, offset_x=0, offset_y=0):
+        temp_rect = self.rect.move(-offset_x, -offset_y)
+        screen.blit(self.image, temp_rect)
 
 class CroustyItem:
     def __init__(self, x, bottom_y, type_index, all_solids, vitesse=None, jump_power=-8):

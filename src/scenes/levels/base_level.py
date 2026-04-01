@@ -170,17 +170,6 @@ class BaseLevelScene(Scene):
 
         # --- BOUCLE DE MISE À JOUR DES ÉLÉMENTS ---
 
-        #Update des powerups et projectiles du joueur
-        if hasattr(self.player, 'update_powerups'):
-            self.player.update_powerups()
-
-        alive_projectiles = []
-        for p in getattr(self.player, 'projectiles', []):
-            # Le projectile renvoie True s'il est en vie, False s'il tape un mur
-            if p.update(self.solid_rects):
-                alive_projectiles.append(p)
-        self.player.projectiles = alive_projectiles
-
         self.player.update(
             solid_rects=self.solid_rects,
             ladder_rects=self.ladder_rects,
@@ -252,6 +241,45 @@ class BaseLevelScene(Scene):
                         self.time_collide_enemies = time.time()
                         self.isEnemyCollision = True
                         self.player.add_hearts(-1)
+
+        # Gestion des collisions des projectiles du joueur
+        for p_i in range(len(self.player.projectiles) - 1, -1, -1):
+            player_proj = self.player.projectiles[p_i]
+            proj_destroyed = False
+
+            # Collision avec les solides (décor)
+            for solid in self.solid_rects:
+                if player_proj.rect.colliderect(solid):
+                    proj_destroyed = True
+                    break
+
+            # Collision avec les ennemis
+            if not proj_destroyed:
+                for e_i in range(len(self.enemies) - 1, -1, -1):
+                    enemy = self.enemies[e_i]
+                    if player_proj.rect.colliderect(enemy.rect):
+                        # Tuer l'ennemi
+                        self.enemies.pop(e_i)
+                        proj_destroyed = True
+                        break
+
+            # Collision avec les projectiles des Bin
+            if not proj_destroyed:
+                for enemy in self.enemies:
+                    if hasattr(enemy, "projectiles"):
+                        for ep_i in range(len(enemy.projectiles) - 1, -1, -1):
+                            enemy_proj = enemy.projectiles[ep_i]
+                            if player_proj.rect.colliderect(enemy_proj.rect):
+                                # Détruire les deux projectiles
+                                enemy.projectiles.pop(ep_i)
+                                proj_destroyed = True
+                                break
+                    if proj_destroyed:
+                        break
+
+            # Supprimer le projectile du joueur si détruit
+            if proj_destroyed:
+                self.player.projectiles.pop(p_i)
 
         self.player.set_old_bottom()
 

@@ -1,5 +1,7 @@
 import os
 import pygame
+
+from src.components.game_elements import PlayerProjectile
 from src.config import *
 
 
@@ -215,7 +217,13 @@ class Player:
         if self.rect.left < 0:
             self.rect.left = 0
 
-        self.projectiles = [p for p in self.projectiles if p.update(solid_rects)]
+        # Mise à jour des projectiles (sans collision avec le décor)
+        alive_projectiles = []
+        for p in self.projectiles:
+            if p.update():
+                alive_projectiles.append(p)
+        self.projectiles = alive_projectiles
+
         self.update_powerups()
         self._update_animation()
 
@@ -323,7 +331,7 @@ class Player:
 
     def activate_speed(self, duration_sec):
         self.vitesse = self.base_vitesse * 2
-        self.speed_timer = duration_sec * 60  # 60 est ton FPS
+        self.speed_timer = duration_sec * 60
 
     def activate_power(self, duration_sec):
         self.power_timer = duration_sec * 60
@@ -336,23 +344,26 @@ class Player:
                 self.vitesse = self.base_vitesse
 
         # Gestion du Power (tir)
-        if getattr(self, 'power_timer', 0) > 0:
+        if getattr(self, "power_timer", 0) > 0:
             self.power_timer -= 1
             self.shoot()
 
     def shoot(self):
         now = pygame.time.get_ticks()
-        if now - self.last_shot_time > 800:
-            self.last_shot_time = now
-            direction = 1 if getattr(self, 'facing_right', True) else -1
+        can_shoot = self.last_shot_time == 0 or (now - self.last_shot_time) >= 1500
+        if not can_shoot:
+            return
 
-            target_x = self.rect.centerx + (300 * direction)
-            target_y = self.rect.centery
+        self.last_shot_time = now
+        direction = 1 if self.facing_right else -1
 
-            from src.components.game_elements import PlayerProjectile
-            new_p = PlayerProjectile(
-                self.rect.centerx,
-                self.rect.top + 20,
-                direction
-            )
-            self.projectiles.append(new_p)
+        # Spawn le projectile 50 px devant le joueur
+        spawn_x = self.rect.centerx + (50 * direction)
+        spawn_y = self.rect.centery
+
+        new_p = PlayerProjectile(
+            spawn_x,
+            spawn_y,
+            direction
+        )
+        self.projectiles.append(new_p)
