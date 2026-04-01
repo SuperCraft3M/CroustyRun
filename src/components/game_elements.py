@@ -118,7 +118,7 @@ class CroustyItem:
         if vitesse is not None:
             self.vitesse = vitesse
         else:
-            self.vitesse = 3 * random.choice([-1, 1])
+            self.vitesse = 1.5 * random.choice([-1, 1])
         self.gravite = 0.5
         self.vel_y = jump_power
 

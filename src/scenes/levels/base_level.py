@@ -145,6 +145,8 @@ class BaseLevelScene(Scene):
 
     def update(self):
         for el in self.elements:
+            if isinstance(el, LuckyCrousty):
+                continue  # LuckyCrousty est géré séparément avec level_scene
             if hasattr(el, "update") and callable(el.update):
                 el.update()
 
