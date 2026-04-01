@@ -5,6 +5,8 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Cloud,
+    Obstacle,
     Spike,
     LuckyCrousty,
     MobilePlatform,
@@ -44,6 +46,7 @@ class BaseLevelScene(Scene):
         self.fall_respawn_enabled = False
         self.fall_margin_pixels = 100
         self.auto_game_over_enabled = True
+        self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
@@ -260,7 +263,7 @@ class BaseLevelScene(Scene):
         return self.player.rect.top > limite_chute
 
     def _is_player_on_fixed_ground(self):
-        """Vérifie si le joueur est sur un sol fixe (GroundSection) et non sur une plateforme mobile."""
+        """Vérifie si le joueur est sur un sol fixe (GroundSection, Cloud obstacle, ou Brick/Obstacle après la première brick)."""
         player_feet = pygame.Rect(
             self.player.rect.left,
             self.player.rect.bottom,
@@ -273,6 +276,20 @@ class BaseLevelScene(Scene):
             ground_rect = section.get_collision_rect()
             if player_feet.colliderect(ground_rect):
                 return True
+
+        # Vérifier si le joueur touche un Cloud obstacle (sol fixe valide pour respawn)
+        for el in self.elements:
+            if isinstance(el, Cloud) and el.is_obstacle:
+                if player_feet.colliderect(el.rect):
+                    return True
+
+        # Vérifier si le joueur touche une Brick ou un Obstacle
+        for el in self.elements:
+            if isinstance(el, (Brick, Obstacle)):
+                if player_feet.colliderect(el.rect):
+                    # Marquer qu'on a touché une brick/obstacle
+                    self.has_touched_brick = True
+                    return True
 
         return False
 
