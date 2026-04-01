@@ -4,7 +4,7 @@ import time
 import pygame
 import random
 
-from src.config import GRAVITY_ACCEL
+from src.config import *
 
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
@@ -59,6 +59,16 @@ class Brick:
     def __init__(self, x, bottom_y, version=1):
         filename = "brickV1.png" if version == 1 else "brickV2.png"
         self.image = _load(filename)
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
+class Spike:
+
+    def __init__(self, x, bottom_y):
+        self.image = _load("spike.png")
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
 
     def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
@@ -221,33 +231,144 @@ class LuckyCrousty:
         screen.blit(img, temp_rect)
 
 class Cloud:
-    """Nuage décoratif ou obstacle.
-    is_obstacle=True  → le nuage est solide (collision)
-    is_obstacle=False → le nuage est purement décoratif (pas de collision)
-    """
+    """Nuage placé à des coordonnées précises.
 
-    def __init__(self, x, bottom_y, version=1, is_obstacle=False):
-        filename = f"cloud_V{version}.png"
-        self.image = _load(filename)
+    Paramètres:
+        x: position X (gauche du nuage)
+        bottom_y: position Y du bas du nuage
+        version: variante du nuage (1, 2 ou 3)
+        state: "clean", "midPolluted" ou "polluted"
+        is_obstacle: True → le nuage est solide (collision), False → purement décoratif
+    """
+    def __init__(self, x, bottom_y, version=1, state="clean", is_obstacle=False):
+        if state == "clean":
+            path = f"clouds/clean/cloud_V{version}.png"
+        elif state == "midPolluted":
+            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
+        elif state == "polluted":
+            path = f"clouds/polluted/cloud_polluted_v{version}.png"
+        else:
+            path = f"clouds/clean/cloud_V{version}.png"
+
+        self.image = _load(path)
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
         self.is_obstacle = is_obstacle
 
+    def update(self):
+        # Nuage statique, pas de mouvement
+        pass
+
     def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
+class RandomCloud:
+    """Nuage généré aléatoirement qui se déplace horizontalement.
+
+    Paramètres:
+        x: position X initiale
+        altitude: hauteur par rapport au bas du niveau
+        state: "clean", "midPolluted" ou "polluted"
+        speed: vitesse de déplacement horizontal
+        level_height: hauteur totale du niveau
+        level_width: largeur totale du niveau
+        is_obstacle: True → le nuage est solide (collision), False → purement décoratif
+    """
+    def __init__(self, x, bottom_y=None, altitude=None, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False, version=None):
+        if version is None:
+            version = random.randint(1, 3)
+        if state == "clean":
+            path = f"clouds/clean/cloud_V{version}.png"
+        elif state == "midPolluted":
+            path = f"clouds/midPolluted/cloud_midPolluted_v{version}.png"
+        elif state == "polluted":
+            path = f"clouds/polluted/cloud_polluted_v{version}.png"
+        else:
+            path = f"clouds/clean/cloud_V{version}.png"
+
+        self.image = _load(path)
+
+        # Support both bottom_y (direct position) and altitude (from bottom of level)
+        if bottom_y is not None:
+            self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+        elif altitude is not None:
+            self.rect = self.image.get_rect(bottomleft=(x, level_height - altitude))
+        else:
+            self.rect = self.image.get_rect(bottomleft=(x, level_height))
+
+        self.exact_x = float(self.rect.x)
+        self.speed = speed
+        self.original_speed = speed
+        self.min_speed = self.original_speed * 0.5
+        self.max_speed = self.original_speed * 1.5
+
+        self.level_width = level_width
+        self.is_obstacle = is_obstacle
+
+    def update(self):
+        # Variation aléatoire de la vitesse pour que les nuages paraissent plus réalistes et plus smooth
+        variation = random.uniform(-0.05, 0.05)
+        self.speed += variation
+
+        if self.speed < self.min_speed:
+            self.speed = self.min_speed
+        elif self.speed > self.max_speed:
+            self.speed = self.max_speed
+
+        self.exact_x += self.speed
+        self.rect.x = int(self.exact_x)
+
+        # Réapparition du nuage de l'autre coté lorsqu'il sort
+        if self.speed > 0 and self.rect.left > self.level_width:
+            self.rect.right = 0
+            self.exact_x = float(self.rect.x)
+        elif self.speed < 0 and self.rect.right < 0:
+            self.rect.left = self.level_width
+            self.exact_x = float(self.rect.x)
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
+def generate_random_clouds(nb_clouds, min_x, max_x, min_alt, max_alt, level_height, state="clean", speed_range=(1, 2), level_width=6000, is_obstacle=False):
+    """
+    Génère une liste de nuages placés aléatoirement dans les limites données.
+    Utilise RandomCloud pour des nuages qui bougent.
+    """
+    clouds = []
+    for i in range(nb_clouds):
+        random_x = random.randint(min_x, max_x)
+        random_alt = random.randint(min_alt, max_alt)
+        random_speed = random.uniform(speed_range[0], speed_range[1])
+
+        cloud = RandomCloud(
+            x=random_x,
+            altitude=random_alt,
+            level_height=level_height,
+            state=state,
+            speed=random_speed,
+            level_width=level_width,
+            is_obstacle=is_obstacle
+        )
+
+        clouds.append(cloud)
+
+    return clouds
+
 
 
 def build_solid_rects(elements):
     """
     Retourne la liste de tous les rects solides.
     Les Ladder ne sont PAS solides (traversables) sauf leur top_platform si is_top=True.
-    Les Cloud ne sont solides que si is_obstacle=True.
+    Les Cloud et RandomCloud ne sont solides que si is_obstacle=True.
     """
     rects = []
     for el in elements:
         if isinstance(el, Ladder):
             if el.top_platform is not None:
                 rects.append(el.top_platform)
-        elif isinstance(el, Cloud):
+        elif isinstance(el, (Cloud, RandomCloud)):
             if el.is_obstacle:
                 rects.append(el.rect)
         else:
@@ -375,7 +496,7 @@ class GroundSection:
     """
 
     def __init__(self, start_x, end_x, variant, level_height, polluted="clean", has_left=True,
-                 has_left_omen=False, has_right=True, has_right_omen=False):
+                 has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=None):
         self.start_x = start_x
         self.end_x = end_x
         self.variant = variant
@@ -398,8 +519,13 @@ class GroundSection:
         self.img_right_omen = _load_bg(folder + f"ground_right_omen_{v}.png")
 
         self.ground_height = GROUND_HEIGHTS[variant]
-        # Coordonnée Y du haut du sol (ancré en bas du niveau)
-        self.top_y = level_height - self.ground_height
+        # Coordonnée Y du haut du sol
+        # Si bottom_y est spécifié, on l'utilise pour calculer top_y
+        # Sinon, on ancre le sol en bas du niveau (comportement par défaut)
+        if bottom_y is not None:
+            self.top_y = bottom_y - self.ground_height
+        else:
+            self.top_y = level_height - self.ground_height
 
         # Recalibre end_x sur la largeur réelle (N tuiles mid entières)
         self.end_x = self._compute_real_end_x()
@@ -489,27 +615,41 @@ def build_ground_collision_rects(ground_sections):
 def build_ground_sections(level_height, specs):
     sections = []
 
+    # Seuil de différence de Y pour considérer deux sols comme indépendants
+    Y_THRESHOLD = 50  # pixels
+
     for i, spec in enumerate(specs):
         start_x = spec["start_x"]
         end_x   = spec["end_x"]
         width   = end_x - start_x
+        current_bottom_y = spec.get("bottom_y", level_height)
 
-        if i > 0:
-            prev_section = sections[i - 1]
-            if start_x <= prev_section.end_x:
-                start_x = prev_section.end_x
-                end_x   = start_x + width
+        # Chercher si une section précédente au même niveau Y chevauche horizontalement
+        # On ne modifie start_x que si les sols sont au même niveau (ou proche)
+        for prev_section in reversed(sections):
+            prev_bottom_y = prev_section.top_y + prev_section.ground_height
+
+            # Vérifier si les sols sont au même niveau Y (à Y_THRESHOLD près)
+            if abs(current_bottom_y - prev_bottom_y) <= Y_THRESHOLD:
+                # Même niveau, vérifier le chevauchement horizontal
+                if start_x < prev_section.end_x and end_x > prev_section.start_x:
+                    # Il y a chevauchement, ajuster start_x
+                    if start_x <= prev_section.end_x:
+                        start_x = prev_section.end_x
+                        end_x = start_x + width
+                    break  # On a trouvé une section au même niveau, pas besoin de chercher plus
 
         section = GroundSection(
             start_x        = start_x,
             end_x          = end_x,
             variant        = spec["variant"],
-            level_height   = level_height,
-            polluted       = spec.get("polluted",       "clean"),
+            level_height=level_height,
+            polluted=spec.get("polluted",       "clean"),
             has_left       = spec.get("has_left",       True),
             has_left_omen  = spec.get("has_left_omen",  False),
             has_right      = spec.get("has_right",      True),
             has_right_omen = spec.get("has_right_omen", False),
+            bottom_y       = spec.get("bottom_y",       None),
         )
         sections.append(section)
 

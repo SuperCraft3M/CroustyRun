@@ -5,6 +5,9 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Cloud,
+    Obstacle,
+    Spike,
     LuckyCrousty,
     CroustyItem,
     MobilePlatform,
@@ -43,6 +46,7 @@ class BaseLevelScene(Scene):
         self.fall_respawn_enabled = False
         self.fall_margin_pixels = 100
         self.auto_game_over_enabled = True
+        self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
@@ -92,8 +96,6 @@ class BaseLevelScene(Scene):
                         projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         show_time(screen, self.game.timer, self.font)
-        if self.show_progress_bar:
-            self._draw_progress_bar(screen)
         super().draw(screen)
 
         self._draw_hearts(screen)
@@ -123,30 +125,6 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
 
-    def _draw_progress_bar(self, screen):
-        barre_x = 0
-        barre_y = 0
-        barre_largeur = screen.get_width()
-        barre_hauteur = self.progress_bar_height
-
-        pourcentage = self.player.rect.centerx / self.level_width
-        pourcentage = max(0, min(1, pourcentage))
-
-        fond_rect = pygame.Rect(barre_x, barre_y, barre_largeur, barre_hauteur)
-        pygame.draw.rect(screen, (40, 40, 40), fond_rect)
-
-        progression_largeur = barre_largeur * pourcentage
-        if progression_largeur > 0:
-            progression_rect = pygame.Rect(barre_x, barre_y, progression_largeur, barre_hauteur)
-            if pourcentage < 0.33:
-                couleur = (200, 100, 0)
-            elif pourcentage < 0.66:
-                couleur = (200, 200, 0)
-            else:
-                couleur = (0, 200, 0)
-            pygame.draw.rect(screen, couleur, progression_rect)
-
-        pygame.draw.rect(screen, (255, 255, 255), fond_rect, 2)
 
     def enter(self):
         if not self.game.timer.running:
@@ -166,9 +144,9 @@ class BaseLevelScene(Scene):
         self.player.handle_events(event)
 
     def update(self):
-        # Mise à jour du joueur, de la caméra, etc. (code déjà présent)
-
-        # --- BOUCLE DE MISE À JOUR DES ÉLÉMENTS ---
+        for el in self.elements:
+            if hasattr(el, "update") and callable(el.update):
+                el.update()
 
         self.player.update(
             solid_rects=self.solid_rects,
@@ -178,12 +156,20 @@ class BaseLevelScene(Scene):
             bricks_below_ids=self.bricks_below_ids,
         )
 
+        if self.track_last_ground_position and self.player.on_ground:
+            # Ne sauvegarder la position que si le joueur est sur un sol fixe (GroundSection)
+            # et non sur une plateforme mobile
+            if self._is_player_on_fixed_ground():
+                temps_actuel = time.time()
+                if temps_actuel - self.last_position_save_time >= self.position_save_interval_seconds:
+                    self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
+                    self.last_position_save_time = temps_actuel
+
         for el in self.elements:
             if isinstance(el, LuckyCrousty) and not el.activated:
                 # Check collision classique
                 horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
-                vert = (self.player.old_top >= el.rect.bottom and self.player.rect.top <= el.rect.bottom)
-
+                vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
                     # On force l'update immédiatement pour créer l'item
@@ -200,8 +186,18 @@ class BaseLevelScene(Scene):
             elif isinstance(el, LuckyCrousty):
                 if el.activated and not el.has_spawned:
                     el.update(self)
+            elif isinstance(el, Spike):
+                touch_top = (self.player.rect.bottom == el.rect.top)
+                overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
+                if touch_top and overlap_x:
+                    if not self.isEnemyCollision:
+                        self.isEnemyCollision = True
+                        self.player.add_hearts(-1)
+                        self.time_collide_enemies = time.time()
+                        self.player.bounce(velocity=-15)
             elif hasattr(el, 'update'):
                 el.update()
+
 
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False
@@ -326,4 +322,35 @@ class BaseLevelScene(Scene):
     def _is_player_falling_out(self):
         limite_chute = self.camera_offset_y + self.game.screen_height + self.fall_margin_pixels
         return self.player.rect.top > limite_chute
+
+    def _is_player_on_fixed_ground(self):
+        """Vérifie si le joueur est sur un sol fixe (GroundSection, Cloud obstacle, ou Brick/Obstacle après la première brick)."""
+        player_feet = pygame.Rect(
+            self.player.rect.left,
+            self.player.rect.bottom,
+            self.player.rect.width,
+            5  # Petite zone sous les pieds du joueur
+        )
+
+        # Vérifier si le joueur touche une GroundSection
+        for section in self.ground_sections:
+            ground_rect = section.get_collision_rect()
+            if player_feet.colliderect(ground_rect):
+                return True
+
+        # Vérifier si le joueur touche un Cloud obstacle (sol fixe valide pour respawn)
+        for el in self.elements:
+            if isinstance(el, Cloud) and el.is_obstacle:
+                if player_feet.colliderect(el.rect):
+                    return True
+
+        # Vérifier si le joueur touche une Brick ou un Obstacle
+        for el in self.elements:
+            if isinstance(el, (Brick, Obstacle)):
+                if player_feet.colliderect(el.rect):
+                    # Marquer qu'on a touché une brick/obstacle
+                    self.has_touched_brick = True
+                    return True
+
+        return False
 

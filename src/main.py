@@ -13,6 +13,8 @@ from src.scenes.menus.main_menu import MainMenu
 from src.scenes.cutscenes.intro import IntroCutscene
 from src.scenes.menus.pause_menu import PauseMenu
 from src.scenes.levels.level1 import Level1
+from src.scenes.levels.level2 import Level2
+from src.scenes.levels.level3 import Level3
 from src.utils.functions import *
 from src.utils.json_parser import *
 
@@ -27,7 +29,7 @@ class Game:
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
             except Exception:
                 pass
-        # ------------------------------------
+        #------------------------------------
 
         pygame.init()
         self.screen_width = 1280
@@ -52,6 +54,8 @@ class Game:
             "afterLvl2_cutscene": AfterLvl2Cutscene(self),
             "ending_cutscene": EndingCutscene(self),
             "level1": Level1(self),
+            "level2": Level2(self),
+            "level3": Level3(self),
             "pause_menu": PauseMenu(self),
         }
         self.current_scene_name = ""
