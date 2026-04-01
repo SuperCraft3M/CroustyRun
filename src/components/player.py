@@ -1,5 +1,7 @@
 import os
 import pygame
+
+from src.components.game_elements import PlayerProjectile
 from src.config import *
 
 
@@ -55,6 +57,16 @@ class Player:
         self._active_pass_through_bricks = set()
         self._pass_through_band_bottom = None
         self._pass_through_band_epsilon = 4
+
+        # crousty pouvoir
+        self.base_vitesse = MOVE_SPEED
+        self.vitesse = self.base_vitesse
+
+        self.speed_timer = 0
+        self.power_timer = 0
+        self.last_shot_time = 0
+        self.projectiles = []
+        self.facing_right = True
 
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
@@ -205,6 +217,14 @@ class Player:
         if self.rect.left < 0:
             self.rect.left = 0
 
+        # Mise à jour des projectiles (sans collision avec le décor)
+        alive_projectiles = []
+        for p in self.projectiles:
+            if p.update():
+                alive_projectiles.append(p)
+        self.projectiles = alive_projectiles
+
+        self.update_powerups()
         self._update_animation()
 
     # ----------------------------------------------------------------
@@ -238,8 +258,14 @@ class Player:
         return None
 
     def _move_horizontal(self, direction, all_solids, bricks_below_ids):
-        self.rect.x += MOVE_SPEED * direction
+        self.rect.x += self.vitesse * direction
         self.last_direction = direction
+
+        # Mise à jour de l'orientation pour le tir ---
+        if direction == 1:
+            self.facing_right = True
+        elif direction == -1:
+            self.facing_right = False
 
         for solid in all_solids:
             if not self.rect.colliderect(solid):
@@ -299,3 +325,45 @@ class Player:
     def draw(self, screen, offset_x=0, offset_y=0):
         temp_rect = self.rect.move(-offset_x, -offset_y)
         screen.blit(self.current_image, temp_rect)
+
+        for p in self.projectiles:
+            p.draw(screen, offset_x, offset_y)
+
+    def activate_speed(self, duration_sec):
+        self.vitesse = self.base_vitesse * 2
+        self.speed_timer = duration_sec * 60
+
+    def activate_power(self, duration_sec):
+        self.power_timer = duration_sec * 60
+
+    def update_powerups(self):
+        # Gestion de la vitesse
+        if getattr(self, 'speed_timer', 0) > 0:
+            self.speed_timer -= 1
+            if self.speed_timer <= 0:
+                self.vitesse = self.base_vitesse
+
+        # Gestion du Power (tir)
+        if getattr(self, "power_timer", 0) > 0:
+            self.power_timer -= 1
+            self.shoot()
+
+    def shoot(self):
+        now = pygame.time.get_ticks()
+        can_shoot = self.last_shot_time == 0 or (now - self.last_shot_time) >= 1500
+        if not can_shoot:
+            return
+
+        self.last_shot_time = now
+        direction = 1 if self.facing_right else -1
+
+        # Spawn le projectile 50 px devant le joueur
+        spawn_x = self.rect.centerx + (50 * direction)
+        spawn_y = self.rect.centery
+
+        new_p = PlayerProjectile(
+            spawn_x,
+            spawn_y,
+            direction
+        )
+        self.projectiles.append(new_p)
