@@ -59,7 +59,7 @@ class Player:
         self._pass_through_band_epsilon = 4
 
         # crousty pouvoir
-        self.base_vitesse = 5
+        self.base_vitesse = MOVE_SPEED
         self.vitesse = self.base_vitesse
 
         self.speed_timer = 0
