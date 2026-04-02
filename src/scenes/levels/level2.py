@@ -10,7 +10,7 @@ class Level2(BaseLevelScene):
     def __init__(self, game):
         super().__init__(game)
 
-        self.level_width = 7000
+        self.level_width = 7375
         self.level_height = 3000
 
         # --- Fond ---
@@ -21,11 +21,11 @@ class Level2(BaseLevelScene):
 
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
-            dict(start_x=-13, end_x=1196, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=-13, end_x=1196, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=3010),
             dict(start_x=1504, end_x=2713, variant=3, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2709, end_x=3918, variant=2, polluted="midPolluted", has_left=False, has_left_omen=True, has_right=True, has_right_omen=False, bottom_y=3000),
             dict(start_x=4194, end_x=6209, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=6344, end_x=7150, variant=2, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=6344, end_x=7553, variant=2, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
 
         ground1_y = self.ground_sections[0].ground_y
@@ -35,7 +35,7 @@ class Level2(BaseLevelScene):
         ground5_y = self.ground_sections[4].ground_y
 
         self.elements = [
-            Obstacle(x=4194, bottom_y=2835),
+            Obstacle(x=4192, bottom_y=2835),
             Brick(x=5229, bottom_y=2835, version=2),
             Brick(x=6108, bottom_y=2835, version=1),
             Obstacle(x=5557, bottom_y=2834),
@@ -48,9 +48,8 @@ class Level2(BaseLevelScene):
             Brick(x=5274, bottom_y=2784, version=1),
             Brick(x=869, bottom_y=2754, version=1),
             Obstacle(x=5557, bottom_y=2746),
+            Obstacle(x=6393, bottom_y=2697),
             Brick(x=3788, bottom_y=2696, version=1),
-            Obstacle(x=6423, bottom_y=2696),
-            Obstacle(x=7000, bottom_y=2693),
             LuckyCrousty(x=5003, bottom_y=2689, forced_type=2),
             Brick(x=985, bottom_y=2680, version=1),
             Brick(x=3833, bottom_y=2680, version=1),
@@ -82,8 +81,8 @@ class Level2(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
-        # --- Camion de fin de niveau (obstacle solide) ---
-        self.camion = Camion(x=self.level_width - 100, bottom_y=ground5_y)
+        # --- Camion poubelle de fin de niveau (obstacle solide) ---
+        self.bin_truck = BinTruck(x=7107, bottom_y=2698)
         self.next_scene = "afterLvl2_cutscene"
 
         # --- Listes de collision construites automatiquement ---
@@ -92,7 +91,7 @@ class Level2(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=106, ground_y=2831)
 
-        # Config du comportement standard gÃ©rÃ© par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -103,11 +102,11 @@ class Level2(BaseLevelScene):
             Fish(start_x=5082, ground_y=2834),
             Bin_Move(start_x=5358, ground_y=2834),
             Fish(start_x=5950, ground_y=2833),
-            Bin_Move(start_x=6797, ground_y=2695),
+            Bin_Move(start_x=6485, ground_y=2697),
+            Fish(start_x=6584, ground_y=2697),
             Fish(start_x=2986, ground_y=2694),
-            Fish(start_x=6566, ground_y=2693),
             Bin(start_x=1794, ground_y=2558, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derniÃ¨re position (pour respawn aprÃ¨s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (106, 2831)
