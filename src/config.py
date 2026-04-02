@@ -1,4 +1,4 @@
-isDevMode = False  # Variable globale pour activer/désactiver le mode développeur
+isDevMode = True  # Variable globale pour activer/désactiver le mode développeur
 
 GRAVITY = 35
 FPS = 60

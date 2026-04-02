@@ -16,6 +16,7 @@ from src.scenes.levels.level1 import Level1
 from src.scenes.levels.level2 import Level2
 from src.scenes.levels.level3 import Level3
 from src.scenes.menus.game_over_menu import GameOverMenu
+from src.scenes.menus.end_game import EndGame
 from src.utils.functions import *
 from src.utils.json_parser import *
 
@@ -54,6 +55,7 @@ class Game:
             "afterLvl1_cutscene": AfterLvl1Cutscene(self),
             "afterLvl2_cutscene": AfterLvl2Cutscene(self),
             "ending_cutscene": EndingCutscene(self),
+            "end_game": EndGame(self),
             "level1": Level1(self),
             "level2": Level2(self),
             "level3": Level3(self),
