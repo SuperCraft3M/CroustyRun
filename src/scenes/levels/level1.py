@@ -10,7 +10,7 @@ class Level1(BaseLevelScene):
     def __init__(self, game):
         super().__init__(game)
 
-        self.level_width = 7150
+        self.level_width = 7400
         self.level_height = 3000
 
         # --- Fond ---
@@ -25,7 +25,7 @@ class Level1(BaseLevelScene):
             dict(start_x=2202, end_x=3814, variant=2, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2651, end_x=3860, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1706),
             dict(start_x=4300, end_x=5509, variant=3, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=6350, end_x=7156, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=6350, end_x=7559, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
 
         ground1_y = self.ground_sections[0].ground_y
@@ -108,8 +108,8 @@ class Level1(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
-        # --- Camion de fin de niveau (obstacle solide) ---
-        self.camion = Camion(x=self.level_width - 100, bottom_y=ground5_y)
+        # --- Camion poubelle de fin de niveau (obstacle solide) ---
+        self.bin_truck = BinTruck(x=6996, bottom_y=2836)
         self.next_scene = "afterLvl1_cutscene"
 
         # --- Listes de collision construites automatiquement ---
@@ -126,10 +126,10 @@ class Level1(BaseLevelScene):
 
         # --- Ennemis ---
         self.enemies = [
+            Bin(start_x=6849, ground_y=2836, shoot_interval_seconds=1.5),
             Fish(start_x=628, ground_y=2835),
             Bin_Move(start_x=1403, ground_y=2835),
             Fish(start_x=6598, ground_y=2835),
-            Bin(start_x=6961, ground_y=2835, shoot_interval_seconds=1.5),
             Bin(start_x=2850, ground_y=2700, shoot_interval_seconds=1.5),
             Bin(start_x=5123, ground_y=2559, shoot_interval_seconds=1.5),
             Fish(start_x=3040, ground_y=1540),

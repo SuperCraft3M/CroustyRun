@@ -1,5 +1,5 @@
 {
-  "level_width": 7150,
+  "level_width": 7400,
   "level_height": 3000,
   "elements": [
     {
@@ -546,8 +546,8 @@
     },
     {
       "type": "Bin",
-      "x": 6961.0,
-      "y": 165.0,
+      "x": 6849.0,
+      "y": 164.0,
       "width": 64,
       "height": 72,
       "params": {
@@ -699,6 +699,14 @@
       "params": {
         "forced_type": null
       }
+    },
+    {
+      "type": "BinTruck",
+      "x": 6996.0,
+      "y": 164.0,
+      "width": 522,
+      "height": 232,
+      "params": {}
     }
   ],
   "ground_sections": [
@@ -766,7 +774,7 @@
       "type": "GroundSection",
       "x": 6350.0,
       "y": 0.0,
-      "width": 806,
+      "width": 1209,
       "height": 165,
       "params": {
         "variant": 1,

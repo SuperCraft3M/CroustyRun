@@ -1,5 +1,5 @@
 {
-  "level_width": 6000,
+  "level_width": 6500,
   "level_height": 3000,
   "elements": [
     {
@@ -317,7 +317,7 @@
     {
       "type": "Ladder",
       "x": 4504.0,
-      "y": 300.5,
+      "y": 301.5,
       "width": 45,
       "height": 45,
       "params": {
@@ -337,7 +337,7 @@
     {
       "type": "Ladder",
       "x": 4504.0,
-      "y": 345.5,
+      "y": 347.0,
       "width": 45,
       "height": 45,
       "params": {
@@ -532,6 +532,16 @@
       "params": {
         "forced_type": 1
       }
+    },
+    {
+      "type": "BinTruck",
+      "x": 6086.0,
+      "y": 303.0,
+      "width": 522,
+      "height": 232,
+      "params": {
+        "next_scene": "ending_cutscene"
+      }
     }
   ],
   "ground_sections": [
@@ -569,7 +579,7 @@
       "type": "GroundSection",
       "x": 5400.0,
       "y": 0.0,
-      "width": 806,
+      "width": 1209,
       "height": 303,
       "params": {
         "variant": 2,
