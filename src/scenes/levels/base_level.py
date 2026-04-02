@@ -52,6 +52,11 @@ class BaseLevelScene(Scene):
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
 
+        # Icônes des pouvoirs Crousty (pour affichage en bas à droite)
+        self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
+        self.crousty_power_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_power.png")).convert_alpha()
+        self.crousty_vitesse_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_vitesse.png")).convert_alpha()
+
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
         self.bricks_below_ids = {
@@ -99,6 +104,7 @@ class BaseLevelScene(Scene):
         super().draw(screen)
 
         self._draw_hearts(screen)
+        self._draw_active_powerups(screen)
 
         # Dessiner les projectiles du joueur
         for p in self.player.projectiles:
@@ -124,6 +130,34 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (30, 30))
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
+
+    def _draw_active_powerups(self, screen):
+        """Affiche les icônes des pouvoirs actifs en bas à droite de l'écran."""
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+
+        margin = 20  # Marge depuis le bord de l'écran
+        icon_spacing = 10  # Espacement entre les icônes
+
+        icons_to_draw = []
+
+        # Vérifier si le pouvoir de tir est actif
+        if getattr(self.player, 'power_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_power_icon)
+
+        # Vérifier si le pouvoir de vitesse est actif
+        if getattr(self.player, 'speed_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_vitesse_icon)
+
+        # Dessiner les icônes de droite à gauche en bas à droite
+        x_offset = margin
+        for icon in icons_to_draw:
+            icon_w = icon.get_width()
+            icon_h = icon.get_height()
+            x_pos = screen_w - x_offset - icon_w
+            y_pos = screen_h - margin - icon_h
+            screen.blit(icon, (x_pos, y_pos))
+            x_offset += icon_w + icon_spacing
 
 
     def enter(self):

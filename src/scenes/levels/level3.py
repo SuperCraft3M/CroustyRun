@@ -42,7 +42,7 @@ class Level3(BaseLevelScene):
             Brick(x=3556, bottom_y=2779, version=1),
             Obstacle(x=4549, bottom_y=2745),
             Ladder(x=4504, bottom_y=2744, is_top=False),
-            Cloud(x=1408, bottom_y=2721, version=2, is_obstacle=False),
+            Cloud(x=1408, bottom_y=2721, version=2, state="clean", is_obstacle=False),
             Brick(x=3416, bottom_y=2713, version=1),
             Ladder(x=4504, bottom_y=2699, is_top=False),
             Obstacle(x=4549, bottom_y=2699),
@@ -54,24 +54,25 @@ class Level3(BaseLevelScene):
             Brick(x=1800, bottom_y=2650, version=1),
             Obstacle(x=3227, bottom_y=2650),
             Obstacle(x=1194, bottom_y=2503),
-            LuckyCrousty(x=2600, bottom_y=2500),
+            LuckyCrousty(x=2600, bottom_y=2500, forced_type=3),
             Brick(x=1150, bottom_y=2473, version=1),
             Obstacle(x=3227, bottom_y=2454),
-            LuckyCrousty(x=5100, bottom_y=2450),
+            LuckyCrousty(x=4549, bottom_y=2435, forced_type=1),
             Brick(x=1002, bottom_y=2411, version=1),
-            Cloud(x=5318, bottom_y=2404, version=1, is_obstacle=False),
+            Cloud(x=5318, bottom_y=2404, version=1, state="clean", is_obstacle=False),
+            LuckyCrousty(x=5100, bottom_y=2400, forced_type=1),
             Brick(x=850, bottom_y=2350, version=1),
             Ladder(x=1350, bottom_y=2350, is_top=False),
-            Cloud(x=3704, bottom_y=2346, version=1, is_obstacle=False),
+            Cloud(x=3704, bottom_y=2346, version=1, state="clean", is_obstacle=False),
             Ladder(x=1350, bottom_y=2305, is_top=False),
-            Cloud(x=19, bottom_y=2281, version=1, is_obstacle=True),
+            Cloud(x=19, bottom_y=2281, version=1, state="clean", is_obstacle=True),
             Ladder(x=1350, bottom_y=2259, is_top=False),
             Ladder(x=1350, bottom_y=2214, is_top=False),
             Ladder(x=1350, bottom_y=2169, is_top=False),
-            Cloud(x=2123, bottom_y=2165, version=1, is_obstacle=False),
+            Cloud(x=2123, bottom_y=2165, version=1, state="clean", is_obstacle=False),
             Ladder(x=1350, bottom_y=2124, is_top=False),
             Ladder(x=1350, bottom_y=2079, is_top=True),
-            LuckyCrousty(x=1479, bottom_y=1893),
+            LuckyCrousty(x=1479, bottom_y=1893, forced_type=2),
         ]
 
         platform_solids = build_solid_rects(self.elements)
@@ -89,7 +90,7 @@ class Level3(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=48, ground_y=2201)
 
-        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -108,9 +109,5 @@ class Level3(BaseLevelScene):
             Bin(start_x=5933, ground_y=2696, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (48, 2201)
-
-    def on_level_complete(self):
-        """Transition vers la cutscene de fin."""
-        self.game.change_scene("ending_cutscene")
