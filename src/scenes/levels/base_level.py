@@ -5,6 +5,7 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Camion,
     Cloud,
     Obstacle,
     Spike,
@@ -52,12 +53,26 @@ class BaseLevelScene(Scene):
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
 
+        # Icônes des pouvoirs Crousty (pour affichage en bas à droite)
+        self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
+        self.crousty_power_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_power.png")).convert_alpha()
+        self.crousty_vitesse_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_vitesse.png")).convert_alpha()
+
+        # Camion de fin de niveau et scène suivante
+        self.camion = None  # Sera défini dans chaque niveau
+        self.next_scene = None  # Nom de la scène suivante (cutscene)
+
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
         self.bricks_below_ids = {
             id(el.rect) for el in self.elements if isinstance(el, Brick)
         }
         self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
+
+        # Ajouter le camion aux solides s'il existe
+        if self.camion:
+            self.solid_rects.append(self.camion.rect)
+
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
@@ -79,6 +94,10 @@ class BaseLevelScene(Scene):
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
+        # Dessiner le camion de fin de niveau
+        if self.camion:
+            self.camion.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
         if self.isEnemyCollision:
             self.time_blinking += 1
             if self.time_blinking % 14 < 7:
@@ -99,6 +118,7 @@ class BaseLevelScene(Scene):
         super().draw(screen)
 
         self._draw_hearts(screen)
+        self._draw_active_powerups(screen)
 
         # Dessiner les projectiles du joueur
         for p in self.player.projectiles:
@@ -124,6 +144,34 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (30, 30))
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
+
+    def _draw_active_powerups(self, screen):
+        """Affiche les icônes des pouvoirs actifs en bas à droite de l'écran."""
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+
+        margin = 20  # Marge depuis le bord de l'écran
+        icon_spacing = 10  # Espacement entre les icônes
+
+        icons_to_draw = []
+
+        # Vérifier si le pouvoir de tir est actif
+        if getattr(self.player, 'power_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_power_icon)
+
+        # Vérifier si le pouvoir de vitesse est actif
+        if getattr(self.player, 'speed_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_vitesse_icon)
+
+        # Dessiner les icônes de droite à gauche en bas à droite
+        x_offset = margin
+        for icon in icons_to_draw:
+            icon_w = icon.get_width()
+            icon_h = icon.get_height()
+            x_pos = screen_w - x_offset - icon_w
+            y_pos = screen_h - margin - icon_h
+            screen.blit(icon, (x_pos, y_pos))
+            x_offset += icon_w + icon_spacing
 
 
     def enter(self):
@@ -312,13 +360,30 @@ class BaseLevelScene(Scene):
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
             self.game.change_scene("game_over")
 
-        if self.player.rect.right >= self.level_width:
+        # Vérifier si le joueur touche le côté gauche du camion de fin de niveau
+        if self.camion:
+            # Le joueur est proche du côté gauche du camion (avec une marge de quelques pixels)
+            # car le camion est solide et repousse le joueur
+            touching_left_side = (
+                self.player.rect.right >= self.camion.rect.left - 5 and
+                self.player.rect.right <= self.camion.rect.left + 10 and
+                self.player.rect.bottom > self.camion.rect.top and
+                self.player.rect.top < self.camion.rect.bottom
+            )
+            if touching_left_side:
+                if self.game.timer.running:
+                    self.game.timer.pause()
+                self.on_level_complete()
+        # Fallback : si pas de camion, utiliser l'ancienne logique (bord droit du niveau)
+        elif not self.camion and self.player.rect.right >= self.level_width:
             if self.game.timer.running:
                 self.game.timer.pause()
             self.on_level_complete()
 
     def on_level_complete(self):
-        """Hook: action supplémentaire à la fin du niveau."""
+        """Hook: action supplémentaire à la fin du niveau. Change vers la cutscene suivante."""
+        if self.next_scene:
+            self.game.change_scene(self.next_scene)
         return
 
     def _is_player_falling_out(self):

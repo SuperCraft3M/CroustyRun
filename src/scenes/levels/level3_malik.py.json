@@ -15,8 +15,8 @@
     },
     {
       "type": "Player",
-      "x": 48.666666666666515,
-      "y": 798.6666666666665,
+      "x": 110.66666666666652,
+      "y": 808.6666666666665,
       "width": 67,
       "height": 131,
       "params": {}
@@ -256,7 +256,9 @@
       "y": 500.0,
       "width": 45,
       "height": 46,
-      "params": {}
+      "params": {
+        "forced_type": 3
+      }
     },
     {
       "type": "LuckyCrousty",
@@ -264,7 +266,9 @@
       "y": 1106.0000000000095,
       "width": 45,
       "height": 46,
-      "params": {}
+      "params": {
+        "forced_type": 2
+      }
     },
     {
       "type": "Fish",
@@ -394,10 +398,12 @@
     {
       "type": "LuckyCrousty",
       "x": 5100,
-      "y": 550,
+      "y": 600,
       "width": 45,
       "height": 46,
-      "params": {}
+      "params": {
+        "forced_type": 1
+      }
     },
     {
       "type": "Bin",
@@ -465,7 +471,8 @@
       "height": 78,
       "params": {
         "version": 1,
-        "is_obstacle": false
+        "is_obstacle": false,
+        "state": "clean"
       }
     },
     {
@@ -476,40 +483,54 @@
       "height": 78,
       "params": {
         "version": 2,
-        "is_obstacle": false
+        "is_obstacle": false,
+        "state": "clean"
       }
     },
     {
       "type": "Cloud",
-      "x": 19.66666666650781,
-      "y": 718.6666666666479,
+      "x": 24.0,
+      "y": 728.0,
       "width": 215,
       "height": 78,
       "params": {
         "version": 1,
-        "is_obstacle": true
+        "is_obstacle": true,
+        "state": "clean"
       }
     },
     {
       "type": "Cloud",
-      "x": 3704.999999999828,
-      "y": 653.3333333333153,
+      "x": 3688.999999999828,
+      "y": 651.3333333333153,
       "width": 215,
       "height": 78,
       "params": {
         "version": 1,
-        "is_obstacle": false
+        "is_obstacle": false,
+        "state": "clean"
       }
     },
     {
       "type": "Cloud",
-      "x": 5318.333333333121,
+      "x": 5314.333333333121,
       "y": 595.9999999999836,
       "width": 215,
       "height": 78,
       "params": {
         "version": 1,
-        "is_obstacle": false
+        "is_obstacle": false,
+        "state": "clean"
+      }
+    },
+    {
+      "type": "LuckyCrousty",
+      "x": 4549.0,
+      "y": 564.6666666666665,
+      "width": 45,
+      "height": 46,
+      "params": {
+        "forced_type": 1
       }
     }
   ],
