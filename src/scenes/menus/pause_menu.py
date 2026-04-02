@@ -97,7 +97,6 @@ class PauseMenu(Scene):
         self.game.timer.accumulated_time = 0
         self.game.timer.running = False
         self.isInPause = False
-        self.game.scenes[self.previous_scene] = self.game.scenes[self.previous_scene].__class__(self.game)
         self.game.change_scene("main_menu")
 
     def draw(self, screen):

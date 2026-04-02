@@ -43,6 +43,7 @@ ELEMENT_TYPES = {
     "Fish": {"color": (0, 150, 255), "icon": "F"},
     "Bin_Move": {"color": (100, 200, 100), "icon": "BM"},
     "Bin": {"color": (200, 100, 100), "icon": "BS"},
+    "BinTruck": {"color": (80, 180, 80), "icon": "BT"},
     "GroundSection": {"color": (100, 200, 50), "icon": "G"}
 }
 
@@ -59,6 +60,7 @@ DEFAULT_SIZES = {
     "Fish": (90, 88),            # Poisson - fish_1.png
     "Bin_Move": (64, 95),        # Poubelle mobile - bin_move_1.png
     "Bin": (64, 72),             # Poubelle qui tire - bin_1.png
+    "BinTruck": (522, 232),      # Camion poubelle - bin_truck.png
     "GroundSection": (403, 165)  # Section de sol (variant 1 par défaut) - ground_mid_1.png
 }
 
@@ -98,6 +100,8 @@ class LevelElement:
             self.params.setdefault("cible", self.x + 500)
         elif self.type == "Bin":
             self.params.setdefault("shoot_interval_seconds", 1.5)
+        elif self.type == "BinTruck":
+            self.params.setdefault("next_scene", "afterLvl1_cutscene")  # Scène suivante par défaut
         elif self.type == "Cloud":
             self.params.setdefault("version", 1)
             self.params.setdefault("state", "clean")
@@ -891,6 +895,28 @@ class LevelBuilder:
                 if btn_rect.collidepoint(mouse_x, mouse_y):
                     current_cible = self.selected_element.params.get("cible", self.selected_element.x + 500)
                     self.selected_element.params["cible"] = current_cible + delta
+                    return
+
+        # Boutons pour BinTruck (next_scene)
+        elif self.selected_element.type == "BinTruck":
+            button_y = base_prop_y + 30
+            button_width = 140
+            button_height = 30
+            button_spacing = 5
+
+            scene_options = [
+                ("afterLvl1_cutscene", "After Lvl1"),
+                ("afterLvl2_cutscene", "After Lvl2"),
+                ("ending_cutscene", "Ending"),
+            ]
+
+            for i, (scene_value, label) in enumerate(scene_options):
+                button_x = panel_x + 10
+                btn_y = button_y + i * (button_height + button_spacing)
+                button_rect = pygame.Rect(button_x, btn_y, button_width, button_height)
+
+                if button_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["next_scene"] = scene_value
                     return
 
     def screen_to_world(self, screen_x, screen_y):
@@ -1729,6 +1755,37 @@ class LevelBuilder:
             interval_text = self.small_font.render(f"{interval} seconds", True, WHITE)
             self.screen.blit(interval_text, (panel_x + 15, prop_y))
 
+        elif self.selected_element.type == "BinTruck":
+            # Scène suivante (next_scene)
+            scene_label = self.font.render("Next Scene:", True, YELLOW)
+            self.screen.blit(scene_label, (panel_x + 10, prop_y))
+
+            current_scene = self.selected_element.params.get("next_scene", "afterLvl1_cutscene")
+            button_y = prop_y + 30
+            button_width = 140
+            button_height = 30
+            button_spacing = 5
+
+            # Options de scènes disponibles
+            scene_options = [
+                ("afterLvl1_cutscene", "After Lvl1"),
+                ("afterLvl2_cutscene", "After Lvl2"),
+                ("ending_cutscene", "Ending"),
+            ]
+
+            for i, (scene_value, label) in enumerate(scene_options):
+                button_x = panel_x + 10
+                btn_y = button_y + i * (button_height + button_spacing)
+                button_rect = pygame.Rect(button_x, btn_y, button_width, button_height)
+
+                color = GREEN if scene_value == current_scene else GRAY
+                pygame.draw.rect(self.screen, color, button_rect)
+                pygame.draw.rect(self.screen, BLACK, button_rect, 2)
+
+                text_surface = self.small_font.render(label, True, BLACK)
+                text_rect = text_surface.get_rect(center=button_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
     def draw_toolbar(self):
         """Dessine la toolbar avec les boutons"""
         # Fond
@@ -2052,6 +2109,7 @@ class LevelBuilder:
         enemies = []
         regular_elements = []
         mobile_platforms = []
+        bin_truck_element = None
 
         for element in sorted_elements:
             if element.type == "Player":
@@ -2060,6 +2118,8 @@ class LevelBuilder:
                 enemies.append(element)
             elif element.type == "MobilePlatform":
                 mobile_platforms.append(element)
+            elif element.type == "BinTruck":
+                bin_truck_element = element  # Un seul BinTruck par niveau
             else:
                 regular_elements.append(element)
 
@@ -2081,6 +2141,16 @@ class LevelBuilder:
             code_lines.append("        ]")
             code_lines.append("        for mobile_platform in mobiles_platforms:")
             code_lines.append("            self.elements.append(mobile_platform)")
+            code_lines.append("")
+
+        # BinTruck de fin de niveau (avant setup_level_common pour être inclus dans solid_rects)
+        if bin_truck_element:
+            truck_x = int(bin_truck_element.x)
+            truck_y = int(self.level_height - bin_truck_element.y)
+            next_scene = bin_truck_element.params.get("next_scene", "afterLvl1_cutscene")
+            code_lines.append("        # --- Camion poubelle de fin de niveau (obstacle solide) ---")
+            code_lines.append(f"        self.bin_truck = BinTruck(x={truck_x}, bottom_y={truck_y})")
+            code_lines.append(f"        self.next_scene = \"{next_scene}\"")
             code_lines.append("")
 
         # Utiliser setup_level_common() au lieu de construire manuellement
@@ -2177,6 +2247,10 @@ class LevelBuilder:
             state = element.params.get("state", "clean")
             is_obstacle = element.params.get("is_obstacle", False)
             return f"            Cloud(x={x}, bottom_y={y}, version={version}, state=\"{state}\", is_obstacle={is_obstacle}),"
+
+        elif element.type == "BinTruck":
+            # BinTruck est traité séparément (pas dans self.elements)
+            return f"            # BinTruck est généré séparément comme self.bin_truck"
 
         return f"            # Unknown element type: {element.type}"
 

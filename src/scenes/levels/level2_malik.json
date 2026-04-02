@@ -1,5 +1,5 @@
 {
-  "level_width": 7000,
+  "level_width": 7375,
   "level_height": 3000,
   "elements": [
     {
@@ -215,24 +215,16 @@
     },
     {
       "type": "Obstacle",
-      "x": 6423.0,
-      "y": 304.0,
+      "x": 6393.0,
+      "y": 303.0,
       "width": 45,
       "height": 46,
       "params": {}
     },
     {
-      "type": "Bin_Move",
-      "x": 6797.0,
-      "y": 305.0,
-      "width": 64,
-      "height": 95,
-      "params": {}
-    },
-    {
       "type": "Fish",
-      "x": 6566.0,
-      "y": 307.0,
+      "x": 6584.0,
+      "y": 303.0,
       "width": 90,
       "height": 88,
       "params": {}
@@ -296,14 +288,6 @@
       "params": {
         "version": 2
       }
-    },
-    {
-      "type": "Obstacle",
-      "x": 7000.333333333396,
-      "y": 306.6666666666456,
-      "width": 45,
-      "height": 46,
-      "params": {}
     },
     {
       "type": "MobilePlatform",
@@ -447,6 +431,24 @@
       "params": {
         "forced_type": 1
       }
+    },
+    {
+      "type": "BinTruck",
+      "x": 7107.0,
+      "y": 302.0,
+      "width": 522,
+      "height": 232,
+      "params": {
+        "next_scene": "afterLvl1_cutscene"
+      }
+    },
+    {
+      "type": "Bin_Move",
+      "x": 6485.0,
+      "y": 303.0,
+      "width": 64,
+      "height": 95,
+      "params": {}
     }
   ],
   "ground_sections": [
@@ -514,7 +516,7 @@
       "type": "GroundSection",
       "x": 6344.0,
       "y": 0,
-      "width": 806,
+      "width": 1209,
       "height": 303,
       "params": {
         "variant": 2,

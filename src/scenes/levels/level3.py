@@ -10,7 +10,7 @@ class Level3(BaseLevelScene):
     def __init__(self, game):
         super().__init__(game)
 
-        self.level_width = 6000
+        self.level_width = 6500
         self.level_height = 3000
 
         # --- Fond ---
@@ -23,7 +23,7 @@ class Level3(BaseLevelScene):
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=1800, end_x=3412, variant=2, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=3800, end_x=5412, variant=1, polluted="clean", has_left=True, has_left_omen=False, has_right=False, has_right_omen=True),
-            dict(start_x=5400, end_x=6206, variant=2, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=5400, end_x=6609, variant=2, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
 
         ground1_y = self.ground_sections[0].ground_y
@@ -44,13 +44,13 @@ class Level3(BaseLevelScene):
             Ladder(x=4504, bottom_y=2744, is_top=False),
             Cloud(x=1408, bottom_y=2721, version=2, state="clean", is_obstacle=False),
             Brick(x=3416, bottom_y=2713, version=1),
-            Ladder(x=4504, bottom_y=2699, is_top=False),
             Obstacle(x=4549, bottom_y=2699),
+            Ladder(x=4504, bottom_y=2698, is_top=False),
             Obstacle(x=3227, bottom_y=2696),
             Brick(x=2603, bottom_y=2695, version=1),
             Brick(x=1855, bottom_y=2677, version=1),
-            Ladder(x=4504, bottom_y=2654, is_top=True),
             Obstacle(x=4549, bottom_y=2654),
+            Ladder(x=4504, bottom_y=2653, is_top=True),
             Brick(x=1800, bottom_y=2650, version=1),
             Obstacle(x=3227, bottom_y=2650),
             Obstacle(x=1194, bottom_y=2503),
@@ -84,8 +84,8 @@ class Level3(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
-        # --- Camion de fin de niveau (obstacle solide) ---
-        self.camion = Camion(x=self.level_width - 100, bottom_y=ground3_y)
+        # --- Camion poubelle de fin de niveau (obstacle solide) ---
+        self.bin_truck = BinTruck(x=6086, bottom_y=2697)
         self.next_scene = "ending_cutscene"
 
         # --- Listes de collision construites automatiquement ---
@@ -94,11 +94,11 @@ class Level3(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=110, ground_y=2191)
 
-        # Config du comportement standard gÃ©rÃ© par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
-        self.auto_game_over_enabled = False
+        self.auto_game_over_enabled = True
 
         # --- Ennemis ---
         self.enemies = [
@@ -113,5 +113,5 @@ class Level3(BaseLevelScene):
             Bin(start_x=5933, ground_y=2696, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derniÃ¨re position (pour respawn aprÃ¨s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (110, 2191)
