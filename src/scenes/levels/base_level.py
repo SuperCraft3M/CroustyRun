@@ -5,6 +5,7 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Camion,
     Cloud,
     Obstacle,
     Spike,
@@ -57,12 +58,21 @@ class BaseLevelScene(Scene):
         self.crousty_power_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_power.png")).convert_alpha()
         self.crousty_vitesse_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_vitesse.png")).convert_alpha()
 
+        # Camion de fin de niveau et scène suivante
+        self.camion = None  # Sera défini dans chaque niveau
+        self.next_scene = None  # Nom de la scène suivante (cutscene)
+
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
         self.bricks_below_ids = {
             id(el.rect) for el in self.elements if isinstance(el, Brick)
         }
         self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
+
+        # Ajouter le camion aux solides s'il existe
+        if self.camion:
+            self.solid_rects.append(self.camion.rect)
+
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
@@ -83,6 +93,10 @@ class BaseLevelScene(Scene):
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect, self)
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
+        # Dessiner le camion de fin de niveau
+        if self.camion:
+            self.camion.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
         if self.isEnemyCollision:
             self.time_blinking += 1
@@ -346,13 +360,30 @@ class BaseLevelScene(Scene):
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
             self.game.change_scene("game_over")
 
-        if self.player.rect.right >= self.level_width:
+        # Vérifier si le joueur touche le côté gauche du camion de fin de niveau
+        if self.camion:
+            # Le joueur est proche du côté gauche du camion (avec une marge de quelques pixels)
+            # car le camion est solide et repousse le joueur
+            touching_left_side = (
+                self.player.rect.right >= self.camion.rect.left - 5 and
+                self.player.rect.right <= self.camion.rect.left + 10 and
+                self.player.rect.bottom > self.camion.rect.top and
+                self.player.rect.top < self.camion.rect.bottom
+            )
+            if touching_left_side:
+                if self.game.timer.running:
+                    self.game.timer.pause()
+                self.on_level_complete()
+        # Fallback : si pas de camion, utiliser l'ancienne logique (bord droit du niveau)
+        elif not self.camion and self.player.rect.right >= self.level_width:
             if self.game.timer.running:
                 self.game.timer.pause()
             self.on_level_complete()
 
     def on_level_complete(self):
-        """Hook: action supplémentaire à la fin du niveau."""
+        """Hook: action supplémentaire à la fin du niveau. Change vers la cutscene suivante."""
+        if self.next_scene:
+            self.game.change_scene(self.next_scene)
         return
 
     def _is_player_falling_out(self):

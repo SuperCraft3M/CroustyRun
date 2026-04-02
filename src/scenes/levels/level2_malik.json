@@ -265,14 +265,14 @@
     },
     {
       "type": "Cloud",
-      "x": 3670.666666666757,
-      "y": 861.6666666666524,
+      "x": 3650.0,
+      "y": 850.0,
       "width": 215,
       "height": 78,
       "params": {
         "version": 1,
         "is_obstacle": true,
-        "state": "clean"
+        "state": "midPolluted"
       }
     },
     {
@@ -284,7 +284,7 @@
       "params": {
         "version": 3,
         "is_obstacle": false,
-        "state": "clean"
+        "state": "midPolluted"
       }
     },
     {
@@ -467,7 +467,7 @@
     },
     {
       "type": "GroundSection",
-      "x": 1509.0,
+      "x": 1504.0,
       "y": 0.0,
       "width": 1209,
       "height": 441,
@@ -482,8 +482,8 @@
     },
     {
       "type": "GroundSection",
-      "x": 2715.0,
-      "y": 0.0,
+      "x": 2709.000000000001,
+      "y": -4.547473508864641e-13,
       "width": 1209,
       "height": 303,
       "params": {

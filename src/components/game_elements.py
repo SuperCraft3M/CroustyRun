@@ -75,6 +75,25 @@ class Spike:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
+class Camion:
+    """Camion de poubelle à la fin du niveau - le joueur doit le toucher pour terminer."""
+
+    # Hauteur cible (même que le joueur)
+    TARGET_HEIGHT = 131
+
+    def __init__(self, x, bottom_y):
+        original_image = _load("camion.png")
+        # Redimensionner pour que la hauteur soit égale à celle du joueur
+        original_width, original_height = original_image.get_size()
+        scale_ratio = self.TARGET_HEIGHT / original_height
+        new_width = int(original_width * scale_ratio)
+        self.image = pygame.transform.scale(original_image, (new_width, self.TARGET_HEIGHT))
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
 class PlayerProjectile:
     """Projectile du joueur - trajectoire parabolique en cloche (comme la Bin mais sans cible)."""
 

@@ -21,8 +21,8 @@ class Level1(BaseLevelScene):
 
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
-            dict(start_x=0, end_x=2015, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=2200, end_x=3812, variant=2, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=0, end_x=2015, variant=1, polluted="polluted", has_left=False, has_left_omen=False, has_right=True, has_right_omen=False),
+            dict(start_x=2202, end_x=3814, variant=2, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2651, end_x=3860, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=1706),
             dict(start_x=4300, end_x=5509, variant=3, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=6350, end_x=7156, variant=1, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
@@ -46,7 +46,7 @@ class Level1(BaseLevelScene):
             Obstacle(x=2279, bottom_y=2651),
             Obstacle(x=3402, bottom_y=2651),
             Obstacle(x=5729, bottom_y=2608),
-            LuckyCrousty(x=5774, bottom_y=2608, forced_type=1),
+            LuckyCrousty(x=5774, bottom_y=2608),
             LuckyCrousty(x=1850, bottom_y=2600),
             Obstacle(x=4549, bottom_y=2559),
             Obstacle(x=5419, bottom_y=2559),
@@ -54,7 +54,7 @@ class Level1(BaseLevelScene):
             Obstacle(x=5464, bottom_y=2513),
             Ladder(x=2600, bottom_y=2500, is_top=False),
             Obstacle(x=4549, bottom_y=2467),
-            LuckyCrousty(x=3402, bottom_y=2456, forced_type=2),
+            LuckyCrousty(x=3402, bottom_y=2456),
             Ladder(x=2600, bottom_y=2455, is_top=False),
             Brick(x=3357, bottom_y=2426, version=2),
             Brick(x=3447, bottom_y=2426, version=2),
@@ -78,12 +78,12 @@ class Level1(BaseLevelScene):
             Ladder(x=2600, bottom_y=1825, is_top=False),
             Ladder(x=2600, bottom_y=1780, is_top=False),
             Ladder(x=2600, bottom_y=1735, is_top=False),
-            Cloud(x=4192, bottom_y=1726, version=1, state="clean", is_obstacle=True),
-            Cloud(x=1494, bottom_y=1692, version=2, state="clean", is_obstacle=True),
+            Cloud(x=4192, bottom_y=1726, version=1, state="polluted", is_obstacle=True),
+            Cloud(x=1494, bottom_y=1692, version=2, state="polluted", is_obstacle=True),
             Ladder(x=2600, bottom_y=1690, is_top=False),
-            Cloud(x=2248, bottom_y=1666, version=1, state="clean", is_obstacle=True),
+            Cloud(x=2248, bottom_y=1666, version=1, state="polluted", is_obstacle=True),
             Ladder(x=2600, bottom_y=1645, is_top=False),
-            Cloud(x=1885, bottom_y=1600, version=2, state="clean", is_obstacle=True),
+            Cloud(x=1885, bottom_y=1600, version=2, state="polluted", is_obstacle=True),
             Ladder(x=2600, bottom_y=1600, is_top=False),
             Ladder(x=2600, bottom_y=1555, is_top=True),
             Obstacle(x=2710, bottom_y=1540),
@@ -91,10 +91,10 @@ class Level1(BaseLevelScene):
             Brick(x=3815, bottom_y=1540, version=1),
             LuckyCrousty(x=1582, bottom_y=1436),
             Obstacle(x=2850, bottom_y=1350),
-            LuckyCrousty(x=2895, bottom_y=1350, forced_type=2),
+            LuckyCrousty(x=2895, bottom_y=1350),
             Obstacle(x=2940, bottom_y=1350),
             Obstacle(x=2985, bottom_y=1350),
-            LuckyCrousty(x=3555, bottom_y=1300, forced_type=3),
+            LuckyCrousty(x=3555, bottom_y=1300),
             Obstacle(x=3600, bottom_y=1300),
         ]
 
@@ -108,13 +108,17 @@ class Level1(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
+        # --- Camion de fin de niveau (obstacle solide) ---
+        self.camion = Camion(x=self.level_width - 100, bottom_y=ground5_y)
+        self.next_scene = "afterLvl1_cutscene"
+
         # --- Listes de collision construites automatiquement ---
         self.setup_level_common()
 
         # --- Joueur ---
         self.player = Player(start_x=59, ground_y=2835)
 
-        # Config du comportement standard géré par BaseLevelScene.
+        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -123,7 +127,7 @@ class Level1(BaseLevelScene):
         # --- Ennemis ---
         self.enemies = [
             Fish(start_x=628, ground_y=2835),
-            Bin_Move(start_x=1400, ground_y=2835),
+            Bin_Move(start_x=1403, ground_y=2835),
             Fish(start_x=6598, ground_y=2835),
             Bin(start_x=6961, ground_y=2835, shoot_interval_seconds=1.5),
             Bin(start_x=2850, ground_y=2700, shoot_interval_seconds=1.5),
@@ -132,5 +136,5 @@ class Level1(BaseLevelScene):
             Bin(start_x=3700, ground_y=1540, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
+        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
         self.last_ground_position = (59, 2835)

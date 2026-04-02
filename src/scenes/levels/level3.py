@@ -59,13 +59,13 @@ class Level3(BaseLevelScene):
             Obstacle(x=3227, bottom_y=2454),
             LuckyCrousty(x=4549, bottom_y=2435, forced_type=1),
             Brick(x=1002, bottom_y=2411, version=1),
-            Cloud(x=5318, bottom_y=2404, version=1, state="clean", is_obstacle=False),
+            Cloud(x=5314, bottom_y=2404, version=1, state="clean", is_obstacle=False),
             LuckyCrousty(x=5100, bottom_y=2400, forced_type=1),
             Brick(x=850, bottom_y=2350, version=1),
             Ladder(x=1350, bottom_y=2350, is_top=False),
-            Cloud(x=3704, bottom_y=2346, version=1, state="clean", is_obstacle=False),
+            Cloud(x=3688, bottom_y=2348, version=1, state="clean", is_obstacle=False),
             Ladder(x=1350, bottom_y=2305, is_top=False),
-            Cloud(x=19, bottom_y=2281, version=1, state="clean", is_obstacle=True),
+            Cloud(x=24, bottom_y=2272, version=1, state="clean", is_obstacle=True),
             Ladder(x=1350, bottom_y=2259, is_top=False),
             Ladder(x=1350, bottom_y=2214, is_top=False),
             Ladder(x=1350, bottom_y=2169, is_top=False),
@@ -84,13 +84,17 @@ class Level3(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
+        # --- Camion de fin de niveau (obstacle solide) ---
+        self.camion = Camion(x=self.level_width - 100, bottom_y=ground3_y)
+        self.next_scene = "ending_cutscene"
+
         # --- Listes de collision construites automatiquement ---
         self.setup_level_common()
 
         # --- Joueur ---
-        self.player = Player(start_x=48, ground_y=2201)
+        self.player = Player(start_x=110, ground_y=2191)
 
-        # Config du comportement standard géré par BaseLevelScene.
+        # Config du comportement standard gÃ©rÃ© par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -109,5 +113,5 @@ class Level3(BaseLevelScene):
             Bin(start_x=5933, ground_y=2696, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
-        self.last_ground_position = (48, 2201)
+        # --- Sauvegarde de la derniÃ¨re position (pour respawn aprÃ¨s chute) ---
+        self.last_ground_position = (110, 2191)
