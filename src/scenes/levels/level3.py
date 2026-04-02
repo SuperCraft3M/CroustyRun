@@ -93,7 +93,7 @@ class Level3(BaseLevelScene):
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
-        self.auto_game_over_enabled = False
+        self.auto_game_over_enabled = True
 
         # --- Ennemis ---
         self.enemies = [
