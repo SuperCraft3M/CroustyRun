@@ -37,7 +37,14 @@ class MainMenu(Scene):
         super().handle_events(event)
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.start_button_rect.collidepoint(event.pos):
+                self.game.timer.accumulated_time = 0
+                self.game.timer.running = False
+
+                for scene_name, scene_instance in self.game.scenes.items():
+                    if "level" in scene_name or "cutscene" in scene_name:
+                        self.game.scenes[scene_name] = scene_instance.__class__(self.game)
                 self.game.change_scene("intro_cutscene")
+
             elif self.options_button_rect.collidepoint(event.pos):
                 self.game.change_scene("leaderboard")
             elif self.quit_button_rect.collidepoint(event.pos):
