@@ -15,6 +15,7 @@ from src.scenes.menus.pause_menu import PauseMenu
 from src.scenes.levels.level1 import Level1
 from src.scenes.levels.level2 import Level2
 from src.scenes.levels.level3 import Level3
+from src.scenes.menus.game_over_menu import GameOverMenu
 from src.utils.functions import *
 from src.utils.json_parser import *
 
@@ -45,7 +46,7 @@ class Game:
         self.timer = Timer()
         self.current_scene = None
         self.scenes = {} # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
-        self.scenes = {
+        self.scenes = { # ATTENTION : Si c'est un niveau toujours écrire "level" dans son nom et si c'est une cutscene toujours écrire "cutscene" sinon ça risque de casser la boucle du jeu
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
             "leaderboard": Leaderboard(self),
@@ -57,6 +58,7 @@ class Game:
             "level2": Level2(self),
             "level3": Level3(self),
             "pause_menu": PauseMenu(self),
+            "game_over": GameOverMenu(self),
         }
         self.current_scene_name = ""
         self.previous_scene_name = ""

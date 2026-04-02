@@ -1,6 +1,7 @@
 import time
 import os
 
+from src.config import isDevMode
 from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
@@ -363,8 +364,12 @@ class BaseLevelScene(Scene):
                 self.player.rect.centery = pos_y
 
         # TODO : vérifier que ca marche car je crois pas que ca fonctionne
+        # J'ai bien l'air de penser que ça fonctionne parfaitement (Wassity)
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
-            self.game.change_scene("game_over")
+            if not isDevMode:
+                self.game.change_scene("game_over")
+            else:
+                pass
 
         # Vérifier si le joueur touche le côté gauche du camion/bin_truck de fin de niveau
         end_vehicle = self.bin_truck or self.camion  # Priorité au bin_truck
