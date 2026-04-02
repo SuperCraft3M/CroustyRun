@@ -4,6 +4,8 @@ import time
 import pygame
 import random
 
+from src.config import *
+
 # Chemin de base vers les assets
 _ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
 _BG_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "backgrounds")
@@ -73,10 +75,122 @@ class Spike:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
+class Camion:
+    """Camion de poubelle à la fin du niveau - le joueur doit le toucher pour terminer."""
+
+    # Hauteur cible (même que le joueur)
+    TARGET_HEIGHT = 131
+
+    def __init__(self, x, bottom_y):
+        original_image = _load("camion.png")
+        # Redimensionner pour que la hauteur soit égale à celle du joueur
+        original_width, original_height = original_image.get_size()
+        scale_ratio = self.TARGET_HEIGHT / original_height
+        new_width = int(original_width * scale_ratio)
+        self.image = pygame.transform.scale(original_image, (new_width, self.TARGET_HEIGHT))
+        self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
+
+    def draw(self, screen, camera_offset_x=0, camera_offset_y=0):
+        screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
+
+
+class PlayerProjectile:
+    """Projectile du joueur - trajectoire parabolique en cloche (comme la Bin mais sans cible)."""
+
+    def __init__(self, x, y, direction, gravity=GRAVITY_ACCEL, apex_height=120, speed=12):
+        self.image = _load("crousty_power.png")
+
+        self.x = float(x)
+        self.y = float(y)
+        self.gravity = gravity
+
+        self.rect = self.image.get_rect(center=(round(self.x), round(self.y)))
+
+        # Vitesse verticale initiale pour atteindre l'apex (comme la Bin)
+        self.vy = -math.sqrt(2 * self.gravity * apex_height)
+
+        # Vitesse horizontale constante (plus rapide)
+        self.vx = speed * direction
+
+    def update(self):
+        self.vy += self.gravity
+        self.x += self.vx
+        self.y += self.vy
+        self.rect.center = (round(self.x), round(self.y))
+
+        return True
+
+    def draw(self, screen, offset_x=0, offset_y=0):
+        temp_rect = self.rect.move(-offset_x, -offset_y)
+        screen.blit(self.image, temp_rect)
+
+class CroustyItem:
+    def __init__(self, x, bottom_y, type_index, all_solids, vitesse=None, jump_power=-8):
+        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
+
+        self.image = pygame.image.load(os.path.join(base_path, names[type_index])).convert_alpha()
+        self.rect = self.image.get_rect(midbottom=(x, bottom_y))
+
+        self.type_index = type_index
+        self.all_solids = all_solids
+        if vitesse is not None:
+            self.vitesse = vitesse
+        else:
+            self.vitesse = 1.5 * random.choice([-1, 1])
+        self.gravite = 0.5
+        self.vel_y = jump_power
+
+    def update(self):
+        self.vel_y += self.gravite
+        self.rect.y += self.vel_y
+
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vel_y > 0:
+                    self.rect.bottom = target_rect.top
+                    self.vel_y = 0
+
+        self.rect.x += self.vitesse
+
+        for solid in self.all_solids:
+            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            if self.rect.colliderect(target_rect):
+                if self.vitesse > 0:
+                    self.rect.right = target_rect.left
+                else:
+                    self.rect.left = target_rect.right
+                self.vitesse *= -1
+
+    def check_player_collision(self, player, level):
+        if self.rect.colliderect(player.rect):
+            # 1. POWER (type_index 1)
+            if self.type_index == 1:
+                player.activate_power(15)
+
+            # 2. VITESSE (type_index 2)
+            elif self.type_index == 2:
+                player.activate_speed(15)
+
+            # 3. VIE (type_index 3)
+            elif self.type_index == 3:
+                # On ajoute une vie seulement si le joueur en a 1 ou 2
+                current_hearts = player.get_hearts()
+                if 0 < current_hearts < 3:
+                    player.add_hearts(1)
+
+            # Disparition de l'item
+            if self in level.elements:
+                level.elements.remove(self)
+
+    def draw(self, screen, offset_x, offset_y):
+        screen.blit(self.image, (self.rect.x - offset_x, self.rect.y - offset_y))
+
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
-    def __init__(self, x, bottom_y):
+    def __init__(self, x, bottom_y, forced_type=None, item_vitesse=None, item_jump=-8):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         self.images = [
             pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha(),
@@ -85,6 +199,10 @@ class LuckyCrousty:
             pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha()
         ]
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
+        self.has_spawned = False
+        self.forced_type = forced_type
+        self.item_vitesse = item_vitesse
+        self.item_jump = item_jump
 
         # Animation
         self.animation_index = 0
@@ -94,7 +212,27 @@ class LuckyCrousty:
         self.activated = False
         self.image_eteint = pygame.image.load(os.path.join(base_path, "lucky_crousty_eteint.png")).convert_alpha()
         self.image_power = pygame.image.load(os.path.join(base_path, "crousty_power.png")).convert_alpha()
+        self.image_vie = pygame.image.load(os.path.join(base_path, "crousty_vie.png")).convert_alpha()
+        self.image_vitesse = pygame.image.load(os.path.join(base_path, "crousty_vitesse.png")).convert_alpha()
         self.rect_power = self.image_power.get_rect(midbottom=(self.rect.centerx, self.rect.top))
+
+    def update(self, level_scene):
+        if self.activated and not self.has_spawned:
+            # Choix du type
+            if self.forced_type is not None:
+                final_type = self.forced_type
+            else:
+                final_type = random.randint(1, 3)
+
+            new_item = CroustyItem(self.rect.centerx,
+                self.rect.top,
+                final_type,
+                level_scene.solid_rects,
+                vitesse=self.item_vitesse,
+                jump_power=self.item_jump)
+            if hasattr(level_scene, 'elements'):
+                level_scene.elements.append(new_item)
+            self.has_spawned = True
 
     def animation_rotation(self):
         if self.activated:
@@ -110,10 +248,6 @@ class LuckyCrousty:
         temp_rect = self.rect.move(-offset_x, -offset_y)
         img = self.image_eteint if self.activated else self.current_image
         screen.blit(img, temp_rect)
-        if self.activated:
-            temp_power_rect = self.rect_power.move(-offset_x, -offset_y)
-            screen.blit(self.image_power, temp_power_rect)
-
 
 class Cloud:
     """Nuage placé à des coordonnées précises.
@@ -539,9 +673,3 @@ def build_ground_sections(level_height, specs):
         sections.append(section)
 
     return sections
-
-
-
-
-
-

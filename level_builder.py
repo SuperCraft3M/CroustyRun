@@ -91,6 +91,8 @@ class LevelElement:
             self.params.setdefault("is_top", False)
         elif self.type == "Brick":
             self.params.setdefault("version", 1)
+        elif self.type == "LuckyCrousty":
+            self.params.setdefault("forced_type", None)  # None = aléatoire, 1 = power, 2 = vitesse, 3 = vie
         elif self.type == "MobilePlatform":
             self.params.setdefault("type_mouvement", "horizontal")
             self.params.setdefault("cible", self.x + 500)
@@ -785,6 +787,23 @@ class LevelBuilder:
 
                 if button_rect.collidepoint(mouse_x, mouse_y):
                     self.selected_element.params["version"] = i
+                    return
+
+        # Boutons pour LuckyCrousty (type: Random, Power, Vitesse, Vie)
+        elif self.selected_element.type == "LuckyCrousty":
+            button_y = base_prop_y + 30
+            button_width = 75
+            button_spacing = 5
+
+            # Options: None (Random), 1 (Power), 2 (Vitesse), 3 (Vie)
+            options = [(None, "Random"), (1, "Power"), (2, "Vitesse"), (3, "Vie")]
+
+            for i, (value, label) in enumerate(options):
+                button_x = panel_x + 10 + i * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
+
+                if button_rect.collidepoint(mouse_x, mouse_y):
+                    self.selected_element.params["forced_type"] = value
                     return
 
         # Boutons pour Cloud (version 1/2/3 + state + is_obstacle)
@@ -1509,6 +1528,43 @@ class LevelBuilder:
                 text_rect = text_surface.get_rect(center=button_rect.center)
                 self.screen.blit(text_surface, text_rect)
 
+        elif self.selected_element.type == "LuckyCrousty":
+            # Type de crousty (Random, Power, Vitesse, Vie)
+            type_label = self.font.render("Crousty Type:", True, YELLOW)
+            self.screen.blit(type_label, (panel_x + 10, prop_y))
+
+            current_type = self.selected_element.params.get("forced_type", None)
+            button_y = prop_y + 30
+            button_width = 75
+            button_spacing = 5
+
+            # Options: None (Random), 1 (Power), 2 (Vitesse), 3 (Vie)
+            options = [(None, "Random"), (1, "Power"), (2, "Vitesse"), (3, "Vie")]
+
+            for i, (value, label) in enumerate(options):
+                button_x = panel_x + 10 + i * (button_width + button_spacing)
+                button_rect = pygame.Rect(button_x, button_y, button_width, 35)
+
+                color = GREEN if value == current_type else GRAY
+                pygame.draw.rect(self.screen, color, button_rect)
+                pygame.draw.rect(self.screen, BLACK, button_rect, 2)
+
+                text_surface = self.small_font.render(label, True, BLACK)
+                text_rect = text_surface.get_rect(center=button_rect.center)
+                self.screen.blit(text_surface, text_rect)
+
+            # Description du type sélectionné
+            prop_y += 80
+            descriptions = {
+                None: "Drops a random Crousty item",
+                1: "Drops Power (shoot projectiles)",
+                2: "Drops Vitesse (double speed)",
+                3: "Drops Vie (extra life)"
+            }
+            desc_text = descriptions.get(current_type, "")
+            desc_surface = self.tiny_font.render(desc_text, True, LIGHT_GRAY)
+            self.screen.blit(desc_surface, (panel_x + 10, prop_y))
+
         elif self.selected_element.type == "Cloud":
             # Version du nuage (1, 2 ou 3)
             version_label = self.font.render("Version:", True, YELLOW)
@@ -2110,7 +2166,11 @@ class LevelBuilder:
             return f"            Brick(x={x}, bottom_y={y}, version={version}),"
 
         elif element.type == "LuckyCrousty":
-            return f"            LuckyCrousty(x={x}, bottom_y={y}),"
+            forced_type = element.params.get("forced_type", None)
+            if forced_type is not None:
+                return f"            LuckyCrousty(x={x}, bottom_y={y}, forced_type={forced_type}),"
+            else:
+                return f"            LuckyCrousty(x={x}, bottom_y={y}),"
 
         elif element.type == "Cloud":
             version = element.params.get("version", 1)

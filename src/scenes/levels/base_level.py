@@ -5,8 +5,12 @@ from src.scenes.scene import Scene
 from src.components.enemy import Bin
 from src.components.game_elements import (
     Brick,
+    Camion,
+    Cloud,
+    Obstacle,
     Spike,
     LuckyCrousty,
+    CroustyItem,
     MobilePlatform,
     build_ground_collision_rects,
     build_ladder_rects,
@@ -17,7 +21,6 @@ from src.utils.functions import (
     pygame,
     show_time,
 )
-
 
 class BaseLevelScene(Scene):
     """Classe de base pour mutualiser la boucle gameplay des niveaux."""
@@ -44,10 +47,20 @@ class BaseLevelScene(Scene):
         self.fall_respawn_enabled = False
         self.fall_margin_pixels = 100
         self.auto_game_over_enabled = True
+        self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
+
+        # Icônes des pouvoirs Crousty (pour affichage en bas à droite)
+        self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
+        self.crousty_power_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_power.png")).convert_alpha()
+        self.crousty_vitesse_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_vitesse.png")).convert_alpha()
+
+        # Camion de fin de niveau et scène suivante
+        self.camion = None  # Sera défini dans chaque niveau
+        self.next_scene = None  # Nom de la scène suivante (cutscene)
 
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
@@ -55,6 +68,11 @@ class BaseLevelScene(Scene):
             id(el.rect) for el in self.elements if isinstance(el, Brick)
         }
         self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
+
+        # Ajouter le camion aux solides s'il existe
+        if self.camion:
+            self.solid_rects.append(self.camion.rect)
+
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
@@ -76,6 +94,10 @@ class BaseLevelScene(Scene):
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
+        # Dessiner le camion de fin de niveau
+        if self.camion:
+            self.camion.draw(screen, self.camera_offset_x, self.camera_offset_y)
+
         if self.isEnemyCollision:
             self.time_blinking += 1
             if self.time_blinking % 14 < 7:
@@ -96,6 +118,11 @@ class BaseLevelScene(Scene):
         super().draw(screen)
 
         self._draw_hearts(screen)
+        self._draw_active_powerups(screen)
+
+        # Dessiner les projectiles du joueur
+        for p in self.player.projectiles:
+            p.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
 
     def _draw_hearts(self, screen):
@@ -118,6 +145,34 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
 
+    def _draw_active_powerups(self, screen):
+        """Affiche les icônes des pouvoirs actifs en bas à droite de l'écran."""
+        screen_w = screen.get_width()
+        screen_h = screen.get_height()
+
+        margin = 20  # Marge depuis le bord de l'écran
+        icon_spacing = 10  # Espacement entre les icônes
+
+        icons_to_draw = []
+
+        # Vérifier si le pouvoir de tir est actif
+        if getattr(self.player, 'power_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_power_icon)
+
+        # Vérifier si le pouvoir de vitesse est actif
+        if getattr(self.player, 'speed_timer', 0) > 0:
+            icons_to_draw.append(self.crousty_vitesse_icon)
+
+        # Dessiner les icônes de droite à gauche en bas à droite
+        x_offset = margin
+        for icon in icons_to_draw:
+            icon_w = icon.get_width()
+            icon_h = icon.get_height()
+            x_pos = screen_w - x_offset - icon_w
+            y_pos = screen_h - margin - icon_h
+            screen.blit(icon, (x_pos, y_pos))
+            x_offset += icon_w + icon_spacing
+
 
     def enter(self):
         if not self.game.timer.running:
@@ -138,6 +193,8 @@ class BaseLevelScene(Scene):
 
     def update(self):
         for el in self.elements:
+            if isinstance(el, LuckyCrousty):
+                continue  # LuckyCrousty est géré séparément avec level_scene
             if hasattr(el, "update") and callable(el.update):
                 el.update()
 
@@ -160,11 +217,26 @@ class BaseLevelScene(Scene):
 
         for el in self.elements:
             if isinstance(el, LuckyCrousty) and not el.activated:
+                # Check collision classique
                 horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
-            if isinstance(el, Spike):
+                    # On force l'update immédiatement pour créer l'item
+                    el.update(self)
+
+                    # 2. UPDATE GÉNÉRAL (Mouvement et Items)
+        for el in self.elements[:]:
+            if isinstance(el, CroustyItem):
+                el.update()
+                el.check_player_collision(self.player, self)
+            elif isinstance(el, MobilePlatform):
+                el.animation_rotation()
+            # On ajoute l'update pour LuckyCrousty SI il vient d'être activé mais n'a pas encore spawn
+            elif isinstance(el, LuckyCrousty):
+                if el.activated and not el.has_spawned:
+                    el.update(self)
+            elif isinstance(el, Spike):
                 touch_top = (self.player.rect.bottom == el.rect.top)
                 overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
                 if touch_top and overlap_x:
@@ -173,6 +245,9 @@ class BaseLevelScene(Scene):
                         self.player.add_hearts(-1)
                         self.time_collide_enemies = time.time()
                         self.player.bounce(velocity=-15)
+            elif hasattr(el, 'update'):
+                el.update()
+
 
         while not (time.time() < self.time_collide_enemies + 3) and self.isEnemyCollision:
             self.isEnemyCollision = False
@@ -213,6 +288,45 @@ class BaseLevelScene(Scene):
                         self.isEnemyCollision = True
                         self.player.add_hearts(-1)
 
+        # Gestion des collisions des projectiles du joueur
+        for p_i in range(len(self.player.projectiles) - 1, -1, -1):
+            player_proj = self.player.projectiles[p_i]
+            proj_destroyed = False
+
+            # Collision avec les solides (décor)
+            for solid in self.solid_rects:
+                if player_proj.rect.colliderect(solid):
+                    proj_destroyed = True
+                    break
+
+            # Collision avec les ennemis
+            if not proj_destroyed:
+                for e_i in range(len(self.enemies) - 1, -1, -1):
+                    enemy = self.enemies[e_i]
+                    if player_proj.rect.colliderect(enemy.rect):
+                        # Tuer l'ennemi
+                        self.enemies.pop(e_i)
+                        proj_destroyed = True
+                        break
+
+            # Collision avec les projectiles des Bin
+            if not proj_destroyed:
+                for enemy in self.enemies:
+                    if hasattr(enemy, "projectiles"):
+                        for ep_i in range(len(enemy.projectiles) - 1, -1, -1):
+                            enemy_proj = enemy.projectiles[ep_i]
+                            if player_proj.rect.colliderect(enemy_proj.rect):
+                                # Détruire les deux projectiles
+                                enemy.projectiles.pop(ep_i)
+                                proj_destroyed = True
+                                break
+                    if proj_destroyed:
+                        break
+
+            # Supprimer le projectile du joueur si détruit
+            if proj_destroyed:
+                self.player.projectiles.pop(p_i)
+
         self.player.set_old_bottom()
 
         if self.player.rect.right > self.level_width:
@@ -246,13 +360,30 @@ class BaseLevelScene(Scene):
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
             self.game.change_scene("game_over")
 
-        if self.player.rect.right >= self.level_width:
+        # Vérifier si le joueur touche le côté gauche du camion de fin de niveau
+        if self.camion:
+            # Le joueur est proche du côté gauche du camion (avec une marge de quelques pixels)
+            # car le camion est solide et repousse le joueur
+            touching_left_side = (
+                self.player.rect.right >= self.camion.rect.left - 5 and
+                self.player.rect.right <= self.camion.rect.left + 10 and
+                self.player.rect.bottom > self.camion.rect.top and
+                self.player.rect.top < self.camion.rect.bottom
+            )
+            if touching_left_side:
+                if self.game.timer.running:
+                    self.game.timer.pause()
+                self.on_level_complete()
+        # Fallback : si pas de camion, utiliser l'ancienne logique (bord droit du niveau)
+        elif not self.camion and self.player.rect.right >= self.level_width:
             if self.game.timer.running:
                 self.game.timer.pause()
             self.on_level_complete()
 
     def on_level_complete(self):
-        """Hook: action supplémentaire à la fin du niveau."""
+        """Hook: action supplémentaire à la fin du niveau. Change vers la cutscene suivante."""
+        if self.next_scene:
+            self.game.change_scene(self.next_scene)
         return
 
     def _is_player_falling_out(self):
@@ -260,7 +391,7 @@ class BaseLevelScene(Scene):
         return self.player.rect.top > limite_chute
 
     def _is_player_on_fixed_ground(self):
-        """Vérifie si le joueur est sur un sol fixe (GroundSection) et non sur une plateforme mobile."""
+        """Vérifie si le joueur est sur un sol fixe (GroundSection, Cloud obstacle, ou Brick/Obstacle après la première brick)."""
         player_feet = pygame.Rect(
             self.player.rect.left,
             self.player.rect.bottom,
@@ -273,6 +404,20 @@ class BaseLevelScene(Scene):
             ground_rect = section.get_collision_rect()
             if player_feet.colliderect(ground_rect):
                 return True
+
+        # Vérifier si le joueur touche un Cloud obstacle (sol fixe valide pour respawn)
+        for el in self.elements:
+            if isinstance(el, Cloud) and el.is_obstacle:
+                if player_feet.colliderect(el.rect):
+                    return True
+
+        # Vérifier si le joueur touche une Brick ou un Obstacle
+        for el in self.elements:
+            if isinstance(el, (Brick, Obstacle)):
+                if player_feet.colliderect(el.rect):
+                    # Marquer qu'on a touché une brick/obstacle
+                    self.has_touched_brick = True
+                    return True
 
         return False
 
