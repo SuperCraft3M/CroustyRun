@@ -29,6 +29,7 @@ class PauseMenu(Scene):
         # Charger l'image des boutons (même style que le main menu)
         self.resume_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_resume.png")).convert_alpha()
         self.main_menu_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_main.png")).convert_alpha()
+        self.pause_police = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "police_pause.png")).convert_alpha()
 
         # Positions des boutons (centrés verticalement)
         center_x = self.game.screen_width / 2
@@ -37,8 +38,10 @@ class PauseMenu(Scene):
         self.main_menu_button_rect = self.main_menu_button_img.get_rect(midtop=(center_x, center_y + 10))
 
         # Titre "PAUSE"
-        self.title_text = self.title_font.render("PAUSE", True, (255, 255, 255))
-        self.title_rect = self.title_text.get_rect(centerx=center_x, bottom=self.resume_button_rect.top - 40)
+        new_w = int(self.pause_police.get_width() * 1.5)
+        new_h = int(self.pause_police.get_height() * 1.5)
+        self.pause_police = pygame.transform.smoothscale(self.pause_police, (new_w, new_h))
+        self.pause_rect = self.pause_police.get_rect(midtop=(center_x, self.resume_button_rect.top - 80))
 
     def enter(self):
         if self.isInPause:
@@ -125,7 +128,7 @@ class PauseMenu(Scene):
             screen.blit(self._countdown_text, self._countdown_rect)
         else:
             # Menu pause normal : titre + boutons
-            screen.blit(self.title_text, self.title_rect)
+            screen.blit(self.pause_police, self.pause_rect)
             screen.blit(self.resume_button_img, self.resume_button_rect)
             screen.blit(self.main_menu_button_img, self.main_menu_button_rect)
 

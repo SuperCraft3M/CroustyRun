@@ -16,16 +16,17 @@ class GameOverMenu(Scene):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
         self.resume_button_img = pygame.image.load(os.path.join(base_path, "button_resume.png")).convert_alpha()
         self.leave_button_img = pygame.image.load(os.path.join(base_path, "button_leave.png")).convert_alpha()
+        self.loose_police  = pygame.image.load(os.path.join(base_path, "police_loose.png")).convert_alpha()
 
         center_x = self.game.screen_width / 2
         center_y = self.game.screen_height / 2 + 50
         self.resume_button_rect = self.resume_button_img.get_rect(midbottom=(center_x, center_y))
         self.leave_button_rect = self.leave_button_img.get_rect(midtop=(center_x, center_y + 15))
 
-        self.title_text = self.title_font.render("You got Croustied", True, (255, 50, 50)) # Indicatif d'où je dois changer la couleur
-        self.title_rect = self.title_text.get_rect(centerx=center_x, bottom=center_y - 160)
-        self.subtitle_text = self.subtitle_font.render("Vous avez échoué à dépolluer Zigo-Town", True, (200, 200, 200))
-        self.subtitle_rect = self.subtitle_text.get_rect(centerx=center_x, bottom=center_y - 120)
+        new_w = int(self.loose_police.get_width() * 2)
+        new_h = int(self.loose_police.get_height() * 2)
+        self.loose_police = pygame.transform.smoothscale(self.loose_police, (new_w, new_h))
+        self.title_rect = self.loose_police.get_rect(centerx=center_x, bottom=center_y - 140)
 
     def enter(self):
         if self.game.timer.running:
@@ -72,7 +73,6 @@ class GameOverMenu(Scene):
             screen.fill((0, 0, 0))
 
         screen.blit(self.overlay, (0, 0))
-        screen.blit(self.title_text, self.title_rect)
-        screen.blit(self.subtitle_text, self.subtitle_rect)
+        screen.blit(self.loose_police, self.title_rect)
         screen.blit(self.resume_button_img, self.resume_button_rect)
         screen.blit(self.leave_button_img, self.leave_button_rect)
