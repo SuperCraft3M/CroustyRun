@@ -98,6 +98,12 @@ class BaseLevelScene(Scene):
             os.path.join(self.backgrounds_path, city_file)
         ).convert_alpha()
 
+        # Charger l'underground (sous la city)
+        # TODO : mettre a la bonne taille
+        self.underground_img = pygame.image.load(
+            os.path.join(self.backgrounds_path, "underground.png")
+        ).convert_alpha()
+
     def get_pollution_level(self):
         """Retourne le niveau de pollution du niveau. À surcharger dans les sous-classes."""
         return "polluted"
@@ -123,8 +129,8 @@ class BaseLevelScene(Scene):
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
-    def _draw_city(self, screen, screen_w):
-        """Dessine la city qui se répète à l'infini en arrière-plan."""
+    def _draw_city(self, screen, screen_w, screen_h):
+        """Dessine la city et l'underground qui se répètent à l'infini en arrière-plan."""
         if not hasattr(self, 'city_img'):
             return
 
@@ -147,6 +153,27 @@ class BaseLevelScene(Scene):
             screen.blit(self.city_img, (x, city_screen_y))
             x += city_width
 
+        # Dessiner l'underground sous la city (répété à l'infini)
+        if hasattr(self, 'underground_img'):
+            underground_width = self.underground_img.get_width()
+            underground_height = self.underground_img.get_height()
+
+            # L'underground commence juste en dessous de la city
+            underground_world_y = city_world_y + city_height
+            underground_screen_y = underground_world_y - self.camera_offset_y
+
+            # Calculer la première position X visible pour l'underground
+            start_x_underground = -(self.camera_offset_x % underground_width)
+
+            # Dessiner l'underground verticalement jusqu'au bas de l'écran
+            y = underground_screen_y
+            while y < screen_h:
+                x = start_x_underground
+                while x < screen_w:
+                    screen.blit(self.underground_img, (x, y))
+                    x += underground_width
+                y += underground_height
+
     def draw(self, screen):
         screen.blit(self.background_img, self.background_rect)
 
@@ -154,8 +181,8 @@ class BaseLevelScene(Scene):
         screen_h = screen.get_height()
         view_rect = pygame.Rect(self.camera_offset_x, self.camera_offset_y, screen_w, screen_h)
 
-        # Dessiner la city qui se répète à l'infini
-        self._draw_city(screen, screen_w)
+        # Dessiner la city et l'underground qui se répètent à l'infini
+        self._draw_city(screen, screen_w, screen_h)
 
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="mid")
