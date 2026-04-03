@@ -106,6 +106,9 @@ class BaseCutscene(Scene):
         if event.type == pygame.MOUSEBUTTONDOWN:
             if not self.current_action:
                 self.next_message()
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.game.change_scene("pause_menu")
+            return
 
     def update(self):
         # Exécuter l'action en cours

@@ -86,7 +86,7 @@ class Level3(BaseLevelScene):
 
         # --- Camion poubelle de fin de niveau (obstacle solide) ---
         self.bin_truck = BinTruck(x=6086, bottom_y=2697)
-        self.next_scene = "ending_cutscene"
+        self.next_scene = "EndingCutscene"
 
         # --- Listes de collision construites automatiquement ---
         self.setup_level_common()
@@ -94,7 +94,7 @@ class Level3(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=110, ground_y=2191)
 
-        # Config du comportement standard géré par BaseLevelScene.
+        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -113,5 +113,5 @@ class Level3(BaseLevelScene):
             Bin(start_x=5933, ground_y=2696, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
+        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
         self.last_ground_position = (110, 2191)
