@@ -10,6 +10,15 @@ class AfterLvl2Cutscene(BaseCutscene):
             pygame.image.load(os.path.join(self.base_path, "elements", "jefe_thinking.png")).convert_alpha()
         ]
 
+    def get_background_image(self):
+        return "background_midPolluted.png"
+
+    def get_city_image(self):
+        return "factory.png"
+
+    def get_ground_image(self):
+        return "ground_1/midPolluted/ground_mid_1.png"
+
     def get_player_start_pos(self):
         return (-200, 0)
 

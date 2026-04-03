@@ -11,11 +11,24 @@ class BaseCutscene(Scene):
         self.textbox = TextBox(game)
         self.screen_height = pygame.display.get_surface().get_height()
 
-        # Charger les images de fond (communes à toutes les cutscenes)
+        # Charger les images de fond
         self.backgroundImg = pygame.image.load(
-            os.path.join(self.base_path, "backgrounds", "blue.png")).convert()
+            os.path.join(self.base_path, "backgrounds", self.get_background_image())).convert()
+        self.cityImg = pygame.image.load(
+            os.path.join(self.base_path, "backgrounds", self.get_city_image())).convert_alpha()
         self.ground = pygame.image.load(
-            os.path.join(self.base_path, "backgrounds", "ground.png")).convert_alpha()
+            os.path.join(self.base_path, "backgrounds", self.get_ground_image())).convert_alpha()
+
+        # Position des éléments de fond
+        self.background_rect = self.backgroundImg.get_rect(topleft=(0, 0))
+        # Ground en bas de l'écran (répété 4 fois)
+        self.ground_rects = []
+        for i in range(4):
+            rect = self.ground.get_rect(bottomleft=(i * self.ground.get_width(), self.screen_height))
+            self.ground_rects.append(rect)
+        # City juste au-dessus du ground (2 fois de suite)
+        self.city_rect = self.cityImg.get_rect(bottomleft=(0, self.ground_rects[0].top))
+        self.city_rect2 = self.cityImg.get_rect(bottomleft=(self.city_rect.right, self.ground_rects[0].top))
 
         # Charger les images du joueur (communes à toutes les cutscenes)
         self.playerImg = [
@@ -30,15 +43,11 @@ class BaseCutscene(Scene):
         # Charger les images du jefe (spécifique à chaque cutscene)
         self.jefeImg = self.get_jefe_images()
 
-        # Position des éléments de fond
-        self.background_rect = self.backgroundImg.get_rect(topleft=(0, 0))
-        self.ground_rect = self.ground.get_rect(bottomleft=(0, self.screen_height))
-
         # Position des personnages (spécifique à chaque cutscene)
         player_start = self.get_player_start_pos()
         jefe_start = self.get_jefe_start_pos()
-        self.player_rect = self.playerImg[0].get_rect(bottomleft=(player_start[0], self.ground_rect.top))
-        self.jefe_rect = self.jefeImg[0].get_rect(bottomleft=(jefe_start[0], self.ground_rect.top))
+        self.player_rect = self.playerImg[0].get_rect(bottomleft=(player_start[0], self.ground_rects[0].top))
+        self.jefe_rect = self.jefeImg[0].get_rect(bottomleft=(jefe_start[0], self.ground_rects[0].top))
 
         # Animation du joueur
         self.player_animation_index = 0
@@ -65,6 +74,18 @@ class BaseCutscene(Scene):
     def get_jefe_images(self):
         """Retourne la liste des images du jefe. À surcharger."""
         raise NotImplementedError("Les sous-classes doivent implémenter get_jefe_images()")
+
+    def get_background_image(self):
+        """Retourne le nom du fichier background. À surcharger."""
+        return "background_polluted.png"
+
+    def get_city_image(self):
+        """Retourne le nom du fichier city. À surcharger."""
+        return "polluted.png"
+
+    def get_ground_image(self):
+        """Retourne le chemin du fichier ground. À surcharger."""
+        return "ground_1/clean/ground_mid_1.png"
 
     def get_player_start_pos(self):
         """Retourne la position initiale du joueur (x, y). À surcharger."""
@@ -190,8 +211,12 @@ class BaseCutscene(Scene):
     # ============================================================
 
     def draw(self, screen):
+        # Dessiner le fond (background, city x2, ground x4)
         screen.blit(self.backgroundImg, self.background_rect)
-        screen.blit(self.ground, self.ground_rect)
+        screen.blit(self.cityImg, self.city_rect)
+        screen.blit(self.cityImg, self.city_rect2)
+        for rect in self.ground_rects:
+            screen.blit(self.ground, rect)
 
         # Dessiner le joueur avec l'animation
         if self.player_direction == 1:

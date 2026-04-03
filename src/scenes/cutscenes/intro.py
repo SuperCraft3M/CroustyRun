@@ -16,6 +16,15 @@ class IntroCutscene(BaseCutscene):
             pygame.image.load(os.path.join(self.base_path, "elements", "jefe_intro_sit.png")).convert_alpha()
         ]
 
+    def get_background_image(self):
+        return "background_polluted.png"
+
+    def get_city_image(self):
+        return "polluted.png"
+
+    def get_ground_image(self):
+        return "ground_1/polluted/ground_mid_1.png"
+
     def get_player_start_pos(self):
         return (-100, 0)
 
@@ -78,6 +87,7 @@ class IntroCutscene(BaseCutscene):
 
     def draw(self, screen):
         super().draw(screen)
+
         if self.asking_name:
             font = pygame.font.Font(None, 48)
             text_surface = font.render(self.typed_name + "_", True, (255, 255, 255))
