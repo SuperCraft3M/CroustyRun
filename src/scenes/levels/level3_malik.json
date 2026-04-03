@@ -1,6 +1,7 @@
 {
   "level_width": 6500,
   "level_height": 3000,
+  "level_pollution": "clean",
   "elements": [
     {
       "type": "MobilePlatform",

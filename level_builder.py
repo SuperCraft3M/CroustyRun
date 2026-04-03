@@ -184,6 +184,7 @@ class LevelBuilder:
         self.running = True
         self.level_width = 6000
         self.level_height = 3000
+        self.level_pollution = "polluted"  # Niveau de pollution global du niveau (polluted, midPolluted, clean)
 
         # Plan de travail plus grand que le niveau pour avoir de l'espace autour
         self.workspace_width = self.level_width * 2
@@ -710,7 +711,8 @@ class LevelBuilder:
             ("Load", self.load_level),
             ("Export", self.export_code),
             ("New", self.new_level),
-            ("Settings", self.edit_level_settings)
+            ("Settings", self.edit_level_settings),
+            ("Pollution", self.cycle_pollution)
         ]
 
         for i, (label, callback) in enumerate(buttons):
@@ -720,6 +722,13 @@ class LevelBuilder:
             if button_rect.collidepoint(mouse_x, mouse_y):
                 callback()
                 break
+
+    def cycle_pollution(self):
+        """Cycle entre les différents niveaux de pollution"""
+        pollution_options = ["polluted", "midPolluted", "clean"]
+        current_index = pollution_options.index(self.level_pollution) if self.level_pollution in pollution_options else 0
+        next_index = (current_index + 1) % len(pollution_options)
+        self.level_pollution = pollution_options[next_index]
 
     def handle_properties_panel_click(self, mouse_x, mouse_y):
         """Gère les clics dans le panneau de propriétés"""
@@ -1804,12 +1813,21 @@ class LevelBuilder:
         start_x = self.sidebar_width + 10
         start_y = 10
 
+        # Couleur du bouton pollution selon le niveau
+        pollution_colors = {
+            "polluted": (150, 100, 100),
+            "midPolluted": (150, 150, 100),
+            "clean": (100, 150, 100)
+        }
+        pollution_color = pollution_colors.get(self.level_pollution, GRAY)
+
         buttons = [
             ("Save", GREEN),
             ("Load", BLUE),
             ("Export", ORANGE),
             ("New", YELLOW),
-            ("Settings", GRAY)
+            ("Settings", GRAY),
+            (f"Poll: {self.level_pollution[:6]}", pollution_color)
         ]
 
         for i, (label, color) in enumerate(buttons):
@@ -1842,10 +1860,10 @@ class LevelBuilder:
         cam_surface = self.small_font.render(cam_text, True, WHITE)
         self.screen.blit(cam_surface, (self.sidebar_width + 400, info_y))
 
-        # Nombre d'éléments
-        count_text = f"Elements: {len(self.elements)} | Ground: {len(self.ground_sections)}"
+        # Nombre d'éléments et niveau de pollution
+        count_text = f"Elements: {len(self.elements)} | Ground: {len(self.ground_sections)} | Pollution: {self.level_pollution}"
         count_surface = self.small_font.render(count_text, True, WHITE)
-        self.screen.blit(count_surface, (self.sidebar_width + 650, info_y))
+        self.screen.blit(count_surface, (self.sidebar_width + 600, info_y))
 
         # Sélection multiple
         if len(self.multi_selection) > 1:
@@ -1910,6 +1928,7 @@ class LevelBuilder:
         data = {
             "level_width": self.level_width,
             "level_height": self.level_height,
+            "level_pollution": self.level_pollution,
             "elements": [
                 {
                     "type": el.type,
@@ -1954,6 +1973,7 @@ class LevelBuilder:
 
             self.level_width = data.get("level_width", 6000)
             self.level_height = data.get("level_height", 3000)
+            self.level_pollution = data.get("level_pollution", "polluted")
 
             self.elements = []
             for el_data in data.get("elements", []):
@@ -2050,12 +2070,6 @@ class LevelBuilder:
             "",
             f"        self.level_width = {self.level_width}",
             f"        self.level_height = {self.level_height}",
-            "",
-            "        # --- Fond ---",
-            "        self.background_img = pygame.image.load(",
-            "            os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"..\", \"assets\", \"backgrounds\", \"blue.png\")",
-            "        ).convert()",
-            "        self.background_rect = self.background_img.get_rect(topleft=(0, 0))",
             "",
             "        # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---",
             "        self.ground_sections = build_ground_sections(self.level_height, ["
@@ -2216,6 +2230,11 @@ class LevelBuilder:
 
         code_lines.append("")
 
+        # Méthode pour le niveau de pollution
+        code_lines.append(f"    def get_pollution_level(self):")
+        code_lines.append(f"        return \"{self.level_pollution}\"")
+        code_lines.append("")
+
         return "\n".join(code_lines)
 
     def _generate_element_code(self, element):
@@ -2299,7 +2318,7 @@ class LevelBuilder:
             self.camera_y = 0
 
     def edit_level_settings(self):
-        """Édite les paramètres du niveau (taille, etc.)"""
+        """Édite les paramètres du niveau (taille, pollution, etc.)"""
         try:
             width = simpledialog.askinteger("Level Width", "Enter level width:",
                                            initialvalue=self.level_width,
@@ -2312,6 +2331,17 @@ class LevelBuilder:
                                             minvalue=600, maxvalue=10000)
             if height:
                 self.level_height = height
+
+            # Choix du niveau de pollution
+            pollution_options = ["polluted", "midPolluted", "clean"]
+            current_index = pollution_options.index(self.level_pollution) if self.level_pollution in pollution_options else 0
+            pollution = simpledialog.askstring(
+                "Level Pollution",
+                "Enter pollution level (polluted, midPolluted, clean):",
+                initialvalue=self.level_pollution
+            )
+            if pollution and pollution in pollution_options:
+                self.level_pollution = pollution
         except:
             pass
 

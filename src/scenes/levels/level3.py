@@ -13,12 +13,6 @@ class Level3(BaseLevelScene):
         self.level_width = 6500
         self.level_height = 3000
 
-        # --- Fond ---
-        self.background_img = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")
-        ).convert()
-        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
-
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=1800, end_x=3412, variant=2, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
@@ -115,3 +109,6 @@ class Level3(BaseLevelScene):
 
         # --- Sauvegarde de la derni�re position (pour respawn apr�s chute) ---
         self.last_ground_position = (110, 2191)
+
+    def get_pollution_level(self):
+        return "clean"

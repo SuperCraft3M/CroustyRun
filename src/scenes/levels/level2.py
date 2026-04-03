@@ -13,17 +13,11 @@ class Level2(BaseLevelScene):
         self.level_width = 7375
         self.level_height = 3000
 
-        # --- Fond ---
-        self.background_img = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")
-        ).convert()
-        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
-
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
-            dict(start_x=-13, end_x=1196, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False, bottom_y=3010),
+            dict(start_x=-13, end_x=1196, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=1504, end_x=2713, variant=3, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
-            dict(start_x=2709, end_x=3918, variant=2, polluted="midPolluted", has_left=False, has_left_omen=True, has_right=True, has_right_omen=False, bottom_y=3000),
+            dict(start_x=2709, end_x=3918, variant=2, polluted="midPolluted", has_left=False, has_left_omen=True, has_right=True, has_right_omen=False),
             dict(start_x=4194, end_x=6209, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=6344, end_x=7553, variant=2, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
@@ -91,7 +85,7 @@ class Level2(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=106, ground_y=2831)
 
-        # Config du comportement standard géré par BaseLevelScene.
+        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -108,5 +102,8 @@ class Level2(BaseLevelScene):
             Bin(start_x=1794, ground_y=2558, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
+        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
         self.last_ground_position = (106, 2831)
+
+    def get_pollution_level(self):
+        return "midPolluted"

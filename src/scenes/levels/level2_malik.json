@@ -1,6 +1,7 @@
 {
   "level_width": 7375,
   "level_height": 3000,
+  "level_pollution": "midPolluted",
   "elements": [
     {
       "type": "Player",
@@ -455,7 +456,7 @@
     {
       "type": "GroundSection",
       "x": -13.0,
-      "y": -10.0,
+      "y": 0.0,
       "width": 1209,
       "height": 165,
       "params": {
@@ -485,7 +486,7 @@
     {
       "type": "GroundSection",
       "x": 2709.000000000001,
-      "y": -4.547473508864641e-13,
+      "y": 0,
       "width": 1209,
       "height": 303,
       "params": {

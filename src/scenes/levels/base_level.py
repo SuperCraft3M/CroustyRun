@@ -65,6 +65,48 @@ class BaseLevelScene(Scene):
         self.bin_truck = None  # Nouveau camion poubelle
         self.next_scene = None  # Nom de la scène suivante (cutscene)
 
+        # Charger les images de fond (background et city)
+        self.backgrounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds")
+        self._load_background_images()
+
+    def _load_background_images(self):
+        """Charge les images de fond (background et city) selon le niveau de pollution."""
+        pollution = self.get_pollution_level()
+
+        # Mapping des noms de fichiers selon le niveau de pollution
+        background_files = {
+            "polluted": "background_polluted.png",
+            "midPolluted": "background_midPolluted.png",
+            "clean": "background_clean.png"
+        }
+        city_files = {
+            "polluted": "polluted.png",
+            "midPolluted": "midPolluted.png",
+            "clean": "clean.png"
+        }
+
+        # Charger le background
+        bg_file = background_files.get(pollution, "background_polluted.png")
+        self.background_img = pygame.image.load(
+            os.path.join(self.backgrounds_path, bg_file)
+        ).convert()
+        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
+
+        # Charger la city
+        city_file = city_files.get(pollution, "polluted.png")
+        self.city_img = pygame.image.load(
+            os.path.join(self.backgrounds_path, city_file)
+        ).convert_alpha()
+
+    def get_pollution_level(self):
+        """Retourne le niveau de pollution du niveau. À surcharger dans les sous-classes."""
+        return "polluted"
+
+    def get_city_base_y(self):
+        """Retourne la position Y de base pour la city.
+        Par défaut, 164 pixels depuis le bas (hauteur du ground_mid_1)."""
+        return 164
+
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
         self.bricks_below_ids = {
@@ -81,12 +123,39 @@ class BaseLevelScene(Scene):
         self.ladder_rects = build_ladder_rects(self.elements)
         self.top_platforms = build_top_platforms(self.elements)
 
+    def _draw_city(self, screen, screen_w):
+        """Dessine la city qui se répète à l'infini en arrière-plan."""
+        if not hasattr(self, 'city_img'):
+            return
+
+        city_width = self.city_img.get_width()
+        city_height = self.city_img.get_height()
+
+        # Position Y de la city : au-dessus du ground (164px de hauteur par défaut)
+        # En pygame, Y=0 est en haut, donc on calcule depuis level_height
+        ground_height = self.get_city_base_y()  # 164 par défaut
+        # La city se place juste au-dessus du ground, donc à level_height - ground_height - city_height
+        city_world_y = self.level_height - ground_height - city_height
+        city_screen_y = city_world_y - self.camera_offset_y
+
+        # Calculer la première position X visible
+        start_x = -(self.camera_offset_x % city_width)
+
+        # Dessiner la city en boucle pour couvrir tout l'écran
+        x = start_x
+        while x < screen_w:
+            screen.blit(self.city_img, (x, city_screen_y))
+            x += city_width
+
     def draw(self, screen):
         screen.blit(self.background_img, self.background_rect)
 
         screen_w = screen.get_width()
         screen_h = screen.get_height()
         view_rect = pygame.Rect(self.camera_offset_x, self.camera_offset_y, screen_w, screen_h)
+
+        # Dessiner la city qui se répète à l'infini
+        self._draw_city(screen, screen_w)
 
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="mid")

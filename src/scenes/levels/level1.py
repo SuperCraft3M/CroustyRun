@@ -13,12 +13,6 @@ class Level1(BaseLevelScene):
         self.level_width = 7400
         self.level_height = 3000
 
-        # --- Fond ---
-        self.background_img = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")
-        ).convert()
-        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
-
         # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=0, end_x=2015, variant=1, polluted="polluted", has_left=False, has_left_omen=False, has_right=True, has_right_omen=False),
@@ -50,42 +44,42 @@ class Level1(BaseLevelScene):
             LuckyCrousty(x=1850, bottom_y=2600),
             Obstacle(x=4549, bottom_y=2559),
             Obstacle(x=5419, bottom_y=2559),
+            Ladder(x=2592, bottom_y=2529, is_top=False),
             Obstacle(x=4549, bottom_y=2513),
             Obstacle(x=5464, bottom_y=2513),
-            Ladder(x=2600, bottom_y=2500, is_top=False),
+            Ladder(x=2592, bottom_y=2484, is_top=False),
             Obstacle(x=4549, bottom_y=2467),
             LuckyCrousty(x=3402, bottom_y=2456),
-            Ladder(x=2600, bottom_y=2455, is_top=False),
+            Ladder(x=2592, bottom_y=2439, is_top=False),
             Brick(x=3357, bottom_y=2426, version=2),
             Brick(x=3447, bottom_y=2426, version=2),
             Obstacle(x=4549, bottom_y=2421),
-            Ladder(x=2600, bottom_y=2410, is_top=False),
+            Ladder(x=2592, bottom_y=2394, is_top=False),
             Obstacle(x=4549, bottom_y=2375),
-            Ladder(x=2600, bottom_y=2365, is_top=False),
+            Ladder(x=2592, bottom_y=2349, is_top=False),
             Obstacle(x=4549, bottom_y=2329),
-            Ladder(x=2600, bottom_y=2320, is_top=False),
+            Ladder(x=2592, bottom_y=2304, is_top=False),
             Obstacle(x=4549, bottom_y=2283),
-            Ladder(x=2600, bottom_y=2275, is_top=False),
-            Ladder(x=2600, bottom_y=2230, is_top=False),
-            Ladder(x=2600, bottom_y=2185, is_top=False),
-            Ladder(x=2600, bottom_y=2140, is_top=False),
-            Ladder(x=2600, bottom_y=2095, is_top=False),
-            Ladder(x=2600, bottom_y=2050, is_top=False),
-            Ladder(x=2600, bottom_y=2005, is_top=False),
-            Ladder(x=2600, bottom_y=1960, is_top=False),
-            Ladder(x=2600, bottom_y=1915, is_top=False),
-            Ladder(x=2600, bottom_y=1870, is_top=False),
-            Ladder(x=2600, bottom_y=1825, is_top=False),
-            Ladder(x=2600, bottom_y=1780, is_top=False),
-            Ladder(x=2600, bottom_y=1735, is_top=False),
+            Ladder(x=2592, bottom_y=2259, is_top=False),
+            Ladder(x=2592, bottom_y=2214, is_top=False),
+            Ladder(x=2592, bottom_y=2169, is_top=False),
+            Ladder(x=2592, bottom_y=2124, is_top=False),
+            Ladder(x=2592, bottom_y=2079, is_top=False),
+            Ladder(x=2592, bottom_y=2034, is_top=False),
+            Ladder(x=2592, bottom_y=1989, is_top=False),
+            Ladder(x=2592, bottom_y=1944, is_top=False),
+            Ladder(x=2592, bottom_y=1899, is_top=False),
+            Ladder(x=2592, bottom_y=1854, is_top=False),
+            Ladder(x=2592, bottom_y=1809, is_top=False),
+            Ladder(x=2592, bottom_y=1764, is_top=False),
             Cloud(x=4192, bottom_y=1726, version=1, state="polluted", is_obstacle=True),
+            Ladder(x=2592, bottom_y=1719, is_top=False),
             Cloud(x=1494, bottom_y=1692, version=2, state="polluted", is_obstacle=True),
-            Ladder(x=2600, bottom_y=1690, is_top=False),
+            Ladder(x=2592, bottom_y=1674, is_top=False),
             Cloud(x=2248, bottom_y=1666, version=1, state="polluted", is_obstacle=True),
-            Ladder(x=2600, bottom_y=1645, is_top=False),
+            Ladder(x=2592, bottom_y=1629, is_top=False),
             Cloud(x=1885, bottom_y=1600, version=2, state="polluted", is_obstacle=True),
-            Ladder(x=2600, bottom_y=1600, is_top=False),
-            Ladder(x=2600, bottom_y=1555, is_top=True),
+            Ladder(x=2592, bottom_y=1584, is_top=True),
             Obstacle(x=2710, bottom_y=1540),
             Brick(x=3770, bottom_y=1540, version=1),
             Brick(x=3815, bottom_y=1540, version=1),
@@ -118,11 +112,11 @@ class Level1(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=59, ground_y=2835)
 
-        # Config du comportement standard gï¿½rï¿½ par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
-        self.auto_game_over_enabled = True
+        self.auto_game_over_enabled = False
 
         # --- Ennemis ---
         self.enemies = [
@@ -136,5 +130,8 @@ class Level1(BaseLevelScene):
             Bin(start_x=3700, ground_y=1540, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derniï¿½re position (pour respawn aprï¿½s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (59, 2835)
+
+    def get_pollution_level(self):
+        return "polluted"
