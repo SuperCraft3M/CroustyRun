@@ -80,7 +80,7 @@ class Level3(BaseLevelScene):
 
         # --- Camion poubelle de fin de niveau (obstacle solide) ---
         self.bin_truck = BinTruck(x=6086, bottom_y=2697)
-        self.next_scene = "EndingCutscene"
+        self.next_scene = "ending_cutscene"
 
         # --- Listes de collision construites automatiquement ---
         self.setup_level_common()

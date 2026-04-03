@@ -65,6 +65,10 @@ class BaseCutscene(Scene):
         # Action en cours
         self.current_action = None
 
+        # Son de marche sur le ground
+        self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.base_path, "sounds", "ground.mp3"))
+        self.is_ground_sound_playing = False
+
         self._init_timer()
 
     # ============================================================
@@ -128,8 +132,13 @@ class BaseCutscene(Scene):
             if not self.current_action:
                 self.next_message()
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self._stop_ground_sound()
             self.game.change_scene("pause_menu")
             return
+
+    def exit(self):
+        """Appelée quand on quitte la cutscene."""
+        self._stop_ground_sound()
 
     def update(self):
         # Exécuter l'action en cours
@@ -159,21 +168,38 @@ class BaseCutscene(Scene):
         if self.player_rect.x < target_x:
             self.player_direction = 1
             self.player_rect.x += speed
+            # Jouer le son de marche si pas déjà en cours
+            if not self.is_ground_sound_playing:
+                self.ground_walk_sound.play(-1)
+                self.is_ground_sound_playing = True
             if self.player_rect.x >= target_x:
                 self.player_rect.x = target_x
+                self._stop_ground_sound()
                 return True
         elif self.player_rect.x > target_x:
             self.player_direction = -1
             self.player_rect.x -= speed
+            # Jouer le son de marche si pas déjà en cours
+            if not self.is_ground_sound_playing:
+                self.ground_walk_sound.play(-1)
+                self.is_ground_sound_playing = True
             if self.player_rect.x <= target_x:
                 self.player_rect.x = target_x
+                self._stop_ground_sound()
                 return True
         else:
+            self._stop_ground_sound()
             return True
 
         # Animer le joueur
         self._animate_player()
         return False
+
+    def _stop_ground_sound(self):
+        """Arrête le son de marche."""
+        if self.is_ground_sound_playing:
+            self.ground_walk_sound.stop()
+            self.is_ground_sound_playing = False
 
     def move_jefe_to(self, target_x, speed=3):
         """Fait marcher le jefe vers une position. Retourne True quand terminé."""

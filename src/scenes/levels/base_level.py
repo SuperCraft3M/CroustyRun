@@ -51,6 +51,11 @@ class BaseLevelScene(Scene):
         self.auto_game_over_enabled = True
         self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
+        # Son de marche sur le ground
+        self.sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
+        self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "ground.mp3"))
+        self.is_ground_sound_playing = False
+
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
@@ -284,6 +289,10 @@ class BaseLevelScene(Scene):
     def exit(self):
         if self.game.timer.running:
             self.game.timer.pause()
+        # Arrêter le son de marche quand on quitte le niveau
+        if self.is_ground_sound_playing:
+            self.ground_walk_sound.stop()
+            self.is_ground_sound_playing = False
 
     def handle_events(self, event):
         super().handle_events(event)
@@ -308,6 +317,9 @@ class BaseLevelScene(Scene):
             top_platforms=self.top_platforms,
             bricks_below_ids=self.bricks_below_ids,
         )
+
+        # Mettre à jour le son de marche sur le ground
+        self._update_ground_walk_sound()
 
         if self.track_last_ground_position and self.player.on_ground:
             # Ne sauvegarder la position que si le joueur est sur un sol fixe (GroundSection)
@@ -528,4 +540,44 @@ class BaseLevelScene(Scene):
                     return True
 
         return False
+
+    def _is_player_on_ground_section(self):
+        """Vérifie si le joueur est uniquement sur un GroundSection (pas sur une plateforme/brick)."""
+        if not self.player.on_ground:
+            return False
+
+        player_feet = pygame.Rect(
+            self.player.rect.left,
+            self.player.rect.bottom,
+            self.player.rect.width,
+            5
+        )
+
+        for section in self.ground_sections:
+            ground_rect = section.get_collision_rect()
+            if player_feet.colliderect(ground_rect):
+                return True
+
+        return False
+
+    def _is_player_walking(self):
+        """Vérifie si le joueur est en train de marcher (touche de déplacement pressée)."""
+        keys = pygame.key.get_pressed()
+        return keys[pygame.K_d] or keys[pygame.K_RIGHT] or keys[pygame.K_q] or keys[pygame.K_LEFT]
+
+    def _update_ground_walk_sound(self):
+        """Met à jour le son de marche sur le ground."""
+        should_play = (
+            self._is_player_on_ground_section() and
+            self._is_player_walking() and
+            self.player.on_ground and
+            not self.player.is_jumping
+        )
+
+        if should_play and not self.is_ground_sound_playing:
+            self.ground_walk_sound.play(-1)  # -1 = loop infini
+            self.is_ground_sound_playing = True
+        elif not should_play and self.is_ground_sound_playing:
+            self.ground_walk_sound.stop()
+            self.is_ground_sound_playing = False
 
