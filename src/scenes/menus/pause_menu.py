@@ -60,6 +60,9 @@ class PauseMenu(Scene):
         small = pygame.transform.scale(screenshot, (self.game.screen_width // 6, self.game.screen_height // 6))
         self.screenshot = pygame.transform.smoothscale(small, (self.game.screen_width, self.game.screen_height))
 
+        # Son
+        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+
     def handle_events(self, event):
         # Pendant le countdown, ignorer tous les inputs
         if self.counting_down:
@@ -70,8 +73,12 @@ class PauseMenu(Scene):
 
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.resume_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self._start_countdown()
             elif self.main_menu_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self._go_to_main_menu()
 
     def _start_countdown(self):

@@ -28,6 +28,9 @@ class GameOverMenu(Scene):
         self.loose_police = pygame.transform.smoothscale(self.loose_police, (new_w, new_h))
         self.title_rect = self.loose_police.get_rect(centerx=center_x, bottom=center_y - 140)
 
+        # Son
+        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+
     def enter(self):
         if self.game.timer.running:
             self.game.timer.pause()
@@ -39,8 +42,12 @@ class GameOverMenu(Scene):
     def handle_events(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.resume_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self._restart_game()
             elif self.leave_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self._go_to_main_menu()
 
     def update(self):

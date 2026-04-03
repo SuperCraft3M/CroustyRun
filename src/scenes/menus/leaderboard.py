@@ -47,6 +47,10 @@ class Leaderboard(Scene):
         self.error_message = None
         self.scores_rendered = []  # Cache
 
+        # Son
+        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+
+
     def enter(self):
         """Appelé quand on entre dans la scène - charge les scores"""
         self.loading = True
@@ -106,6 +110,8 @@ class Leaderboard(Scene):
 
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.back_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self.game.change_scene("main_menu")
 
         if event.type == pygame.KEYDOWN:

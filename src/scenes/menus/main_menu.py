@@ -1,4 +1,8 @@
 import os
+import time
+
+import pygame.mixer
+
 from src.scenes.scene import Scene
 from src.utils.functions import *
 
@@ -32,11 +36,16 @@ class MainMenu(Scene):
         self.options_button_rect = self.infos_button_img.get_rect(midbottom=(center_x, self.quit_button_rect.top - 20))
         self.start_button_rect = self.start_button_img.get_rect(midbottom=(center_x, self.options_button_rect.top - 20))
 
+        # Précharger le son de clic
+        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+
 
     def handle_events(self, event):
         super().handle_events(event)
         if event.type == pygame.MOUSEBUTTONDOWN:
             if self.start_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+
                 self.game.timer.accumulated_time = 0
                 self.game.timer.running = False
 
@@ -46,8 +55,11 @@ class MainMenu(Scene):
                 self.game.change_scene("intro_cutscene")
 
             elif self.options_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
                 self.game.change_scene("leaderboard")
             elif self.quit_button_rect.collidepoint(event.pos):
+                self.click_sound.play()
+                time.sleep(0.3)  # Attendre que le son soit joué
                 quit_game()
 
 
