@@ -602,7 +602,7 @@ class BaseLevelScene(Scene):
         return False
 
     def _is_player_on_mobile_platform(self):
-        """Vérifie si le joueur est sur une MobilePlatform."""
+        """Vérifie si le joueur est sur une MobilePlatform ou un Obstacle."""
         player_feet = pygame.Rect(
             self.player.rect.left,
             self.player.rect.bottom - 5,
@@ -611,7 +611,7 @@ class BaseLevelScene(Scene):
         )
 
         for el in self.elements:
-            if isinstance(el, MobilePlatform):
+            if isinstance(el, (MobilePlatform, Obstacle)):
                 if player_feet.colliderect(el.rect):
                     return True
 
