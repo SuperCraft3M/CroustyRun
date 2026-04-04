@@ -45,6 +45,10 @@ class Ladder:
 class Obstacle:
     """Bloc indestructible : solide sur tous les côtés."""
 
+    # OPTIM: Attribut booléen pour éviter isinstance
+    is_obstacle = True
+    is_mobile_platform = False
+
     def __init__(self, x, bottom_y):
         self.image = _load("block_unbreakable.png")
         self.rect = self.image.get_rect(bottomleft=(x, bottom_y))
@@ -56,6 +60,13 @@ class Obstacle:
 class Brick:
     """Brique de plateforme (version 1 ou 2)."""
 
+    # OPTIM: Attributs booléens pour éviter isinstance
+    is_brick = True
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_spike = False
+    is_mobile_platform = False
+
     def __init__(self, x, bottom_y, version=1):
         filename = "brickV1.png" if version == 1 else "brickV2.png"
         self.image = _load(filename)
@@ -66,6 +77,11 @@ class Brick:
 
 
 class Spike:
+    # OPTIM: Attributs booléens pour éviter isinstance
+    is_spike = True
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_mobile_platform = False
 
     def __init__(self, x, bottom_y):
         self.image = _load("spike.png")
@@ -136,6 +152,12 @@ class PlayerProjectile:
         screen.blit(self.image, temp_rect)
 
 class CroustyItem:
+    # OPTIM: Attributs booléens pour éviter isinstance
+    is_crousty_item = True
+    is_lucky_crousty = False
+    is_spike = False
+    is_mobile_platform = False
+
     def __init__(self, x, bottom_y, type_index, all_solids, vitesse=None, jump_power=-8):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
         names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
@@ -200,6 +222,12 @@ class CroustyItem:
 
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
+
+    # OPTIM: Attributs booléens pour éviter isinstance
+    is_lucky_crousty = True
+    is_crousty_item = False
+    is_spike = False
+    is_mobile_platform = False
 
     def __init__(self, x, bottom_y, forced_type=None, item_vitesse=None, item_jump=-8):
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
@@ -270,6 +298,10 @@ class Cloud:
         state: "clean", "midPolluted" ou "polluted"
         is_obstacle: True → le nuage est solide (collision), False → purement décoratif
     """
+    # OPTIM: Attribut booléen pour éviter isinstance
+    is_cloud = True
+    is_brick = False
+
     def __init__(self, x, bottom_y, version=1, state="clean", is_obstacle=False):
         if state == "clean":
             path = f"clouds/clean/cloud_V{version}.png"
@@ -416,6 +448,10 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 class MobilePlatform:
+    # OPTIM: Attributs booléens pour éviter isinstance
+    is_mobile_platform = True
+    is_obstacle = False
+
     def __init__(self, all_solids, x, bottom_y, type_mouvement, cible):
         self.images = [
             _load("MobilePlatform_V1.png"),

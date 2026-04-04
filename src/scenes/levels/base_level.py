@@ -51,6 +51,11 @@ class BaseLevelScene(Scene):
         self.auto_game_over_enabled = True
         self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
+        # OPTIM: Cache pour _is_player_on_mobile_platform
+        self._cached_on_mobile_platform = False
+        self._cached_on_ground_section = False
+        self._last_player_rect_tuple = None
+
         # Son de marche sur le ground
         self.sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
         self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "ground.mp3"))
@@ -145,8 +150,9 @@ class BaseLevelScene(Scene):
 
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
+        # OPTIM: Utilise l'attribut booléen au lieu de isinstance
         self.bricks_below_ids = {
-            id(el.rect) for el in self.elements if isinstance(el, Brick)
+            id(el.rect) for el in self.elements if getattr(el, 'is_brick', False)
         }
         self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
 
@@ -219,8 +225,9 @@ class BaseLevelScene(Scene):
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance
         for el in self.elements:
-            if isinstance(el, MobilePlatform):
+            if getattr(el, 'is_mobile_platform', False):
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect, self)
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
@@ -242,7 +249,8 @@ class BaseLevelScene(Scene):
             if view_rect.colliderect(enemy.rect):
                 enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
-            if hasattr(enemy, "projectiles"):
+            # OPTIM: Utilise l'attribut booléen au lieu de hasattr
+            if getattr(enemy, 'has_projectiles', False):
                 for projectile in enemy.projectiles:
                     if view_rect.colliderect(projectile.rect):
                         projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
@@ -333,8 +341,9 @@ class BaseLevelScene(Scene):
         self.player.handle_events(event)
 
     def update(self):
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance
         for el in self.elements:
-            if isinstance(el, LuckyCrousty):
+            if getattr(el, 'is_lucky_crousty', False):
                 continue  # LuckyCrousty est géré séparément avec level_scene
             if hasattr(el, "update") and callable(el.update):
                 el.update()
@@ -364,8 +373,9 @@ class BaseLevelScene(Scene):
                     self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
                     self.last_position_save_time = temps_actuel
 
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance
         for el in self.elements:
-            if isinstance(el, LuckyCrousty) and not el.activated:
+            if getattr(el, 'is_lucky_crousty', False) and not el.activated:
                 # Check collision classique
                 horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
@@ -376,17 +386,18 @@ class BaseLevelScene(Scene):
                     el.update(self)
 
                     # 2. UPDATE GÉNÉRAL (Mouvement et Items)
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance
         for el in self.elements[:]:
-            if isinstance(el, CroustyItem):
+            if getattr(el, 'is_crousty_item', False):
                 el.update()
                 el.check_player_collision(self.player, self)
-            elif isinstance(el, MobilePlatform):
+            elif getattr(el, 'is_mobile_platform', False):
                 el.animation_rotation()
             # On ajoute l'update pour LuckyCrousty SI il vient d'être activé mais n'a pas encore spawn
-            elif isinstance(el, LuckyCrousty):
+            elif getattr(el, 'is_lucky_crousty', False):
                 if el.activated and not el.has_spawned:
                     el.update(self)
-            elif isinstance(el, Spike):
+            elif getattr(el, 'is_spike', False):
                 touch_top = (self.player.rect.bottom == el.rect.top)
                 overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
                 if touch_top and overlap_x:
@@ -408,7 +419,8 @@ class BaseLevelScene(Scene):
         for i in range(len(self.enemies) - 1, -1, -1):
             enemy = self.enemies[i]
 
-            if isinstance(enemy, Bin):
+            # OPTIM: Utilise l'attribut booléen au lieu de isinstance
+            if getattr(enemy, 'is_bin', False):
                 # Tracker le nombre de projectiles avant l'update pour détecter un nouveau tir
                 projectiles_before = len(enemy.projectiles)
                 enemy.update(self.player, self.solid_rects)
@@ -418,7 +430,8 @@ class BaseLevelScene(Scene):
             else:
                 enemy.update(self.solid_rects)
 
-            if hasattr(enemy, "projectiles"):
+            # OPTIM: Utilise l'attribut booléen au lieu de hasattr
+            if getattr(enemy, 'has_projectiles', False):
                 for p_i in range(len(enemy.projectiles) - 1, -1, -1):
                     projectile = enemy.projectiles[p_i]
                     if self.player.rect.colliderect(projectile.rect):
@@ -472,7 +485,8 @@ class BaseLevelScene(Scene):
             # Collision avec les projectiles des Bin
             if not proj_destroyed:
                 for enemy in self.enemies:
-                    if hasattr(enemy, "projectiles"):
+                    # OPTIM: Utilise l'attribut booléen au lieu de hasattr
+                    if getattr(enemy, 'has_projectiles', False):
                         for ep_i in range(len(enemy.projectiles) - 1, -1, -1):
                             enemy_proj = enemy.projectiles[ep_i]
                             if player_proj.rect.colliderect(enemy_proj.rect):
@@ -571,15 +585,16 @@ class BaseLevelScene(Scene):
             if player_feet.colliderect(ground_rect):
                 return True
 
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance
         # Vérifier si le joueur touche un Cloud obstacle (sol fixe valide pour respawn)
         for el in self.elements:
-            if isinstance(el, Cloud) and el.is_obstacle:
+            if getattr(el, 'is_cloud', False) and el.is_obstacle:
                 if player_feet.colliderect(el.rect):
                     return True
 
         # Vérifier si le joueur touche une Brick ou un Obstacle
         for el in self.elements:
-            if isinstance(el, (Brick, Obstacle)):
+            if getattr(el, 'is_brick', False) or getattr(el, 'is_obstacle', False):
                 if player_feet.colliderect(el.rect):
                     # Marquer qu'on a touché une brick/obstacle
                     self.has_touched_brick = True
@@ -589,6 +604,11 @@ class BaseLevelScene(Scene):
 
     def _is_player_on_ground_section(self):
         """Vérifie si le joueur est uniquement sur un GroundSection (pas sur une plateforme/brick)."""
+        # OPTIM: Utilise le cache si le rect du joueur n'a pas changé
+        current_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
+        if self._last_player_rect_tuple == current_rect_tuple:
+            return self._cached_on_ground_section
+
         # Zone sous les pieds du joueur (plus grande pour éviter les faux négatifs)
         player_feet = pygame.Rect(
             self.player.rect.left,
@@ -600,12 +620,19 @@ class BaseLevelScene(Scene):
         for section in self.ground_sections:
             ground_rect = section.get_collision_rect()
             if player_feet.colliderect(ground_rect):
+                self._cached_on_ground_section = True
                 return True
 
+        self._cached_on_ground_section = False
         return False
 
     def _is_player_on_mobile_platform(self):
         """Vérifie si le joueur est sur une MobilePlatform ou un Obstacle."""
+        # OPTIM: Utilise le cache si le rect du joueur n'a pas changé
+        current_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
+        if self._last_player_rect_tuple == current_rect_tuple:
+            return self._cached_on_mobile_platform
+
         player_feet = pygame.Rect(
             self.player.rect.left,
             self.player.rect.bottom - 5,
@@ -614,10 +641,13 @@ class BaseLevelScene(Scene):
         )
 
         for el in self.elements:
-            if isinstance(el, (MobilePlatform, Obstacle)):
+            # OPTIM: Utilise des attributs booléens au lieu de isinstance
+            if getattr(el, 'is_mobile_platform', False) or getattr(el, 'is_obstacle', False):
                 if player_feet.colliderect(el.rect):
+                    self._cached_on_mobile_platform = True
                     return True
 
+        self._cached_on_mobile_platform = False
         return False
 
     def _is_player_walking(self):
@@ -629,6 +659,9 @@ class BaseLevelScene(Scene):
 
     def _update_ground_walk_sound(self):
         """Met à jour le son de marche sur le ground et sur les MobilePlatform."""
+        # OPTIM: Mettre à jour le cache du rect du joueur
+        self._last_player_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
+
         # Vérifier si le joueur marche sur un GroundSection ou une MobilePlatform
         on_ground_section = self._is_player_on_ground_section()
         on_mobile_platform = self._is_player_on_mobile_platform()
