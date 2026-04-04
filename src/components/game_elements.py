@@ -539,7 +539,7 @@ class GroundSection:
 
         v = str(variant)
         p = str(self.polluted)
-        folder = f"ground_{v}\\{p}\\"
+        folder = f"ground_{v}"+os.sep+p+os.sep
 
         # Chargement des tuiles
         self.img_left = _load_bg(folder + f"ground_left_{v}.png")
