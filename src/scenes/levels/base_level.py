@@ -61,6 +61,14 @@ class BaseLevelScene(Scene):
         self.jump_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "jump.mp3"))
         self.player_was_on_ground = True  # Pour détecter le début du saut
 
+        # Son de perte de vie
+        self.oof_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "oof.mp3"))
+
+        # Son de marche sur métal (MobilePlatform)
+        self.metal_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "walk_metal.mp3"))
+        self.is_metal_sound_playing = False
+        self.metal_sound_grace_frames = 0
+
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
@@ -298,6 +306,10 @@ class BaseLevelScene(Scene):
         if self.is_ground_sound_playing:
             self.ground_walk_sound.stop()
             self.is_ground_sound_playing = False
+        # Arrêter le son de marche sur métal quand on quitte le niveau
+        if self.is_metal_sound_playing:
+            self.metal_walk_sound.stop()
+            self.is_metal_sound_playing = False
 
     def handle_events(self, event):
         super().handle_events(event)
@@ -368,6 +380,7 @@ class BaseLevelScene(Scene):
                     if not self.isEnemyCollision:
                         self.isEnemyCollision = True
                         self.player.add_hearts(-1)
+                        self.oof_sound.play()
                         self.time_collide_enemies = time.time()
                         self.player.bounce(velocity=-15)
             elif hasattr(el, 'update'):
@@ -396,6 +409,7 @@ class BaseLevelScene(Scene):
                         if not self.isEnemyCollision:
                             self.isEnemyCollision = True
                             self.player.add_hearts(-1)
+                            self.oof_sound.play()
                             self.time_collide_enemies = time.time()
 
             if self.player.rect.colliderect(enemy.rect):
@@ -412,6 +426,7 @@ class BaseLevelScene(Scene):
                         self.time_collide_enemies = time.time()
                         self.isEnemyCollision = True
                         self.player.add_hearts(-1)
+                        self.oof_sound.play()
 
         # Gestion des collisions des projectiles du joueur
         for p_i in range(len(self.player.projectiles) - 1, -1, -1):
@@ -474,6 +489,7 @@ class BaseLevelScene(Scene):
 
         if self.fall_respawn_enabled and not self.isEnemyCollision and self._is_player_falling_out():
             self.player.add_hearts(-1)
+            self.oof_sound.play()
             self.isEnemyCollision = True
             self.time_collide_enemies = time.time()
             if self.last_ground_position is not None:
@@ -568,6 +584,22 @@ class BaseLevelScene(Scene):
 
         return False
 
+    def _is_player_on_mobile_platform(self):
+        """Vérifie si le joueur est sur une MobilePlatform."""
+        player_feet = pygame.Rect(
+            self.player.rect.left,
+            self.player.rect.bottom - 5,
+            self.player.rect.width,
+            15
+        )
+
+        for el in self.elements:
+            if isinstance(el, MobilePlatform):
+                if player_feet.colliderect(el.rect):
+                    return True
+
+        return False
+
     def _is_player_walking(self):
         """Vérifie si le joueur est en train de marcher (touche de déplacement pressée)."""
         keys = pygame.key.get_pressed()
@@ -576,14 +608,17 @@ class BaseLevelScene(Scene):
                 keys[pygame.K_a])  # K_a pour QWERTY
 
     def _update_ground_walk_sound(self):
-        """Met à jour le son de marche sur le ground."""
-        # Vérifier si le joueur marche sur un GroundSection
+        """Met à jour le son de marche sur le ground et sur les MobilePlatform."""
+        # Vérifier si le joueur marche sur un GroundSection ou une MobilePlatform
         on_ground_section = self._is_player_on_ground_section()
+        on_mobile_platform = self._is_player_on_mobile_platform()
         is_walking = self._is_player_walking()
 
-        should_play = on_ground_section and is_walking
+        should_play_ground = on_ground_section and is_walking and not on_mobile_platform
+        should_play_metal = on_mobile_platform and is_walking
 
-        if should_play:
+        # Gestion du son de marche sur le ground
+        if should_play_ground:
             # Réinitialiser les frames de grâce
             self.ground_sound_grace_frames = 5  # 5 frames de grâce
             if not self.is_ground_sound_playing:
@@ -596,4 +631,17 @@ class BaseLevelScene(Scene):
             elif self.is_ground_sound_playing:
                 self.ground_walk_sound.stop()
                 self.is_ground_sound_playing = False
+
+        # Gestion du son de marche sur métal (MobilePlatform)
+        if should_play_metal:
+            self.metal_sound_grace_frames = 5
+            if not self.is_metal_sound_playing:
+                self.metal_walk_sound.play(-1)
+                self.is_metal_sound_playing = True
+        else:
+            if self.metal_sound_grace_frames > 0:
+                self.metal_sound_grace_frames -= 1
+            elif self.is_metal_sound_playing:
+                self.metal_walk_sound.stop()
+                self.is_metal_sound_playing = False
 
