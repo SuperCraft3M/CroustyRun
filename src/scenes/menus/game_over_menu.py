@@ -15,13 +15,13 @@ class GameOverMenu(Scene):
 
         base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
         self.resume_button_img = pygame.image.load(os.path.join(base_path, "button_resume.png")).convert_alpha()
-        self.leave_button_img = pygame.image.load(os.path.join(base_path, "button_leave.png")).convert_alpha()
+        self.main_button_img = pygame.image.load(os.path.join(base_path, "button_main.png")).convert_alpha()
         self.loose_police  = pygame.image.load(os.path.join(base_path, "police_loose.png")).convert_alpha()
 
         center_x = self.game.screen_width / 2
         center_y = self.game.screen_height / 2 + 50
         self.resume_button_rect = self.resume_button_img.get_rect(midbottom=(center_x, center_y))
-        self.leave_button_rect = self.leave_button_img.get_rect(midtop=(center_x, center_y + 15))
+        self.main_button_rect = self.main_button_img.get_rect(midtop=(center_x, center_y + 15))
 
         new_w = int(self.loose_police.get_width() * 2)
         new_h = int(self.loose_police.get_height() * 2)
@@ -45,7 +45,7 @@ class GameOverMenu(Scene):
                 self.click_sound.play()
 
                 self._restart_game()
-            elif self.leave_button_rect.collidepoint(event.pos):
+            elif self.main_button_rect.collidepoint(event.pos):
                 self.click_sound.play()
 
                 self._go_to_main_menu()
@@ -82,4 +82,4 @@ class GameOverMenu(Scene):
         screen.blit(self.overlay, (0, 0))
         screen.blit(self.loose_police, self.title_rect)
         screen.blit(self.resume_button_img, self.resume_button_rect)
-        screen.blit(self.leave_button_img, self.leave_button_rect)
+        screen.blit(self.main_button_img, self.main_button_rect)
