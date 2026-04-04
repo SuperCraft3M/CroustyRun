@@ -75,6 +75,9 @@ class BaseLevelScene(Scene):
         # Son de tir ennemi (Bin)
         self.shoot_enemy_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "shoot_enemies.mp3"))
 
+        # Son d'activation du LuckyCrousty
+        self.crousty_box_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "crousty_box.mp3"))
+
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
@@ -365,6 +368,7 @@ class BaseLevelScene(Scene):
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
                 if horiz and vert:
                     el.activated = True
+                    self.crousty_box_sound.play()
                     # On force l'update immédiatement pour créer l'item
                     el.update(self)
 
