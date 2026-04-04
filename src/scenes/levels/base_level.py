@@ -69,6 +69,12 @@ class BaseLevelScene(Scene):
         self.is_metal_sound_playing = False
         self.metal_sound_grace_frames = 0
 
+        # Son de mort d'ennemi
+        self.kill_enemy_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "kill_enemy.mp3"))
+
+        # Son de tir ennemi (Bin)
+        self.shoot_enemy_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "shoot_enemies.mp3"))
+
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
@@ -396,7 +402,12 @@ class BaseLevelScene(Scene):
             enemy = self.enemies[i]
 
             if isinstance(enemy, Bin):
+                # Tracker le nombre de projectiles avant l'update pour détecter un nouveau tir
+                projectiles_before = len(enemy.projectiles)
                 enemy.update(self.player, self.solid_rects)
+                # Si un nouveau projectile a été ajouté, jouer le son de tir
+                if len(enemy.projectiles) > projectiles_before:
+                    self.shoot_enemy_sound.play()
             else:
                 enemy.update(self.solid_rects)
 
@@ -416,6 +427,7 @@ class BaseLevelScene(Scene):
                 # Tuer l'ennemi en sautant dessus
                 if self.player.rect.bottom >= enemy.rect.top and self.player.old_bottom <= enemy.rect.top:
                     self.enemies.pop(i)
+                    self.kill_enemy_sound.play()
                     self.player.bounce()
                 else:
                     # Collision latérale : toujours tuer l'ennemi
@@ -446,6 +458,7 @@ class BaseLevelScene(Scene):
                     if player_proj.rect.colliderect(enemy.rect):
                         # Tuer l'ennemi
                         self.enemies.pop(e_i)
+                        self.kill_enemy_sound.play()
                         proj_destroyed = True
                         break
 
