@@ -78,6 +78,9 @@ class BaseLevelScene(Scene):
         # Son d'activation du LuckyCrousty
         self.crousty_box_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "crousty_box.mp3"))
 
+        # Son de chute dans le vide
+        self.fall_void_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "fall_void.mp3"))
+
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
         self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
@@ -506,7 +509,7 @@ class BaseLevelScene(Scene):
 
         if self.fall_respawn_enabled and not self.isEnemyCollision and self._is_player_falling_out():
             self.player.add_hearts(-1)
-            self.oof_sound.play()
+            self.fall_void_sound.play()
             self.isEnemyCollision = True
             self.time_collide_enemies = time.time()
             if self.last_ground_position is not None:
