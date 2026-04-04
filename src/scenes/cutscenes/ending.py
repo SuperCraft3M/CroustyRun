@@ -10,6 +10,10 @@ class EndingCutscene(BaseCutscene):
         super().__init__(game)
         self.score_saved = False
 
+        # Son de saut pour quand le jefe est happy
+        sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
+        self.jump_sound = pygame.mixer.Sound(os.path.join(sounds_path, "jump.mp3"))
+
     def get_jefe_images(self):
         return [
             pygame.image.load(os.path.join(self.base_path, "elements", "jefe_boss.png")).convert_alpha(),
@@ -64,6 +68,8 @@ class EndingCutscene(BaseCutscene):
 
         if index == 1:
             self.jefe_rect.y -= 100
+            # Jouer le son de saut quand le jefe devient happy
+            self.jump_sound.play()
         else:
             self.jefe_rect.y += 100
 

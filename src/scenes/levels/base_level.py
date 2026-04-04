@@ -55,6 +55,11 @@ class BaseLevelScene(Scene):
         self.sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
         self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "ground.mp3"))
         self.is_ground_sound_playing = False
+        self.ground_sound_grace_frames = 0  # Frames de grâce avant d'arrêter le son
+
+        # Son de saut
+        self.jump_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "jump.mp3"))
+        self.player_was_on_ground = True  # Pour détecter le début du saut
 
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
         self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
@@ -321,6 +326,11 @@ class BaseLevelScene(Scene):
         # Mettre à jour le son de marche sur le ground
         self._update_ground_walk_sound()
 
+        # Jouer le son de saut quand le joueur saute
+        if self.player_was_on_ground and not self.player.on_ground and self.player.is_jumping:
+            self.jump_sound.play()
+        self.player_was_on_ground = self.player.on_ground
+
         if self.track_last_ground_position and self.player.on_ground:
             # Ne sauvegarder la position que si le joueur est sur un sol fixe (GroundSection)
             # et non sur une plateforme mobile
@@ -543,14 +553,12 @@ class BaseLevelScene(Scene):
 
     def _is_player_on_ground_section(self):
         """Vérifie si le joueur est uniquement sur un GroundSection (pas sur une plateforme/brick)."""
-        if not self.player.on_ground:
-            return False
-
+        # Zone sous les pieds du joueur (plus grande pour éviter les faux négatifs)
         player_feet = pygame.Rect(
             self.player.rect.left,
-            self.player.rect.bottom,
+            self.player.rect.bottom - 5,
             self.player.rect.width,
-            5
+            15
         )
 
         for section in self.ground_sections:
@@ -563,21 +571,29 @@ class BaseLevelScene(Scene):
     def _is_player_walking(self):
         """Vérifie si le joueur est en train de marcher (touche de déplacement pressée)."""
         keys = pygame.key.get_pressed()
-        return keys[pygame.K_d] or keys[pygame.K_RIGHT] or keys[pygame.K_q] or keys[pygame.K_LEFT]
+        return (keys[pygame.K_d] or keys[pygame.K_RIGHT] or
+                keys[pygame.K_q] or keys[pygame.K_LEFT] or
+                keys[pygame.K_a])  # K_a pour QWERTY
 
     def _update_ground_walk_sound(self):
         """Met à jour le son de marche sur le ground."""
-        should_play = (
-            self._is_player_on_ground_section() and
-            self._is_player_walking() and
-            self.player.on_ground and
-            not self.player.is_jumping
-        )
+        # Vérifier si le joueur marche sur un GroundSection
+        on_ground_section = self._is_player_on_ground_section()
+        is_walking = self._is_player_walking()
 
-        if should_play and not self.is_ground_sound_playing:
-            self.ground_walk_sound.play(-1)  # -1 = loop infini
-            self.is_ground_sound_playing = True
-        elif not should_play and self.is_ground_sound_playing:
-            self.ground_walk_sound.stop()
-            self.is_ground_sound_playing = False
+        should_play = on_ground_section and is_walking
+
+        if should_play:
+            # Réinitialiser les frames de grâce
+            self.ground_sound_grace_frames = 5  # 5 frames de grâce
+            if not self.is_ground_sound_playing:
+                self.ground_walk_sound.play(-1)  # -1 = loop infini
+                self.is_ground_sound_playing = True
+        else:
+            # Décrémenter les frames de grâce
+            if self.ground_sound_grace_frames > 0:
+                self.ground_sound_grace_frames -= 1
+            elif self.is_ground_sound_playing:
+                self.ground_walk_sound.stop()
+                self.is_ground_sound_playing = False
 
