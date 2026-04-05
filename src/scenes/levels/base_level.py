@@ -3,17 +3,7 @@ import os
 
 from src.config import isDevMode
 from src.scenes.scene import Scene
-from src.components.enemy import Bin
 from src.components.game_elements import (
-    BinTruck,
-    Brick,
-    Camion,
-    Cloud,
-    Obstacle,
-    Spike,
-    LuckyCrousty,
-    CroustyItem,
-    MobilePlatform,
     build_ground_collision_rects,
     build_ladder_rects,
     build_solid_rects,

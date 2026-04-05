@@ -78,7 +78,6 @@ def show_time(screen, timer_obj, police, show=1):
 
     timer_text = _show_time_cache["surface"]
     rect_w = _show_time_cache["rect_w"]
-    rect_h = _show_time_cache["rect_h"]
     padding_x = 10
     padding_y = 6
 

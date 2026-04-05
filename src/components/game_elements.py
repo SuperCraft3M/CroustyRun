@@ -661,7 +661,6 @@ class GroundSection:
         self._overlay_tiles = []
 
         mid_w       = self.img_mid.get_width()
-        right_w     = self.img_right.get_width()
         left_omen_w = self.img_left_omen.get_width()
 
         # Mid : remplit [start_x, end_x] (recalibré, donc pile exact)

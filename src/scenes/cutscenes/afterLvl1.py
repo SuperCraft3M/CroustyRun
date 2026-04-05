@@ -1,5 +1,4 @@
 import pygame
-import os
 from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_image
 
 
@@ -24,10 +23,10 @@ class AfterLvl1Cutscene(BaseCutscene):
         return "ground_1/midPolluted/ground_mid_1.png"
 
     def get_player_start_pos(self):
-        return (-100, 0)
+        return -100, 0
 
     def get_jefe_start_pos(self):
-        return (1000, 0)
+        return 1000, 0
 
     def get_next_scene(self):
         return "level2"

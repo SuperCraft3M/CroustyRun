@@ -116,11 +116,11 @@ class BaseCutscene(Scene):
 
     def get_player_start_pos(self):
         """Retourne la position initiale du joueur (x, y). À surcharger."""
-        return (-100, 0)
+        return -100, 0
 
     def get_jefe_start_pos(self):
         """Retourne la position initiale du jefe (x, y). À surcharger."""
-        return (1000, 0)
+        return 1000, 0
 
     def get_messages(self):
         """Retourne la liste des messages. À surcharger."""

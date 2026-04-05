@@ -31,10 +31,10 @@ class EndingCutscene(BaseCutscene):
         return "ground_1/clean/ground_mid_1.png"
 
     def get_player_start_pos(self):
-        return (-200, 0)
+        return -200, 0
 
     def get_jefe_start_pos(self):
-        return (1000, 0)
+        return 1000, 0
 
     def get_next_scene(self):
         return "end_game"

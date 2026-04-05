@@ -1,5 +1,52 @@
 import pygame
 
+
+def _draw_rounded_rect(surface, rect, color, radius):
+    """Dessine un rectangle avec coins arrondis"""
+    pygame.draw.rect(surface, color, rect, border_radius=radius)
+
+
+def _render_multiline_text(lines, font, color):
+    """Rend plusieurs lignes de texte sur une surface"""
+    if not lines:
+        return pygame.Surface((0, 0), pygame.SRCALPHA)
+
+    line_height = font.get_linesize()
+    max_width = max(font.size(line)[0] for line in lines)
+    total_height = line_height * len(lines)
+
+    surface = pygame.Surface((max_width, total_height), pygame.SRCALPHA)
+
+    for i, line in enumerate(lines):
+        line_surface = font.render(line, True, color)
+        # Centrer chaque ligne
+        x = (max_width - line_surface.get_width()) // 2
+        surface.blit(line_surface, (x, i * line_height))
+
+    return surface
+
+
+def _wrap_text(text, font, max_width):
+    """Découpe le texte en plusieurs lignes si nécessaire"""
+    words = text.split(' ')
+    lines = []
+    current_line = ""
+
+    for word in words:
+        test_line = current_line + (" " if current_line else "") + word
+        if font.size(test_line)[0] <= max_width:
+            current_line = test_line
+        else:
+            if current_line:
+                lines.append(current_line)
+            current_line = word
+
+    if current_line:
+        lines.append(current_line)
+
+    return lines
+
+
 class TextBox:
     def __init__(self, game, font_size=36):
         self.game = game
@@ -9,49 +56,6 @@ class TextBox:
         self.margin = 20   # Marge par rapport aux bords de l'écran
         self.bubble_radius = 20  # Rayon pour les coins arrondis des bulles
         self.tail_size = 20  # Taille de la petite pointe de la bulle
-
-    def _draw_rounded_rect(self, surface, rect, color, radius):
-        """Dessine un rectangle avec coins arrondis"""
-        pygame.draw.rect(surface, color, rect, border_radius=radius)
-
-    def _wrap_text(self, text, font, max_width):
-        """Découpe le texte en plusieurs lignes si nécessaire"""
-        words = text.split(' ')
-        lines = []
-        current_line = ""
-
-        for word in words:
-            test_line = current_line + (" " if current_line else "") + word
-            if font.size(test_line)[0] <= max_width:
-                current_line = test_line
-            else:
-                if current_line:
-                    lines.append(current_line)
-                current_line = word
-
-        if current_line:
-            lines.append(current_line)
-
-        return lines
-
-    def _render_multiline_text(self, lines, font, color):
-        """Rend plusieurs lignes de texte sur une surface"""
-        if not lines:
-            return pygame.Surface((0, 0), pygame.SRCALPHA)
-
-        line_height = font.get_linesize()
-        max_width = max(font.size(line)[0] for line in lines)
-        total_height = line_height * len(lines)
-
-        surface = pygame.Surface((max_width, total_height), pygame.SRCALPHA)
-
-        for i, line in enumerate(lines):
-            line_surface = font.render(line, True, color)
-            # Centrer chaque ligne
-            x = (max_width - line_surface.get_width()) // 2
-            surface.blit(line_surface, (x, i * line_height))
-
-        return surface
 
     def _draw_speech_bubble(self, screen, text, position, character_rect=None):
         """Dessine une vraie bulle de dialogue avec une petite pointe pointant vers le personnage"""
@@ -65,8 +69,8 @@ class TextBox:
         font = pygame.font.Font(None, font_size)
 
         # Wrapper le texte
-        lines = self._wrap_text(text, font, max_bubble_width)
-        text_surface = self._render_multiline_text(lines, font, text_color)
+        lines = _wrap_text(text, font, max_bubble_width)
+        text_surface = _render_multiline_text(lines, font, text_color)
 
         # Créer la boîte pour le texte
         box_width = text_surface.get_width() + self.padding * 2
@@ -99,11 +103,6 @@ class TextBox:
         if box_rect.top < self.margin:
             box_rect.top = self.margin
 
-        # Calculer la position de la pointe relative à la bulle
-        # La pointe doit pointer vers tail_target_x, tail_target_y
-        tail_tip_x = tail_target_x
-        tail_tip_y = tail_target_y
-
         # Points d'attache de la pointe sur le bas de la bulle
         # Limiter la position de la pointe pour qu'elle reste dans la bulle
         tail_attach_x = max(box_rect.left + 30, min(tail_target_x, box_rect.right - 30))
@@ -121,11 +120,11 @@ class TextBox:
         main_rect = pygame.Rect(10, 10, box_rect.width, box_rect.height)
 
         # Dessiner le contour arrondi (bordure)
-        self._draw_rounded_rect(bubble_surface, main_rect.inflate(4, 4),
+        _draw_rounded_rect(bubble_surface, main_rect.inflate(4, 4),
                                border_color, self.bubble_radius)
 
         # Dessiner le rectangle principal arrondi
-        self._draw_rounded_rect(bubble_surface, main_rect,
+        _draw_rounded_rect(bubble_surface, main_rect,
                                bubble_color, self.bubble_radius)
 
         # Calculer les points de la pointe en coordonnées locales
@@ -160,8 +159,8 @@ class TextBox:
             # Wrapper le texte si nécessaire
             max_width = self.game.screen_width - self.margin * 4
             font = pygame.font.Font(None, self.base_font_size)
-            lines = self._wrap_text(text, font, max_width)
-            text_surface = self._render_multiline_text(lines, font, text_color)
+            lines = _wrap_text(text, font, max_width)
+            text_surface = _render_multiline_text(lines, font, text_color)
 
             box_rect = text_surface.get_rect().inflate(self.padding * 2, self.padding * 2)
 

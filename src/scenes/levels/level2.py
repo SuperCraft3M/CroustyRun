@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
 from src.scenes.levels.base_level import BaseLevelScene
 from src.components.player import Player
 from src.components.game_elements import *
 from src.components.enemy import *
-from src.utils.functions import *
 
 
 class Level2(BaseLevelScene):
@@ -21,12 +19,6 @@ class Level2(BaseLevelScene):
             dict(start_x=4194, end_x=6209, variant=1, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=6344, end_x=7553, variant=2, polluted="midPolluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
-
-        ground1_y = self.ground_sections[0].ground_y
-        ground2_y = self.ground_sections[1].ground_y
-        ground3_y = self.ground_sections[2].ground_y
-        ground4_y = self.ground_sections[3].ground_y
-        ground5_y = self.ground_sections[4].ground_y
 
         self.elements = [
             Obstacle(x=4192, bottom_y=2835),

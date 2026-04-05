@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
 from src.scenes.levels.base_level import BaseLevelScene
 from src.components.player import Player
 from src.components.game_elements import *
 from src.components.enemy import *
-from src.utils.functions import *
 
 
 class Level3(BaseLevelScene):
@@ -19,10 +17,6 @@ class Level3(BaseLevelScene):
             dict(start_x=3800, end_x=5412, variant=1, polluted="clean", has_left=True, has_left_omen=False, has_right=False, has_right_omen=True),
             dict(start_x=5400, end_x=6609, variant=2, polluted="clean", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
         ])
-
-        ground1_y = self.ground_sections[0].ground_y
-        ground2_y = self.ground_sections[1].ground_y
-        ground3_y = self.ground_sections[2].ground_y
 
         self.elements = [
             Brick(x=3695, bottom_y=2845, version=1),
@@ -88,7 +82,7 @@ class Level3(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=110, ground_y=2191)
 
-        # Config du comportement standard g�r� par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -107,7 +101,7 @@ class Level3(BaseLevelScene):
             Bin(start_x=5933, ground_y=2696, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derni�re position (pour respawn apr�s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (110, 2191)
 
     def get_pollution_level(self):
