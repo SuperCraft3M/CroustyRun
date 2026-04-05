@@ -65,11 +65,6 @@ class BaseLevelScene(Scene):
         self.auto_game_over_enabled = True
         self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
-        # OPTIM: Cache pour _is_player_on_mobile_platform
-        self._cached_on_mobile_platform = False
-        self._cached_on_ground_section = False
-        self._last_player_rect_tuple = None
-
         # Son de marche sur le ground
         self.sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
         self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "ground.mp3"))
@@ -616,11 +611,6 @@ class BaseLevelScene(Scene):
 
     def _is_player_on_ground_section(self):
         """Vérifie si le joueur est uniquement sur un GroundSection (pas sur une plateforme/brick)."""
-        # OPTIM: Utilise le cache si le rect du joueur n'a pas changé
-        current_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
-        if self._last_player_rect_tuple == current_rect_tuple:
-            return self._cached_on_ground_section
-
         # Zone sous les pieds du joueur (plus grande pour éviter les faux négatifs)
         player_feet = pygame.Rect(
             self.player.rect.left,
@@ -632,19 +622,12 @@ class BaseLevelScene(Scene):
         for section in self.ground_sections:
             ground_rect = section.get_collision_rect()
             if player_feet.colliderect(ground_rect):
-                self._cached_on_ground_section = True
                 return True
 
-        self._cached_on_ground_section = False
         return False
 
     def _is_player_on_mobile_platform(self):
         """Vérifie si le joueur est sur une MobilePlatform ou un Obstacle."""
-        # OPTIM: Utilise le cache si le rect du joueur n'a pas changé
-        current_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
-        if self._last_player_rect_tuple == current_rect_tuple:
-            return self._cached_on_mobile_platform
-
         player_feet = pygame.Rect(
             self.player.rect.left,
             self.player.rect.bottom - 5,
@@ -656,10 +639,8 @@ class BaseLevelScene(Scene):
             # OPTIM: Utilise des attributs booléens au lieu de isinstance (accès direct)
             if el.is_mobile_platform or el.is_obstacle:
                 if player_feet.colliderect(el.rect):
-                    self._cached_on_mobile_platform = True
                     return True
 
-        self._cached_on_mobile_platform = False
         return False
 
     def _is_player_walking(self):
@@ -671,9 +652,6 @@ class BaseLevelScene(Scene):
 
     def _update_ground_walk_sound(self):
         """Met à jour le son de marche sur le ground et sur les MobilePlatform."""
-        # OPTIM: Mettre à jour le cache du rect du joueur
-        self._last_player_rect_tuple = (self.player.rect.x, self.player.rect.y, self.player.rect.width, self.player.rect.height)
-
         # Vérifier si le joueur marche sur un GroundSection ou une MobilePlatform
         on_ground_section = self._is_player_on_ground_section()
         on_mobile_platform = self._is_player_on_mobile_platform()
