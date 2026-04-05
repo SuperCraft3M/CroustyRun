@@ -112,7 +112,7 @@ class Level1(BaseLevelScene):
         # --- Joueur ---
         self.player = Player(start_x=59, ground_y=2835)
 
-        # Config du comportement standard g�r� par BaseLevelScene.
+        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
@@ -130,7 +130,7 @@ class Level1(BaseLevelScene):
             Bin(start_x=3700, ground_y=1540, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la derni�re position (pour respawn apr�s chute) ---
+        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (59, 2835)
 
     def get_pollution_level(self):
