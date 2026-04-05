@@ -18,8 +18,7 @@ class MainMenu(Scene):
         screen_height = pygame.display.get_surface().get_height()
 
         # Charger les éléments de fond
-        self.background_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")).convert()
-        self.ground = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "ground.png")).convert_alpha()
+        self.ground = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "main.png")).convert_alpha()
 
         # Charger l'image du
         # convert_alpha() est utilisé pour les images avec transparence, comme les boutons, afin de préserver les zones transparentes [CONSOMME PLUS DE PROCESSEUR]
@@ -28,7 +27,6 @@ class MainMenu(Scene):
         self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_leave.png")).convert_alpha()
 
         # Position des éléments de fond
-        self.background_rect = self.background_img.get_rect(topleft=(0, 0))
         self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
 
         # Positions des boutons
@@ -64,7 +62,6 @@ class MainMenu(Scene):
 
 
     def draw(self, screen):
-        screen.blit(self.background_img, self.background_rect)
         screen.blit(self.ground, self.ground_rect)
 
         screen.blit(self.start_button_img, self.start_button_rect)
