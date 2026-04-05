@@ -100,6 +100,10 @@ class BaseLevelScene(Scene):
         self.alive_heart_img = _load_level_image(os.path.join(self.pathtoassets, "alive_heart.png"))
         self.dead_heart_img = _load_level_image(os.path.join(self.pathtoassets, "dead_heart.png"))
 
+        # Délai avant game over
+        self.game_over_delay_active = False
+        self.game_over_delay_timer = 0
+
         # OPTIM: Utilise le cache d'images
         self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
         self.crousty_power_icon = _load_level_image(os.path.join(self.crousty_icons_path, "crousty_power.png"))
@@ -288,6 +292,7 @@ class BaseLevelScene(Scene):
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
         else:
+            # Mort complète : tous les cœurs sont gris
             screen.blit(self.dead_heart_img, (30, 30))
             screen.blit(self.dead_heart_img, (90, 30))
             screen.blit(self.dead_heart_img, (150, 30))
@@ -541,10 +546,18 @@ class BaseLevelScene(Scene):
         # TODO : vérifier que ca marche car je crois pas que ca fonctionne
         # J'ai bien l'air de penser que ça fonctionne parfaitement (Wassity)
         if self.auto_game_over_enabled and self.player.get_hearts() <= 0:
-            if not isDevMode:
-                self.game.change_scene("game_over")
-            else:
-                pass
+            # Démarrer le délai avant game over si pas encore actif
+            if not self.game_over_delay_active:
+                self.game_over_delay_active = True
+                self.game_over_delay_timer = 0
+
+            # Attendre un peu avant de lancer le game over (pour voir les cœurs gris)
+            self.game_over_delay_timer += 1
+            if self.game_over_delay_timer > 10:  # 0.15 seconde de délai
+                if not isDevMode:
+                    self.game.change_scene("game_over")
+                else:
+                    pass
 
         # Vérifier si le joueur touche le côté gauche du camion/bin_truck de fin de niveau
         end_vehicle = self.bin_truck or self.camion  # Priorité au bin_truck
