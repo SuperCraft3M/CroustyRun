@@ -4,20 +4,40 @@ from src.scenes.scene import Scene
 from src.components.textbox import TextBox
 
 
+# OPTIM: Cache global pour les images des cutscenes
+_cutscene_image_cache = {}
+
+
+def _load_cutscene_image(base_path, *path_parts, convert_alpha=True):
+    """Charge une image avec cache pour éviter les appels répétés à pygame.image.load"""
+    key = os.path.join(base_path, *path_parts)
+    if key not in _cutscene_image_cache:
+        full_path = os.path.join(base_path, *path_parts)
+        if convert_alpha:
+            _cutscene_image_cache[key] = pygame.image.load(full_path).convert_alpha()
+        else:
+            _cutscene_image_cache[key] = pygame.image.load(full_path).convert()
+    return _cutscene_image_cache[key]
+
+
 class BaseCutscene(Scene):
+    # OPTIM: Cache de classe pour les images communes (joueur)
+    _player_images_cache = None
+    _player_images_flipped_cache = None
+
     def __init__(self, game):
         super().__init__(game)
         self.base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets")
         self.textbox = TextBox(game)
         self.screen_height = pygame.display.get_surface().get_height()
 
-        # Charger les images de fond
-        self.backgroundImg = pygame.image.load(
-            os.path.join(self.base_path, "backgrounds", self.get_background_image())).convert()
-        self.cityImg = pygame.image.load(
-            os.path.join(self.base_path, "backgrounds", self.get_city_image())).convert_alpha()
-        self.ground = pygame.image.load(
-            os.path.join(self.base_path, "backgrounds", self.get_ground_image())).convert_alpha()
+        # OPTIM: Charger les images de fond avec cache
+        self.backgroundImg = _load_cutscene_image(
+            self.base_path, "backgrounds", self.get_background_image(), convert_alpha=False)
+        self.cityImg = _load_cutscene_image(
+            self.base_path, "backgrounds", self.get_city_image())
+        self.ground = _load_cutscene_image(
+            self.base_path, "backgrounds", self.get_ground_image())
 
         # Position des éléments de fond
         self.background_rect = self.backgroundImg.get_rect(topleft=(0, 0))
@@ -30,15 +50,18 @@ class BaseCutscene(Scene):
         self.city_rect = self.cityImg.get_rect(bottomleft=(0, self.ground_rects[0].top))
         self.city_rect2 = self.cityImg.get_rect(bottomleft=(self.city_rect.right, self.ground_rects[0].top))
 
-        # Charger les images du joueur (communes à toutes les cutscenes)
-        self.playerImg = [
-            pygame.image.load(os.path.join(self.base_path, "elements", "player1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(self.base_path, "elements", "player2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(self.base_path, "elements", "player3.png")).convert_alpha()
-        ]
-        self.playerImgFlipped = [
-            pygame.transform.flip(img, True, False) for img in self.playerImg
-        ]
+        # OPTIM: Charger les images du joueur avec cache de classe (partagé entre cutscenes)
+        if BaseCutscene._player_images_cache is None:
+            BaseCutscene._player_images_cache = [
+                _load_cutscene_image(self.base_path, "elements", "player1.png"),
+                _load_cutscene_image(self.base_path, "elements", "player2.png"),
+                _load_cutscene_image(self.base_path, "elements", "player3.png")
+            ]
+            BaseCutscene._player_images_flipped_cache = [
+                pygame.transform.flip(img, True, False) for img in BaseCutscene._player_images_cache
+            ]
+        self.playerImg = BaseCutscene._player_images_cache
+        self.playerImgFlipped = BaseCutscene._player_images_flipped_cache
 
         # Charger les images du jefe (spécifique à chaque cutscene)
         self.jefeImg = self.get_jefe_images()

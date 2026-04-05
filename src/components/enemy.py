@@ -21,6 +21,10 @@ def _load(filename):
 class Fish:
     """Enemy Poisson - se déplace automatiquement et fait demi-tour sur les obstacles."""
 
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
+    is_bin = False
+    has_projectiles = False
+
     def __init__(self, start_x, ground_y):
         self.images = [
             _load("fish_1.png"),
@@ -76,6 +80,10 @@ class Fish:
 class Bin_Move:
     """Enemy Poubelle qui bouge - se déplace automatiquement et fait demi-tour sur les obstacles."""
 
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
+    is_bin = False
+    has_projectiles = False
+
     def __init__(self, start_x, ground_y):
         self.images = [
             _load("bin_move_1.png"),
@@ -129,6 +137,10 @@ class Bin_Move:
 
 class Bin:
     """Enemy Poubelle qui lance des objets sur le joueur - statique, ne bouge pas."""
+
+    # OPTIM: Attribut booléen pour éviter isinstance
+    is_bin = True
+    has_projectiles = True
 
     def __init__(self, start_x, ground_y, shoot_interval_seconds=1.5):
         self.images = [

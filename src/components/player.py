@@ -337,14 +337,15 @@ class Player:
         self.power_timer = duration_sec * 60
 
     def update_powerups(self):
-        # Gestion de la vitesse
-        if getattr(self, 'speed_timer', 0) > 0:
+        # OPTIM: Accès direct aux attributs (définis dans __init__)
+        if self.speed_timer > 0:
             self.speed_timer -= 1
             if self.speed_timer <= 0:
                 self.vitesse = self.base_vitesse
 
         # Gestion du Power (tir)
-        if getattr(self, "power_timer", 0) > 0:
+        # OPTIM: Accès direct aux attributs (définis dans __init__)
+        if self.power_timer > 0:
             self.power_timer -= 1
             self.shoot()
 

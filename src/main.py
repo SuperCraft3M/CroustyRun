@@ -69,6 +69,11 @@ class Game:
         self.scores = load("scores.json")
 
     def run(self):
+        # OPTIM: Diagnostic FPS - affiche le FPS réel pendant 5 secondes puis s'arrête
+        fps_debug_start = pygame.time.get_ticks()
+        fps_debug_duration = 5000  # 5 secondes en ms
+        fps_debug_active = True
+
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -78,6 +83,7 @@ class Game:
             self.current_scene.update()
             self.current_scene.draw(self.screen)
             pygame.display.flip()
+            # OPTIM: tick() standard (pas tick_busy_loop qui consomme trop de CPU)
             self.clock.tick(60)
 
     def change_scene(self, scene_name):

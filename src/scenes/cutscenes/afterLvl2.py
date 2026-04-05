@@ -1,13 +1,14 @@
 import pygame
 import os
-from src.scenes.cutscenes.base_cutscene import BaseCutscene
+from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_image
 
 
 class AfterLvl2Cutscene(BaseCutscene):
     def get_jefe_images(self):
+        # OPTIM: Utilise le cache d'images
         return [
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_side.png")).convert_alpha(),
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_thinking.png")).convert_alpha()
+            _load_cutscene_image(self.base_path, "elements", "jefe_side.png"),
+            _load_cutscene_image(self.base_path, "elements", "jefe_thinking.png")
         ]
 
     def get_background_image(self):
