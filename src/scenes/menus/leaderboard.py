@@ -50,6 +50,12 @@ class Leaderboard(Scene):
         # Son
         self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
 
+        # OPTIM: Cache pour les textes statiques (pré-rendus une seule fois)
+        self._cached_loading_text = self.message_font.render("Chargement...", True, (255, 255, 255))
+        self._cached_no_score_text = self.message_font.render("Aucun score enregistré", True, (200, 200, 200))
+        self._cached_error_text = None  # Rendu à la demande car le message peut varier
+        self._last_error_message = None
+
 
     def enter(self):
         """Appelé quand on entre dans la scène - charge les scores"""
@@ -131,22 +137,22 @@ class Leaderboard(Scene):
         start_y = 120
 
         if self.loading:
-            # Afficher "Chargement..."
-            loading_text = self.message_font.render("Chargement...", True, (255, 255, 255))
-            loading_rect = loading_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
-            screen.blit(loading_text, loading_rect)
+            # OPTIM: Utilise le texte pré-rendu
+            loading_rect = self._cached_loading_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
+            screen.blit(self._cached_loading_text, loading_rect)
 
         elif self.error_message:
-            # Afficher le message d'erreur
-            error_text = self.message_font.render(self.error_message, True, (255, 100, 100))
-            error_rect = error_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
-            screen.blit(error_text, error_rect)
+            # OPTIM: Cache le texte d'erreur (ne re-rend que si le message change)
+            if self._last_error_message != self.error_message:
+                self._last_error_message = self.error_message
+                self._cached_error_text = self.message_font.render(self.error_message, True, (255, 100, 100))
+            error_rect = self._cached_error_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
+            screen.blit(self._cached_error_text, error_rect)
 
         elif not self.scores:
-            # Aucun score
-            no_score_text = self.message_font.render("Aucun score enregistré", True, (200, 200, 200))
-            no_score_rect = no_score_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
-            screen.blit(no_score_text, no_score_rect)
+            # OPTIM: Utilise le texte pré-rendu
+            no_score_rect = self._cached_no_score_text.get_rect(centerx=center_x, centery=self.game.screen_height / 2)
+            screen.blit(self._cached_no_score_text, no_score_rect)
 
         else:
             # Afficher les scores

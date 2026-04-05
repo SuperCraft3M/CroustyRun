@@ -1,6 +1,6 @@
 import pygame
 import os
-from src.scenes.cutscenes.base_cutscene import BaseCutscene
+from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_image
 from src.utils.json_parser import save
 from src.scenes.menus.leaderboard import add_score_async
 
@@ -15,9 +15,10 @@ class EndingCutscene(BaseCutscene):
         self.jump_sound = pygame.mixer.Sound(os.path.join(sounds_path, "jump.mp3"))
 
     def get_jefe_images(self):
+        # OPTIM: Utilise le cache d'images
         return [
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_boss.png")).convert_alpha(),
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_happy.png")).convert_alpha()
+            _load_cutscene_image(self.base_path, "elements", "jefe_boss.png"),
+            _load_cutscene_image(self.base_path, "elements", "jefe_happy.png")
         ]
 
     def get_background_image(self):

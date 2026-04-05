@@ -24,6 +24,20 @@ from src.utils.functions import (
     show_time,
 )
 
+# OPTIM: Cache global pour les images de niveau
+_level_image_cache = {}
+
+
+def _load_level_image(path, convert_alpha=True):
+    """Charge une image avec cache pour éviter les appels répétés à pygame.image.load"""
+    if path not in _level_image_cache:
+        if convert_alpha:
+            _level_image_cache[path] = pygame.image.load(path).convert_alpha()
+        else:
+            _level_image_cache[path] = pygame.image.load(path).convert()
+    return _level_image_cache[path]
+
+
 class BaseLevelScene(Scene):
     """Classe de base pour mutualiser la boucle gameplay des niveaux."""
 
@@ -86,14 +100,15 @@ class BaseLevelScene(Scene):
         # Son de chute dans le vide
         self.fall_void_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "fall_void.mp3"))
 
+        # OPTIM: Utilise le cache d'images
         self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
-        self.alive_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "alive_heart.png")).convert_alpha()
-        self.dead_heart_img = pygame.image.load(os.path.join(self.pathtoassets, "dead_heart.png")).convert_alpha()
+        self.alive_heart_img = _load_level_image(os.path.join(self.pathtoassets, "alive_heart.png"))
+        self.dead_heart_img = _load_level_image(os.path.join(self.pathtoassets, "dead_heart.png"))
 
-        # Icônes des pouvoirs Crousty (pour affichage en bas à droite)
+        # OPTIM: Utilise le cache d'images
         self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
-        self.crousty_power_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_power.png")).convert_alpha()
-        self.crousty_vitesse_icon = pygame.image.load(os.path.join(self.crousty_icons_path, "crousty_vitesse.png")).convert_alpha()
+        self.crousty_power_icon = _load_level_image(os.path.join(self.crousty_icons_path, "crousty_power.png"))
+        self.crousty_vitesse_icon = _load_level_image(os.path.join(self.crousty_icons_path, "crousty_vitesse.png"))
 
         # Camion/BinTruck de fin de niveau et scène suivante
         self.camion = None  # Ancien camion (deprecated)
@@ -120,24 +135,20 @@ class BaseLevelScene(Scene):
             "clean": "clean.png"
         }
 
-        # Charger le background
+        # OPTIM: Charger le background avec cache
         bg_file = background_files.get(pollution, "background_polluted.png")
-        self.background_img = pygame.image.load(
-            os.path.join(self.backgrounds_path, bg_file)
-        ).convert()
+        self.background_img = _load_level_image(
+            os.path.join(self.backgrounds_path, bg_file), convert_alpha=False)
         self.background_rect = self.background_img.get_rect(topleft=(0, 0))
 
-        # Charger la city
+        # OPTIM: Charger la city avec cache
         city_file = city_files.get(pollution, "polluted.png")
-        self.city_img = pygame.image.load(
-            os.path.join(self.backgrounds_path, city_file)
-        ).convert_alpha()
+        self.city_img = _load_level_image(
+            os.path.join(self.backgrounds_path, city_file))
 
-        # Charger l'underground (sous la city)
-        # TODO : mettre a la bonne taille
-        self.underground_img = pygame.image.load(
-            os.path.join(self.backgrounds_path, "underground.png")
-        ).convert_alpha()
+        # OPTIM: Charger l'underground avec cache
+        self.underground_img = _load_level_image(
+            os.path.join(self.backgrounds_path, "underground.png"))
 
     def get_pollution_level(self):
         """Retourne le niveau de pollution du niveau. À surcharger dans les sous-classes."""
@@ -150,9 +161,9 @@ class BaseLevelScene(Scene):
 
     def setup_level_common(self):
         """Construit les listes dérivées à appeler en fin de __init__ du niveau."""
-        # OPTIM: Utilise l'attribut booléen au lieu de isinstance
+        # OPTIM: Utilise l'attribut booléen au lieu de isinstance (accès direct)
         self.bricks_below_ids = {
-            id(el.rect) for el in self.elements if getattr(el, 'is_brick', False)
+            id(el.rect) for el in self.elements if el.is_brick
         }
         self.solid_rects = build_ground_collision_rects(self.ground_sections) + build_solid_rects(self.elements)
 
@@ -225,9 +236,9 @@ class BaseLevelScene(Scene):
         for section in self.ground_sections:
             section.draw(screen, self.camera_offset_x, self.camera_offset_y, layer="overlay")
 
-        # OPTIM: Utilise les attributs booléens au lieu de isinstance
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance (accès direct)
         for el in self.elements:
-            if getattr(el, 'is_mobile_platform', False):
+            if el.is_mobile_platform:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y, self.player.rect, self)
             else:
                 el.draw(screen, self.camera_offset_x, self.camera_offset_y)
@@ -249,8 +260,8 @@ class BaseLevelScene(Scene):
             if view_rect.colliderect(enemy.rect):
                 enemy.draw(screen, self.camera_offset_x, self.camera_offset_y)
 
-            # OPTIM: Utilise l'attribut booléen au lieu de hasattr
-            if getattr(enemy, 'has_projectiles', False):
+            # OPTIM: Utilise l'attribut booléen au lieu de hasattr (accès direct)
+            if enemy.has_projectiles:
                 for projectile in enemy.projectiles:
                     if view_rect.colliderect(projectile.rect):
                         projectile.draw(screen, self.camera_offset_x, self.camera_offset_y)
@@ -296,12 +307,12 @@ class BaseLevelScene(Scene):
 
         icons_to_draw = []
 
-        # Vérifier si le pouvoir de tir est actif
-        if getattr(self.player, 'power_timer', 0) > 0:
+        # OPTIM: Accès direct aux attributs du joueur (définis dans Player.__init__)
+        if self.player.power_timer > 0:
             icons_to_draw.append(self.crousty_power_icon)
 
-        # Vérifier si le pouvoir de vitesse est actif
-        if getattr(self.player, 'speed_timer', 0) > 0:
+        # OPTIM: Accès direct aux attributs du joueur (définis dans Player.__init__)
+        if self.player.speed_timer > 0:
             icons_to_draw.append(self.crousty_vitesse_icon)
 
         # Dessiner les icônes de droite à gauche en bas à droite
@@ -341,11 +352,12 @@ class BaseLevelScene(Scene):
         self.player.handle_events(event)
 
     def update(self):
-        # OPTIM: Utilise les attributs booléens au lieu de isinstance
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance (accès direct)
         for el in self.elements:
-            if getattr(el, 'is_lucky_crousty', False):
+            if el.is_lucky_crousty:
                 continue  # LuckyCrousty est géré séparément avec level_scene
-            if hasattr(el, "update") and callable(el.update):
+            # OPTIM: Utilise has_update au lieu de hasattr pour éviter les appels dynamiques
+            if el.has_update:
                 el.update()
 
         self.player.update(
@@ -373,9 +385,9 @@ class BaseLevelScene(Scene):
                     self.last_ground_position = (self.player.rect.centerx, self.player.rect.centery)
                     self.last_position_save_time = temps_actuel
 
-        # OPTIM: Utilise les attributs booléens au lieu de isinstance
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance (accès direct)
         for el in self.elements:
-            if getattr(el, 'is_lucky_crousty', False) and not el.activated:
+            if el.is_lucky_crousty and not el.activated:
                 # Check collision classique
                 horiz = (self.player.rect.left < el.rect.right and self.player.rect.right > el.rect.left)
                 vert = (self.player.old_top > el.rect.bottom and self.player.rect.top <= el.rect.bottom)
@@ -386,18 +398,18 @@ class BaseLevelScene(Scene):
                     el.update(self)
 
                     # 2. UPDATE GÉNÉRAL (Mouvement et Items)
-        # OPTIM: Utilise les attributs booléens au lieu de isinstance
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance (accès direct)
         for el in self.elements[:]:
-            if getattr(el, 'is_crousty_item', False):
+            if el.is_crousty_item:
                 el.update()
                 el.check_player_collision(self.player, self)
-            elif getattr(el, 'is_mobile_platform', False):
+            elif el.is_mobile_platform:
                 el.animation_rotation()
             # On ajoute l'update pour LuckyCrousty SI il vient d'être activé mais n'a pas encore spawn
-            elif getattr(el, 'is_lucky_crousty', False):
+            elif el.is_lucky_crousty:
                 if el.activated and not el.has_spawned:
                     el.update(self)
-            elif getattr(el, 'is_spike', False):
+            elif el.is_spike:
                 touch_top = (self.player.rect.bottom == el.rect.top)
                 overlap_x = (self.player.rect.right > el.rect.left) and (self.player.rect.left < el.rect.right)
                 if touch_top and overlap_x:
@@ -407,7 +419,7 @@ class BaseLevelScene(Scene):
                         self.oof_sound.play()
                         self.time_collide_enemies = time.time()
                         self.player.bounce(velocity=-15)
-            elif hasattr(el, 'update'):
+            elif el.has_update:
                 el.update()
 
 
@@ -419,8 +431,8 @@ class BaseLevelScene(Scene):
         for i in range(len(self.enemies) - 1, -1, -1):
             enemy = self.enemies[i]
 
-            # OPTIM: Utilise l'attribut booléen au lieu de isinstance
-            if getattr(enemy, 'is_bin', False):
+            # OPTIM: Utilise l'attribut booléen au lieu de isinstance (accès direct)
+            if enemy.is_bin:
                 # Tracker le nombre de projectiles avant l'update pour détecter un nouveau tir
                 projectiles_before = len(enemy.projectiles)
                 enemy.update(self.player, self.solid_rects)
@@ -430,8 +442,8 @@ class BaseLevelScene(Scene):
             else:
                 enemy.update(self.solid_rects)
 
-            # OPTIM: Utilise l'attribut booléen au lieu de hasattr
-            if getattr(enemy, 'has_projectiles', False):
+            # OPTIM: Utilise l'attribut booléen au lieu de hasattr (accès direct)
+            if enemy.has_projectiles:
                 for p_i in range(len(enemy.projectiles) - 1, -1, -1):
                     projectile = enemy.projectiles[p_i]
                     if self.player.rect.colliderect(projectile.rect):
@@ -485,8 +497,8 @@ class BaseLevelScene(Scene):
             # Collision avec les projectiles des Bin
             if not proj_destroyed:
                 for enemy in self.enemies:
-                    # OPTIM: Utilise l'attribut booléen au lieu de hasattr
-                    if getattr(enemy, 'has_projectiles', False):
+                    # OPTIM: Utilise l'attribut booléen au lieu de hasattr (accès direct)
+                    if enemy.has_projectiles:
                         for ep_i in range(len(enemy.projectiles) - 1, -1, -1):
                             enemy_proj = enemy.projectiles[ep_i]
                             if player_proj.rect.colliderect(enemy_proj.rect):
@@ -585,16 +597,16 @@ class BaseLevelScene(Scene):
             if player_feet.colliderect(ground_rect):
                 return True
 
-        # OPTIM: Utilise les attributs booléens au lieu de isinstance
+        # OPTIM: Utilise les attributs booléens au lieu de isinstance (accès direct)
         # Vérifier si le joueur touche un Cloud obstacle (sol fixe valide pour respawn)
         for el in self.elements:
-            if getattr(el, 'is_cloud', False) and el.is_obstacle:
+            if el.is_cloud and el.is_obstacle:
                 if player_feet.colliderect(el.rect):
                     return True
 
         # Vérifier si le joueur touche une Brick ou un Obstacle
         for el in self.elements:
-            if getattr(el, 'is_brick', False) or getattr(el, 'is_obstacle', False):
+            if el.is_brick or el.is_obstacle:
                 if player_feet.colliderect(el.rect):
                     # Marquer qu'on a touché une brick/obstacle
                     self.has_touched_brick = True
@@ -641,8 +653,8 @@ class BaseLevelScene(Scene):
         )
 
         for el in self.elements:
-            # OPTIM: Utilise des attributs booléens au lieu de isinstance
-            if getattr(el, 'is_mobile_platform', False) or getattr(el, 'is_obstacle', False):
+            # OPTIM: Utilise des attributs booléens au lieu de isinstance (accès direct)
+            if el.is_mobile_platform or el.is_obstacle:
                 if player_feet.colliderect(el.rect):
                     self._cached_on_mobile_platform = True
                     return True

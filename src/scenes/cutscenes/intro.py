@@ -1,6 +1,6 @@
 import pygame
 import os
-from src.scenes.cutscenes.base_cutscene import BaseCutscene
+from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_image
 
 
 class IntroCutscene(BaseCutscene):
@@ -11,9 +11,10 @@ class IntroCutscene(BaseCutscene):
         self.game.player_name = "Joueur"  # Nom par défaut
 
     def get_jefe_images(self):
+        # OPTIM: Utilise le cache d'images
         return [
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_intro_crying.png")).convert_alpha(),
-            pygame.image.load(os.path.join(self.base_path, "elements", "jefe_intro_sit.png")).convert_alpha()
+            _load_cutscene_image(self.base_path, "elements", "jefe_intro_crying.png"),
+            _load_cutscene_image(self.base_path, "elements", "jefe_intro_sit.png")
         ]
 
     def get_background_image(self):

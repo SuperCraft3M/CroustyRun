@@ -22,7 +22,24 @@ def _load(filename):
     return _image_cache[filename]
 
 
-class Ladder:
+# OPTIM: Classe de base avec tous les attributs booléens pour éviter getattr/hasattr
+class GameElement:
+    """Classe de base pour tous les éléments de jeu avec attributs booléens par défaut."""
+    is_brick = False
+    is_spike = False
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_mobile_platform = False
+    is_obstacle = False
+    is_cloud = False
+    has_update = False  # True si la classe a une méthode update() utile
+
+    def update(self):
+        """Méthode update par défaut (no-op)."""
+        pass
+
+
+class Ladder(GameElement):
     """Échelle : le joueur peut monter (Z/↑) et descendre (S/↓).
     is_top=True  → génère un top_platform solide au sommet (échelle la plus haute).
     is_top=False → pas de top_platform (sections intermédiaires traversables).
@@ -42,12 +59,11 @@ class Ladder:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class Obstacle:
+class Obstacle(GameElement):
     """Bloc indestructible : solide sur tous les côtés."""
 
     # OPTIM: Attribut booléen pour éviter isinstance
     is_obstacle = True
-    is_mobile_platform = False
 
     def __init__(self, x, bottom_y):
         self.image = _load("block_unbreakable.png")
@@ -57,15 +73,11 @@ class Obstacle:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class Brick:
+class Brick(GameElement):
     """Brique de plateforme (version 1 ou 2)."""
 
-    # OPTIM: Attributs booléens pour éviter isinstance
+    # OPTIM: Attribut booléen pour éviter isinstance
     is_brick = True
-    is_lucky_crousty = False
-    is_crousty_item = False
-    is_spike = False
-    is_mobile_platform = False
 
     def __init__(self, x, bottom_y, version=1):
         filename = "brickV1.png" if version == 1 else "brickV2.png"
@@ -76,12 +88,9 @@ class Brick:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class Spike:
-    # OPTIM: Attributs booléens pour éviter isinstance
+class Spike(GameElement):
+    # OPTIM: Attribut booléen pour éviter isinstance
     is_spike = True
-    is_lucky_crousty = False
-    is_crousty_item = False
-    is_mobile_platform = False
 
     def __init__(self, x, bottom_y):
         self.image = _load("spike.png")
@@ -91,7 +100,7 @@ class Spike:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class Camion:
+class Camion(GameElement):
     """Camion de poubelle à la fin du niveau - le joueur doit le toucher pour terminer."""
 
     # Hauteur cible (même que le joueur)
@@ -110,7 +119,7 @@ class Camion:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class BinTruck:
+class BinTruck(GameElement):
     """Camion poubelle à la fin du niveau - le joueur doit le toucher pour passer à la scène suivante."""
 
     def __init__(self, x, bottom_y):
@@ -121,8 +130,9 @@ class BinTruck:
         screen.blit(self.image, (self.rect.x - camera_offset_x, self.rect.y - camera_offset_y))
 
 
-class PlayerProjectile:
+class PlayerProjectile(GameElement):
     """Projectile du joueur - trajectoire parabolique en cloche (comme la Bin mais sans cible)."""
+    has_update = True
 
     def __init__(self, x, y, direction, gravity=GRAVITY_ACCEL, apex_height=120, speed=12):
         self.image = _load("crousty_power.png")
@@ -152,17 +162,20 @@ class PlayerProjectile:
         screen.blit(self.image, temp_rect)
 
 class CroustyItem:
-    # OPTIM: Attributs booléens pour éviter isinstance
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
     is_crousty_item = True
     is_lucky_crousty = False
     is_spike = False
     is_mobile_platform = False
+    is_brick = False
+    is_obstacle = False
+    is_cloud = False
+    has_update = True  # CroustyItem a une méthode update utile
 
     def __init__(self, x, bottom_y, type_index, all_solids, vitesse=None, jump_power=-8):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        # OPTIM: Utilise le cache _load au lieu de pygame.image.load direct
         names = {1: "crousty_power.png", 2: "crousty_vitesse.png", 3: "crousty_vie.png"}
-
-        self.image = pygame.image.load(os.path.join(base_path, names[type_index])).convert_alpha()
+        self.image = _load(names[type_index])
         self.rect = self.image.get_rect(midbottom=(x, bottom_y))
 
         self.type_index = type_index
@@ -179,7 +192,8 @@ class CroustyItem:
         self.rect.y += self.vel_y
 
         for solid in self.all_solids:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            # OPTIM: getattr avec fallback (1 appel) au lieu de hasattr + accès (2 appels)
+            target_rect = getattr(solid, 'rect', solid)
             if self.rect.colliderect(target_rect):
                 if self.vel_y > 0:
                     self.rect.bottom = target_rect.top
@@ -188,7 +202,8 @@ class CroustyItem:
         self.rect.x += self.vitesse
 
         for solid in self.all_solids:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            # OPTIM: getattr avec fallback (1 appel) au lieu de hasattr + accès (2 appels)
+            target_rect = getattr(solid, 'rect', solid)
             if self.rect.colliderect(target_rect):
                 if self.vitesse > 0:
                     self.rect.right = target_rect.left
@@ -223,19 +238,23 @@ class CroustyItem:
 class LuckyCrousty:
     """Bloc lucky Crousty : solide, peut être utilisé comme plateforme."""
 
-    # OPTIM: Attributs booléens pour éviter isinstance
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
     is_lucky_crousty = True
     is_crousty_item = False
     is_spike = False
     is_mobile_platform = False
+    is_brick = False
+    is_obstacle = False
+    is_cloud = False
+    has_update = False  # update() nécessite level_scene, géré séparément
 
     def __init__(self, x, bottom_y, forced_type=None, item_vitesse=None, item_jump=-8):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+        # OPTIM: Utilise le cache _load au lieu de pygame.image.load direct
         self.images = [
-            pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "lucky_crousty_V2.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "lucky_crousty_V3.png")).convert_alpha(),
-            pygame.image.load(os.path.join(base_path, "lucky_crousty_V1.png")).convert_alpha()
+            _load("lucky_crousty_V1.png"),
+            _load("lucky_crousty_V2.png"),
+            _load("lucky_crousty_V3.png"),
+            _load("lucky_crousty_V1.png")
         ]
         self.rect = self.images[0].get_rect(bottomleft=(x, bottom_y))
         self.has_spawned = False
@@ -249,10 +268,11 @@ class LuckyCrousty:
         self.animation_timer = 0
         self.animation_delay = 10
         self.activated = False
-        self.image_eteint = pygame.image.load(os.path.join(base_path, "lucky_crousty_eteint.png")).convert_alpha()
-        self.image_power = pygame.image.load(os.path.join(base_path, "crousty_power.png")).convert_alpha()
-        self.image_vie = pygame.image.load(os.path.join(base_path, "crousty_vie.png")).convert_alpha()
-        self.image_vitesse = pygame.image.load(os.path.join(base_path, "crousty_vitesse.png")).convert_alpha()
+        # OPTIM: Utilise le cache _load au lieu de pygame.image.load direct
+        self.image_eteint = _load("lucky_crousty_eteint.png")
+        self.image_power = _load("crousty_power.png")
+        self.image_vie = _load("crousty_vie.png")
+        self.image_vitesse = _load("crousty_vitesse.png")
         self.rect_power = self.image_power.get_rect(midbottom=(self.rect.centerx, self.rect.top))
 
     def update(self, level_scene):
@@ -298,9 +318,14 @@ class Cloud:
         state: "clean", "midPolluted" ou "polluted"
         is_obstacle: True → le nuage est solide (collision), False → purement décoratif
     """
-    # OPTIM: Attribut booléen pour éviter isinstance
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
     is_cloud = True
     is_brick = False
+    is_spike = False
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_mobile_platform = False
+    has_update = False  # Cloud statique, pas de mouvement
 
     def __init__(self, x, bottom_y, version=1, state="clean", is_obstacle=False):
         if state == "clean":
@@ -336,6 +361,15 @@ class RandomCloud:
         level_width: largeur totale du niveau
         is_obstacle: True → le nuage est solide (collision), False → purement décoratif
     """
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
+    is_cloud = True
+    is_brick = False
+    is_spike = False
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_mobile_platform = False
+    has_update = True  # RandomCloud a une méthode update utile
+
     def __init__(self, x, bottom_y=None, altitude=None, state="clean", speed=1.0, level_height=3000, level_width=6000, is_obstacle=False, version=None):
         if version is None:
             version = random.randint(1, 3)
@@ -448,9 +482,15 @@ def build_ladder_rects(elements):
     return [el.rect for el in elements if isinstance(el, Ladder)]
 
 class MobilePlatform:
-    # OPTIM: Attributs booléens pour éviter isinstance
+    # OPTIM: Attributs booléens pour éviter isinstance/hasattr
     is_mobile_platform = True
     is_obstacle = False
+    is_brick = False
+    is_spike = False
+    is_lucky_crousty = False
+    is_crousty_item = False
+    is_cloud = False
+    has_update = False  # MobilePlatform n'a pas de méthode update standard
 
     def __init__(self, all_solids, x, bottom_y, type_mouvement, cible):
         self.images = [
@@ -504,7 +544,8 @@ class MobilePlatform:
         borne_droite = max(self.start_x, self.cible)
 
         for solid in self.all_solids:
-            target_rect = solid.rect if hasattr(solid, 'rect') else solid
+            # OPTIM: getattr avec fallback (1 appel) au lieu de hasattr + accès (2 appels)
+            target_rect = getattr(solid, 'rect', solid)
             if target_rect is not self.rect and self.rect.colliderect(target_rect):
                 collision_mur = True
                 break
@@ -522,7 +563,8 @@ class MobilePlatform:
                     player_rect.right = self.rect.left
                 # Une fois poussé par la plateforme, on vérifie si le perso touche un mur
                 for solid in self.all_solids:
-                    target_rect = solid.rect if hasattr(solid, 'rect') else solid
+                    # OPTIM: getattr avec fallback (1 appel) au lieu de hasattr + accès (2 appels)
+                    target_rect = getattr(solid, 'rect', solid)
                     if target_rect is not self.rect and player_rect.colliderect(target_rect):
                         player_rect.bottom = self.rect.top - 15
                         if level is not None and not level.isEnemyCollision:
