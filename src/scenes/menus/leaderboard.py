@@ -1,8 +1,8 @@
-import os
 import threading
 import pygame
 from src.config import DB_CONFIG
 from src.scenes.scene import Scene
+from src.utils.functions import resource_path
 
 class Leaderboard(Scene):
     def __init__(self, game):
@@ -19,15 +19,15 @@ class Leaderboard(Scene):
 
         # Charger les éléments de fond
         self.background_img = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "blue.png")
+            resource_path("assets/backgrounds/blue.png")
         ).convert()
         self.ground = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "ground.png")
+            resource_path("assets/backgrounds/ground.png")
         ).convert_alpha()
 
         # Charger le bouton retour
         self.back_button_img = pygame.image.load(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_main.png")
+            resource_path("assets/elements/button_main.png")
         ).convert_alpha()
 
         # Position des éléments de fond
@@ -48,7 +48,7 @@ class Leaderboard(Scene):
         self.scores_rendered = []  # Cache
 
         # Son
-        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+        self.click_sound = pygame.mixer.Sound(resource_path("assets/sounds/click.mp3"))
 
         # OPTIM: Cache pour les textes statiques (pré-rendus une seule fois)
         self._cached_loading_text = self.message_font.render("Chargement...", True, (255, 255, 255))
@@ -174,12 +174,12 @@ def fetch_leaderboard_scores(limit=9):
         tuple: (liste de scores, message d'erreur ou None)
     """
     try:
-        import mysql.connector
+        import pymysql
     except ImportError:
-        return [], "Module mysql-connector non installé"
+        return [], "Module pymysql non installé"
 
     try:
-        connection = mysql.connector.connect(
+        connection = pymysql.connect(
             host=DB_CONFIG["host"],
             user=DB_CONFIG["user"],
             password=DB_CONFIG["password"],
@@ -202,12 +202,13 @@ def fetch_leaderboard_scores(limit=9):
 
         return scores, None
 
-    except mysql.connector.Error as err:
-        if err.errno == mysql.connector.errorcode.CR_CONN_HOST_ERROR:
+    except pymysql.err.OperationalError as err:
+        error_code = err.args[0] if err.args else None
+        if error_code == 2003:  # Can't connect to MySQL server
             return [], "Aucune connexion internet"
-        elif err.errno == mysql.connector.errorcode.ER_ACCESS_DENIED_ERROR:
+        elif error_code == 1045:  # Access denied
             return [], "Erreur d'authentification"
-        elif err.errno == mysql.connector.errorcode.ER_BAD_DB_ERROR:
+        elif error_code == 1049:  # Unknown database
             return [], "Base de données introuvable"
         else:
             return [], "Aucune connexion internet"
@@ -227,12 +228,12 @@ def add_score(pseudo, temps):
         tuple: (succès: bool, message: str)
     """
     try:
-        import mysql.connector
+        import pymysql
     except ImportError:
-        return False, "Module mysql-connector non installé"
+        return False, "Module pymysql non installé"
 
     try:
-        connection = mysql.connector.connect(
+        connection = pymysql.connect(
             host=DB_CONFIG["host"],
             user=DB_CONFIG["user"],
             password=DB_CONFIG["password"],
@@ -252,10 +253,11 @@ def add_score(pseudo, temps):
 
         return True, "Score enregistré avec succès"
 
-    except mysql.connector.Error as err:
-        if err.errno == mysql.connector.errorcode.CR_CONN_HOST_ERROR:
+    except pymysql.err.OperationalError as err:
+        error_code = err.args[0] if err.args else None
+        if error_code == 2003:
             return False, "Aucune connexion internet"
-        elif err.errno == mysql.connector.errorcode.ER_ACCESS_DENIED_ERROR:
+        elif error_code == 1045:
             return False, "Erreur d'authentification"
         else:
             return False, f"Erreur: {err}"

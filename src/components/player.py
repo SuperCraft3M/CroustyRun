@@ -1,8 +1,8 @@
-import os
 import pygame
 
 from src.components.game_elements import PlayerProjectile
 from src.config import *
+from src.utils.functions import resource_path
 
 
 class Player:
@@ -11,14 +11,12 @@ class Player:
     _images_flipped_cache = None
 
     def __init__(self, start_x, ground_y):
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-
         # Charger les images une seule fois pour toutes les instances
         if Player._images_cache is None:
             Player._images_cache = [
-                pygame.image.load(os.path.join(base_path, "player1.png")).convert_alpha(),
-                pygame.image.load(os.path.join(base_path, "player2.png")).convert_alpha(),
-                pygame.image.load(os.path.join(base_path, "player3.png")).convert_alpha()
+                pygame.image.load(resource_path("assets/elements/player1.png")).convert_alpha(),
+                pygame.image.load(resource_path("assets/elements/player2.png")).convert_alpha(),
+                pygame.image.load(resource_path("assets/elements/player3.png")).convert_alpha()
             ]
             Player._images_flipped_cache = [
                 pygame.transform.flip(img, True, False) for img in Player._images_cache

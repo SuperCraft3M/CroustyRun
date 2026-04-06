@@ -1,5 +1,28 @@
+import os
 import pygame
 import sys
+
+
+def resource_path(relative_path):
+    """
+    Gestion des chemins pour PyCharm et pour le .EXE compilé.
+
+    Args:
+        relative_path: Chemin relatif depuis la racine du projet (ex: "assets/logo.png")
+
+    Returns:
+        Chemin absolu vers la ressource
+    """
+    if hasattr(sys, '_MEIPASS'):
+        # Chemin quand on est dans l'EXE (Nuitka/PyInstaller)
+        base_path = sys._MEIPASS
+    else:
+        # Chemin quand on est dans PyCharm
+        # On remonte de deux niveaux (src/utils -> racine projet)
+        base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+    return os.path.join(base_path, relative_path)
+
 
 def quit_game():
     """Ferme proprement le jeu et le système."""

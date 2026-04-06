@@ -5,10 +5,11 @@ import pygame
 import random
 
 from src.config import *
+from src.utils.functions import resource_path
 
 # Chemin de base vers les assets
-_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
-_BG_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "backgrounds")
+_ASSETS = resource_path("assets/elements")
+_BG_ASSETS = resource_path("assets/backgrounds")
 
 # Cache d'images pour ne charger chaque image qu'une seule fois
 _image_cache = {}

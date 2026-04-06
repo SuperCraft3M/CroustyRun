@@ -1,4 +1,3 @@
-import os
 import time
 
 import pygame.mixer
@@ -18,13 +17,13 @@ class MainMenu(Scene):
         screen_height = pygame.display.get_surface().get_height()
 
         # Charger les éléments de fond
-        self.ground = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds", "main.png")).convert_alpha()
+        self.ground = pygame.image.load(resource_path("assets/backgrounds/main.png")).convert_alpha()
 
         # Charger l'image du
         # convert_alpha() est utilisé pour les images avec transparence, comme les boutons, afin de préserver les zones transparentes [CONSOMME PLUS DE PROCESSEUR]
-        self.start_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_play.png")).convert_alpha()
-        self.infos_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_ranking.png")).convert_alpha()
-        self.quit_button_img = pygame.image.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "button_leave.png")).convert_alpha()
+        self.start_button_img = pygame.image.load(resource_path("assets/elements/button_play.png")).convert_alpha()
+        self.infos_button_img = pygame.image.load(resource_path("assets/elements/button_ranking.png")).convert_alpha()
+        self.quit_button_img = pygame.image.load(resource_path("assets/elements/button_leave.png")).convert_alpha()
 
         # Position des éléments de fond
         self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
@@ -35,7 +34,7 @@ class MainMenu(Scene):
         self.start_button_rect = self.start_button_img.get_rect(midbottom=(center_x, self.options_button_rect.top - 20))
 
         # Précharger le son de clic
-        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+        self.click_sound = pygame.mixer.Sound(resource_path("assets/sounds/click.mp3"))
 
 
     def handle_events(self, event):
