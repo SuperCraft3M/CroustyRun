@@ -1,7 +1,9 @@
+import random
 import pygame
 import os
 from src.scenes.scene import Scene
 from src.components.textbox import TextBox
+from src.components.game_elements import RandomCloud
 
 
 # OPTIM: Cache global pour les images des cutscenes
@@ -94,9 +96,37 @@ class BaseCutscene(Scene):
 
         self._init_timer()
 
+        # Créer les nuages si configurés
+        self.clouds = []
+        cloud_config = self.get_cloud_config()
+        if cloud_config:
+            screen_width = game.screen_width
+            screen_height = game.screen_height
+            num_clouds = cloud_config["count"]
+            states = cloud_config["states"]
+            for i in range(num_clouds):
+                # Déterminer l'état du nuage selon la configuration
+                state = states[i % len(states)]
+                cloud = RandomCloud(
+                    x=random.randint(0, screen_width),
+                    bottom_y=random.randint(50, int(screen_height * 0.4)),
+                    state=state,
+                    speed=random.uniform(0.3, 1.0),
+                    level_width=screen_width + 200
+                )
+                self.clouds.append(cloud)
+
     # ============================================================
     # MÉTHODES À SURCHARGER DANS LES SOUS-CLASSES
     # ============================================================
+
+    def get_cloud_config(self):
+        """Retourne la configuration des nuages. À surcharger.
+        Retourne None pour pas de nuages, ou un dict avec:
+        - count: nombre de nuages
+        - states: liste des états (ex: ["polluted", "midPolluted"])
+        """
+        return None
 
     def get_jefe_images(self):
         """Retourne la liste des images du jefe. À surcharger."""
@@ -164,6 +194,10 @@ class BaseCutscene(Scene):
         self._stop_ground_sound()
 
     def update(self):
+        # Mettre à jour les nuages
+        for cloud in self.clouds:
+            cloud.update()
+
         # Exécuter l'action en cours
         action_complete = True
         if self.current_action:
@@ -260,10 +294,18 @@ class BaseCutscene(Scene):
     # ============================================================
 
     def draw(self, screen):
-        # Dessiner le fond (background, city x2, ground x4)
+        # Dessiner le fond (background)
         screen.blit(self.backgroundImg, self.background_rect)
+
+        # Dessiner la ville
         screen.blit(self.cityImg, self.city_rect)
         screen.blit(self.cityImg, self.city_rect2)
+
+        # Dessiner les nuages (devant la ville, derrière le sol)
+        for cloud in self.clouds:
+            cloud.draw(screen)
+
+        # Dessiner le sol
         for rect in self.ground_rects:
             screen.blit(self.ground, rect)
 

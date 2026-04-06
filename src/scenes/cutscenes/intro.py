@@ -16,6 +16,9 @@ class IntroCutscene(BaseCutscene):
             _load_cutscene_image(self.base_path, "elements", "jefe_intro_sit.png")
         ]
 
+    def get_cloud_config(self):
+        return {"count": 50, "states": ["polluted"]}
+
     def get_background_image(self):
         return "background_polluted.png"
 
@@ -88,6 +91,7 @@ class IntroCutscene(BaseCutscene):
     def draw(self, screen):
         super().draw(screen)
 
+        # Dessiner l'interface de saisie de nom (spécifique à intro)
         if self.asking_name:
             font = pygame.font.Font(None, 48)
             text_surface = font.render(self.typed_name + "_", True, (255, 255, 255))

@@ -21,6 +21,9 @@ class EndingCutscene(BaseCutscene):
             _load_cutscene_image(self.base_path, "elements", "jefe_happy.png")
         ]
 
+    def get_cloud_config(self):
+        return {"count": 12, "states": ["clean"]}
+
     def get_background_image(self):
         return "background_clean.png"
 

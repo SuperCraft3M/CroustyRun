@@ -3,6 +3,9 @@ from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_imag
 
 
 class AfterLvl1Cutscene(BaseCutscene):
+    def __init__(self, game):
+        super().__init__(game)
+
     def get_jefe_images(self):
         # OPTIM: Utilise le cache d'images
         return [
@@ -12,6 +15,9 @@ class AfterLvl1Cutscene(BaseCutscene):
             ),
             _load_cutscene_image(self.base_path, "elements", "jefe_thinking.png")
         ]
+
+    def get_cloud_config(self):
+        return {"count": 50, "states": [("polluted" if i % 2 == 0 else "midPolluted") for i in range(50)]}
 
     def get_background_image(self):
         return "background_midPolluted.png"

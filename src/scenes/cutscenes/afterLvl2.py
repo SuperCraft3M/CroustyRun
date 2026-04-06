@@ -2,12 +2,18 @@ from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_imag
 
 
 class AfterLvl2Cutscene(BaseCutscene):
+    def __init__(self, game):
+        super().__init__(game)
+
     def get_jefe_images(self):
         # OPTIM: Utilise le cache d'images
         return [
             _load_cutscene_image(self.base_path, "elements", "jefe_side.png"),
             _load_cutscene_image(self.base_path, "elements", "jefe_thinking.png")
         ]
+
+    def get_cloud_config(self):
+        return {"count": 30, "states": [("clean" if i % 2 == 0 else "midPolluted") for i in range(30)]}
 
     def get_background_image(self):
         return "background_midPolluted.png"
