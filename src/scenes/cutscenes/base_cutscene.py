@@ -262,15 +262,29 @@ class BaseCutscene(Scene):
         """Fait marcher le jefe vers une position. Retourne True quand terminé."""
         if self.jefe_rect.x < target_x:
             self.jefe_rect.x += speed
+            # Jouer le son de marche si pas déjà en cours
+            if not self.is_ground_sound_playing:
+                self.ground_walk_sound.play(-1)
+                self.is_ground_sound_playing = True
             if self.jefe_rect.x >= target_x:
                 self.jefe_rect.x = target_x
+                self._stop_ground_sound()
                 return True
         elif self.jefe_rect.x > target_x:
             self.jefe_rect.x -= speed
+            # Jouer le son de marche si pas déjà en cours
+            if not self.is_ground_sound_playing:
+                self.ground_walk_sound.play(-1)
+                self.is_ground_sound_playing = True
             if self.jefe_rect.x <= target_x:
                 self.jefe_rect.x = target_x
+                self._stop_ground_sound()
                 return True
-        return self.jefe_rect.x == target_x
+        else:
+            self._stop_ground_sound()
+            return True
+
+        return False
 
     def set_player_animation(self, index):
         """Change l'index d'animation du joueur."""
