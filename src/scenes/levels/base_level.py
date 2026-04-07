@@ -1,4 +1,5 @@
 import os
+import random
 import time
 
 from src.config import isDevMode
@@ -84,6 +85,15 @@ class BaseLevelScene(Scene):
 
         # Son de chute dans le vide
         self.fall_void_sound = pygame.mixer.Sound(resource_path("assets/sounds/fall_void.mp3"))
+
+        # Sons aléatoires pendant le niveau (joués toutes les 30 secondes)
+        self.random_sounds = [
+            pygame.mixer.Sound(resource_path("assets/sounds/vite.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/too_easy.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/tellement_immediat.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/one_left.mp3")),
+        ]
+        self.last_random_sound_time = time.time()
 
         # OPTIM: Utilise le cache d'images
         self.alive_heart_img = _load_level_image(resource_path("assets/elements/hearts/alive_heart.png"))
@@ -358,6 +368,12 @@ class BaseLevelScene(Scene):
 
         # Mettre à jour le son de marche sur le ground
         self._update_ground_walk_sound()
+
+        # Jouer un son aléatoire toutes les 30 secondes
+        current_time = time.time()
+        if current_time - self.last_random_sound_time >= 30:
+            random.choice(self.random_sounds).play()
+            self.last_random_sound_time = current_time
 
         # Jouer le son de saut quand le joueur saute
         if self.player_was_on_ground and not self.player.on_ground and self.player.is_jumping:

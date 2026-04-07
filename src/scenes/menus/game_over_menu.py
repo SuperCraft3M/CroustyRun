@@ -27,12 +27,16 @@ class GameOverMenu(Scene):
         self.loose_police = pygame.transform.smoothscale(self.loose_police, (new_w, new_h))
         self.title_rect = self.loose_police.get_rect(centerx=center_x, bottom=center_y - 140)
 
-        # Son
+        # Sons
         self.click_sound = pygame.mixer.Sound(resource_path("assets/sounds/click.mp3"))
+        self.too_hard_sound = pygame.mixer.Sound(resource_path("assets/sounds/too_hard.mp3"))
 
     def enter(self):
         if self.game.timer.running:
             self.game.timer.pause()
+
+        # Jouer le son "too hard" quand le joueur meurt
+        self.too_hard_sound.play()
 
         screenshot = self.game.screen.copy()
         small = pygame.transform.scale(screenshot, (self.game.screen_width // 6, self.game.screen_height // 6))
