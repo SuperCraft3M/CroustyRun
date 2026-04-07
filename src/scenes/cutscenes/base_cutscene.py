@@ -95,7 +95,23 @@ class BaseCutscene(Scene):
         self.ground_walk_sound = pygame.mixer.Sound(resource_path("assets/sounds/ground.mp3"))
         self.is_ground_sound_playing = False
 
-        self._init_timer()
+        # Sons de dialogue
+        self.jefe_sounds = [
+            pygame.mixer.Sound(resource_path("assets/sounds/jefe_1.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/jefe_2.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/jefe_3.mp3")),
+        ]
+        self.player_sounds = [
+            pygame.mixer.Sound(resource_path("assets/sounds/player_1.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/player_2.mp3")),
+        ]
+        self.narrator_sounds = [
+            pygame.mixer.Sound(resource_path("assets/sounds/narrator_1.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/narrator_2.mp3")),
+            pygame.mixer.Sound(resource_path("assets/sounds/narrator_3.mp3")),
+        ]
+
+        self._init_timer(play_sound=False)  # Ne pas jouer le son à la création
 
         # Créer les nuages si configurés
         self.clouds = []
@@ -165,7 +181,7 @@ class BaseCutscene(Scene):
     # LOGIQUE COMMUNE
     # ============================================================
 
-    def _init_timer(self):
+    def _init_timer(self, play_sound=True):
         """Initialise le timer pour le message actuel"""
         if self.current_message_index < len(self.messages):
             timer_seconds = self.messages[self.current_message_index][2]
@@ -175,9 +191,36 @@ class BaseCutscene(Scene):
                 self.current_action = self.messages[self.current_message_index][3]
             else:
                 self.current_action = None
+            # Jouer le son de dialogue selon qui parle (seulement si demandé)
+            if play_sound:
+                self._play_dialogue_sound()
         else:
             self.timer = 0
             self.current_action = None
+
+    def _play_dialogue_sound(self):
+        """Joue un son aléatoire selon le personnage qui parle."""
+        if self.current_message_index >= len(self.messages):
+            return
+
+        message = self.messages[self.current_message_index]
+        text = message[0]
+        position = message[1]
+
+        # Ne pas jouer de son si le texte est vide (pause)
+        if not text:
+            return
+
+        # Jouer le son selon la position (qui parle)
+        if position == "top_right":
+            # Jefe parle
+            random.choice(self.jefe_sounds).play()
+        elif position == "top_left":
+            # Player parle
+            random.choice(self.player_sounds).play()
+        elif position == "bottom_center":
+            # Narrateur parle
+            random.choice(self.narrator_sounds).play()
 
     def handle_events(self, event):
         super().handle_events(event)
@@ -189,6 +232,11 @@ class BaseCutscene(Scene):
             self._stop_ground_sound()
             self.game.change_scene("pause_menu")
             return
+
+    def enter(self):
+        """Appelée quand on entre dans la cutscene."""
+        # Jouer le son du premier message
+        self._play_dialogue_sound()
 
     def exit(self):
         """Appelée quand on quitte la cutscene."""

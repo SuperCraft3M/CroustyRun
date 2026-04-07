@@ -96,7 +96,7 @@ class BaseLevelScene(Scene):
             pygame.mixer.Sound(resource_path("assets/sounds/tellement_immediat.mp3")),
             pygame.mixer.Sound(resource_path("assets/sounds/one_left.mp3")),
         ]
-        self.last_random_sound_time = time.time()
+        self.last_random_sound_time = None  # Initialisé dans enter()
 
         # OPTIM: Utilise le cache d'images
         self.alive_heart_img = _load_level_image(resource_path("assets/elements/hearts/alive_heart.png"))
@@ -330,6 +330,9 @@ class BaseLevelScene(Scene):
     def enter(self):
         if not self.game.timer.running:
             self.game.timer.start()
+        # Initialiser le timer pour les sons aléatoires (premier son après 30 secondes)
+        if self.last_random_sound_time is None:
+            self.last_random_sound_time = time.time()
 
     def exit(self):
         if self.game.timer.running:
@@ -539,10 +542,11 @@ class BaseLevelScene(Scene):
 
         if self.fall_respawn_enabled and not self.isEnemyCollision and self._is_player_falling_out():
             self.player.add_hearts(-1)
-            self.fall_void_sound.play()
-            # Si il reste 1 vie, jouer aussi le son "aie"
+            # Si il reste 1 vie, jouer uniquement le son "aie", sinon le son de chute
             if self.player.get_hearts() == 1:
                 self.aie_sound.play()
+            else:
+                self.fall_void_sound.play()
             self.isEnemyCollision = True
             self.time_collide_enemies = time.time()
             if self.last_ground_position is not None:
