@@ -69,6 +69,9 @@ class BaseLevelScene(Scene):
         # Son de perte de vie
         self.oof_sound = pygame.mixer.Sound(resource_path("assets/sounds/oof.mp3"))
 
+        # Son quand il reste 1 vie
+        self.aie_sound = pygame.mixer.Sound(resource_path("assets/sounds/aie.mp3"))
+
         # Son de marche sur métal (MobilePlatform)
         self.metal_walk_sound = pygame.mixer.Sound(resource_path("assets/sounds/walk_metal.mp3"))
         self.is_metal_sound_playing = False
@@ -419,8 +422,7 @@ class BaseLevelScene(Scene):
                 if touch_top and overlap_x:
                     if not self.isEnemyCollision:
                         self.isEnemyCollision = True
-                        self.player.add_hearts(-1)
-                        self.oof_sound.play()
+                        self._player_lose_heart()
                         self.time_collide_enemies = time.time()
                         self.player.bounce(velocity=-15)
             elif el.has_update:
@@ -455,8 +457,7 @@ class BaseLevelScene(Scene):
                         # Perdre une vie seulement si pas en invincibilité
                         if not self.isEnemyCollision:
                             self.isEnemyCollision = True
-                            self.player.add_hearts(-1)
-                            self.oof_sound.play()
+                            self._player_lose_heart()
                             self.time_collide_enemies = time.time()
 
             if self.player.rect.colliderect(enemy.rect):
@@ -473,8 +474,7 @@ class BaseLevelScene(Scene):
                     if not self.isEnemyCollision:
                         self.time_collide_enemies = time.time()
                         self.isEnemyCollision = True
-                        self.player.add_hearts(-1)
-                        self.oof_sound.play()
+                        self._player_lose_heart()
 
         # Gestion des collisions des projectiles du joueur
         for p_i in range(len(self.player.projectiles) - 1, -1, -1):
@@ -540,6 +540,9 @@ class BaseLevelScene(Scene):
         if self.fall_respawn_enabled and not self.isEnemyCollision and self._is_player_falling_out():
             self.player.add_hearts(-1)
             self.fall_void_sound.play()
+            # Si il reste 1 vie, jouer aussi le son "aie"
+            if self.player.get_hearts() == 1:
+                self.aie_sound.play()
             self.isEnemyCollision = True
             self.time_collide_enemies = time.time()
             if self.last_ground_position is not None:
@@ -704,4 +707,13 @@ class BaseLevelScene(Scene):
             elif self.is_metal_sound_playing:
                 self.metal_walk_sound.stop()
                 self.is_metal_sound_playing = False
+
+    def _player_lose_heart(self):
+        """Fait perdre une vie au joueur et joue le son approprié."""
+        self.player.add_hearts(-1)
+        # Si il reste 1 vie, jouer le son "aie"
+        if self.player.get_hearts() == 1:
+            self.aie_sound.play()
+        else:
+            self.oof_sound.play()
 
