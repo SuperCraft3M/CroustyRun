@@ -2,9 +2,10 @@ import math
 import os
 import pygame
 from src.config import *
+from src.utils.functions import resource_path
 
 # Chemin de base vers les assets
-_ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "elements")
+_ASSETS = resource_path("assets/elements")
 
 # Cache d'images pour ne charger chaque image qu'une seule fois
 _image_cache = {}

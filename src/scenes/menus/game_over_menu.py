@@ -1,6 +1,6 @@
-import os
 import pygame
 from src.scenes.scene import Scene
+from src.utils.functions import resource_path
 
 class GameOverMenu(Scene):
     def __init__(self, game):
@@ -13,10 +13,9 @@ class GameOverMenu(Scene):
         self.overlay.fill((0, 0, 0))
         self.overlay.set_alpha(180)
 
-        base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
-        self.replay_button_img = pygame.image.load(os.path.join(base_path, "button_replay.png")).convert_alpha()
-        self.main_button_img = pygame.image.load(os.path.join(base_path, "button_main.png")).convert_alpha()
-        self.loose_police  = pygame.image.load(os.path.join(base_path, "police_loose.png")).convert_alpha()
+        self.replay_button_img = pygame.image.load(resource_path("assets/elements/button_replay.png")).convert_alpha()
+        self.main_button_img = pygame.image.load(resource_path("assets/elements/button_main.png")).convert_alpha()
+        self.loose_police  = pygame.image.load(resource_path("assets/elements/police_loose.png")).convert_alpha()
 
         center_x = self.game.screen_width / 2
         center_y = self.game.screen_height / 2 + 50
@@ -29,7 +28,7 @@ class GameOverMenu(Scene):
         self.title_rect = self.loose_police.get_rect(centerx=center_x, bottom=center_y - 140)
 
         # Son
-        self.click_sound = pygame.mixer.Sound(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds", "click.mp3"))
+        self.click_sound = pygame.mixer.Sound(resource_path("assets/sounds/click.mp3"))
 
     def enter(self):
         if self.game.timer.running:

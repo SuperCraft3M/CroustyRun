@@ -1,8 +1,8 @@
 import pygame
-import os
 from src.scenes.cutscenes.base_cutscene import BaseCutscene, _load_cutscene_image
 from src.utils.json_parser import save
 from src.scenes.menus.leaderboard import add_score_async
+from src.utils.functions import resource_path
 
 
 class EndingCutscene(BaseCutscene):
@@ -11,8 +11,7 @@ class EndingCutscene(BaseCutscene):
         self.score_saved = False
 
         # Son de saut pour quand le jefe est happy
-        sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
-        self.jump_sound = pygame.mixer.Sound(os.path.join(sounds_path, "jump.mp3"))
+        self.jump_sound = pygame.mixer.Sound(resource_path("assets/sounds/jump.mp3"))
 
     def get_jefe_images(self):
         # OPTIM: Utilise le cache d'images
@@ -96,7 +95,7 @@ class EndingCutscene(BaseCutscene):
         player_name = getattr(self.game, "player_name", "Joueur")
 
         self.game.scores[player_name] = timer_str
-        save("scores.json", self.game.scores)
+        save(resource_path("scores.json"), self.game.scores)
 
         temps_en_secondes = temps_ms / 1000.0
         add_score_async(player_name, temps_en_secondes)

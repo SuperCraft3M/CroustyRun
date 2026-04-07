@@ -1,5 +1,5 @@
-import time
 import os
+import time
 
 from src.config import isDevMode
 from src.scenes.scene import Scene
@@ -12,6 +12,7 @@ from src.components.game_elements import (
 from src.utils.functions import (
     pygame,
     show_time,
+    resource_path,
 )
 
 # OPTIM: Cache global pour les images de niveau
@@ -56,48 +57,45 @@ class BaseLevelScene(Scene):
         self.has_touched_brick = False  # Track si le joueur a touché une brick/obstacle
 
         # Son de marche sur le ground
-        self.sounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "sounds")
-        self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "ground.mp3"))
+        self.ground_walk_sound = pygame.mixer.Sound(resource_path("assets/sounds/ground.mp3"))
         self.is_ground_sound_playing = False
         self.ground_sound_grace_frames = 0  # Frames de grâce avant d'arrêter le son
 
         # Son de saut
-        self.jump_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "jump.mp3"))
+        self.jump_sound = pygame.mixer.Sound(resource_path("assets/sounds/jump.mp3"))
         self.player_was_on_ground = True  # Pour détecter le début du saut
 
         # Son de perte de vie
-        self.oof_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "oof.mp3"))
+        self.oof_sound = pygame.mixer.Sound(resource_path("assets/sounds/oof.mp3"))
 
         # Son de marche sur métal (MobilePlatform)
-        self.metal_walk_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "walk_metal.mp3"))
+        self.metal_walk_sound = pygame.mixer.Sound(resource_path("assets/sounds/walk_metal.mp3"))
         self.is_metal_sound_playing = False
         self.metal_sound_grace_frames = 0
 
         # Son de mort d'ennemi
-        self.kill_enemy_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "kill_enemy.mp3"))
+        self.kill_enemy_sound = pygame.mixer.Sound(resource_path("assets/sounds/kill_enemy.mp3"))
 
         # Son de tir ennemi (Bin)
-        self.shoot_enemy_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "shoot_enemies.mp3"))
+        self.shoot_enemy_sound = pygame.mixer.Sound(resource_path("assets/sounds/shoot_enemies.mp3"))
 
         # Son d'activation du LuckyCrousty
-        self.crousty_box_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "crousty_box.mp3"))
+        self.crousty_box_sound = pygame.mixer.Sound(resource_path("assets/sounds/crousty_box.mp3"))
 
         # Son de chute dans le vide
-        self.fall_void_sound = pygame.mixer.Sound(os.path.join(self.sounds_path, "fall_void.mp3"))
+        self.fall_void_sound = pygame.mixer.Sound(resource_path("assets/sounds/fall_void.mp3"))
 
         # OPTIM: Utilise le cache d'images
-        self.pathtoassets = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements", "hearts")
-        self.alive_heart_img = _load_level_image(os.path.join(self.pathtoassets, "alive_heart.png"))
-        self.dead_heart_img = _load_level_image(os.path.join(self.pathtoassets, "dead_heart.png"))
+        self.alive_heart_img = _load_level_image(resource_path("assets/elements/hearts/alive_heart.png"))
+        self.dead_heart_img = _load_level_image(resource_path("assets/elements/hearts/dead_heart.png"))
 
         # Délai avant game over
         self.game_over_delay_active = False
         self.game_over_delay_timer = 0
 
         # OPTIM: Utilise le cache d'images
-        self.crousty_icons_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "elements")
-        self.crousty_power_icon = _load_level_image(os.path.join(self.crousty_icons_path, "crousty_power.png"))
-        self.crousty_vitesse_icon = _load_level_image(os.path.join(self.crousty_icons_path, "crousty_vitesse.png"))
+        self.crousty_power_icon = _load_level_image(resource_path("assets/elements/crousty_power.png"))
+        self.crousty_vitesse_icon = _load_level_image(resource_path("assets/elements/crousty_vitesse.png"))
 
         # Camion/BinTruck de fin de niveau et scène suivante
         self.camion = None  # Ancien camion (deprecated)
@@ -105,7 +103,7 @@ class BaseLevelScene(Scene):
         self.next_scene = None  # Nom de la scène suivante (cutscene)
 
         # Charger les images de fond (background et city)
-        self.backgrounds_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "backgrounds")
+        self.backgrounds_path = resource_path("assets/backgrounds")
         self._load_background_images()
 
     def _load_background_images(self):

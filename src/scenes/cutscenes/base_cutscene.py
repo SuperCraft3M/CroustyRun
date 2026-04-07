@@ -1,9 +1,10 @@
 import random
-import pygame
 import os
+import pygame
 from src.scenes.scene import Scene
 from src.components.textbox import TextBox
 from src.components.game_elements import RandomCloud
+from src.utils.functions import resource_path
 
 
 # OPTIM: Cache global pour les images des cutscenes
@@ -29,7 +30,7 @@ class BaseCutscene(Scene):
 
     def __init__(self, game):
         super().__init__(game)
-        self.base_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets")
+        self.base_path = resource_path("assets")
         self.textbox = TextBox(game)
         self.screen_height = pygame.display.get_surface().get_height()
 
@@ -91,7 +92,7 @@ class BaseCutscene(Scene):
         self.current_action = None
 
         # Son de marche sur le ground
-        self.ground_walk_sound = pygame.mixer.Sound(os.path.join(self.base_path, "sounds", "ground.mp3"))
+        self.ground_walk_sound = pygame.mixer.Sound(resource_path("assets/sounds/ground.mp3"))
         self.is_ground_sound_playing = False
 
         self._init_timer()

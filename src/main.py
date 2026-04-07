@@ -1,4 +1,3 @@
-import os
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
 import cProfile
 import pstats
@@ -40,7 +39,7 @@ class Game:
         pygame.display.set_caption("CroustyRun")
 
         # Chargement de l'icone dans la window en haut
-        icon_path = os.path.join(os.path.dirname(__file__), "..", "assets", "elements", "luckyCrousty.png")
+        icon_path = resource_path("assets/elements/luckyCrousty.png")
         pygame.display.set_icon(pygame.image.load(icon_path).convert_alpha())
 
         self.clock = pygame.time.Clock()
@@ -66,7 +65,7 @@ class Game:
         self.previous_scene_name = ""
         self.change_scene("main_menu")
 
-        self.scores = load("scores.json")
+        self.scores = load(resource_path("scores.json"))
 
     def run(self):
         while True:
