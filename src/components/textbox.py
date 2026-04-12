@@ -1,25 +1,100 @@
 import pygame
 
+_unicode_font_cache = {}
+
+
+def _get_unicode_font(size):
+    """Retourne une police Unicode calibrée pour avoir la même hauteur que Font(None, size)."""
+    if size in _unicode_font_cache:
+        return _unicode_font_cache[size]
+
+    target_height = pygame.font.Font(None, size).get_height()
+
+    for name in ['segoeui', 'arial', 'freesans', 'dejavusans']:
+        best_font = None
+        best_diff = float('inf')
+        for s in range(max(1, size - 20), size + 21):
+            f = pygame.font.SysFont(name, s)
+            diff = abs(f.get_height() - target_height)
+            if diff < best_diff:
+                best_diff = diff
+                best_font = f
+            if diff == 0:
+                break
+        if best_font is not None:
+            _unicode_font_cache[size] = best_font
+            return best_font
+
+    _unicode_font_cache[size] = pygame.font.Font(None, size)
+    return _unicode_font_cache[size]
+
+
+def _render_line_mixed(text, ascii_font, unicode_font, color):
+    """Rend une ligne en alternant ascii_font (ASCII) et unicode_font (non-ASCII).
+    La hauteur de la surface est fixée à ascii_font.get_linesize() pour rester cohérente."""
+    line_height = ascii_font.get_linesize()
+
+    segments = []
+    current = ""
+    current_is_unicode = None
+    for char in text:
+        char_is_unicode = ord(char) > 255
+        if current_is_unicode is None:
+            current_is_unicode = char_is_unicode
+        if char_is_unicode != current_is_unicode:
+            segments.append((current, current_is_unicode))
+            current = char
+            current_is_unicode = char_is_unicode
+        else:
+            current += char
+    if current:
+        segments.append((current, current_is_unicode))
+
+    surfaces = []
+    for seg_text, seg_is_unicode in segments:
+        font = unicode_font if seg_is_unicode else ascii_font
+        surfaces.append(font.render(seg_text, True, color))
+
+    if not surfaces:
+        return pygame.Surface((1, line_height), pygame.SRCALPHA)
+
+    total_width = max(1, sum(s.get_width() for s in surfaces))
+    result = pygame.Surface((total_width, line_height), pygame.SRCALPHA)
+    x = 0
+    for surf in surfaces:
+        y = max(0, (line_height - surf.get_height()) // 2)
+        result.blit(surf, (x, y))
+        x += surf.get_width()
+    return result
+
 
 def _draw_rounded_rect(surface, rect, color, radius):
     """Dessine un rectangle avec coins arrondis"""
     pygame.draw.rect(surface, color, rect, border_radius=radius)
 
 
-def _render_multiline_text(lines, font, color):
-    """Rend plusieurs lignes de texte sur une surface"""
+def _render_multiline_text(lines, font, color, unicode_font=None):
+    """Rend plusieurs lignes de texte sur une surface.
+    Si unicode_font est fourni, les caractères non-ASCII sont rendus avec cette police."""
     if not lines:
         return pygame.Surface((0, 0), pygame.SRCALPHA)
 
     line_height = font.get_linesize()
-    max_width = max(font.size(line)[0] for line in lines)
-    total_height = line_height * len(lines)
+
+    line_surfaces = []
+    for line in lines:
+        has_unicode = unicode_font and any(ord(c) > 255 for c in line)
+        if has_unicode:
+            surf = _render_line_mixed(line, font, unicode_font, color)
+        else:
+            surf = font.render(line, True, color)
+        line_surfaces.append(surf)
+
+    max_width = max(s.get_width() for s in line_surfaces)
+    total_height = line_height * len(line_surfaces)
 
     surface = pygame.Surface((max_width, total_height), pygame.SRCALPHA)
-
-    for i, line in enumerate(lines):
-        line_surface = font.render(line, True, color)
-        # Centrer chaque ligne
+    for i, line_surface in enumerate(line_surfaces):
         x = (max_width - line_surface.get_width()) // 2
         surface.blit(line_surface, (x, i * line_height))
 
@@ -64,13 +139,13 @@ class TextBox:
         # Calculer la largeur max disponible pour le texte
         max_bubble_width = self.game.screen_width - self.margin * 2 - self.padding * 2
 
-        # Essayer avec la taille de police normale, réduire si nécessaire
         font_size = self.base_font_size
         font = pygame.font.Font(None, font_size)
+        unicode_font = _get_unicode_font(font_size)
 
         # Wrapper le texte
         lines = _wrap_text(text, font, max_bubble_width)
-        text_surface = _render_multiline_text(lines, font, text_color)
+        text_surface = _render_multiline_text(lines, font, text_color, unicode_font)
 
         # Créer la boîte pour le texte
         box_width = text_surface.get_width() + self.padding * 2
@@ -159,8 +234,9 @@ class TextBox:
             # Wrapper le texte si nécessaire
             max_width = self.game.screen_width - self.margin * 4
             font = pygame.font.Font(None, self.base_font_size)
+            unicode_font = _get_unicode_font(self.base_font_size)
             lines = _wrap_text(text, font, max_width)
-            text_surface = _render_multiline_text(lines, font, text_color)
+            text_surface = _render_multiline_text(lines, font, text_color, unicode_font)
 
             box_rect = text_surface.get_rect().inflate(self.padding * 2, self.padding * 2)
 
@@ -186,5 +262,3 @@ class TextBox:
             # Dessiner le texte
             text_rect = text_surface.get_rect(center=box_rect.center)
             screen.blit(text_surface, text_rect)
-
-

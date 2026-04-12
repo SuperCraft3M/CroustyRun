@@ -14,12 +14,23 @@ class EndGame(Scene):
         self.base_credits = [
             "CROUSTY RUN",
             "",
-            "Un grand merci d'avoir joué !",
-            "",
             "Développeurs :",
-            "On mettra nos noms/pseudos ici",
+            "Malik BOUAISSI - mlk0622",
+            "Mathis JACQUES--LLORENS - SuperCraft3M",
+            "Antoine PICOU - stevi2007",
+            "Mohammed BELFAR - wassity",
             "",
-            "On se mettra d'accord sur quoi mettre en détail après"
+            "Crédits sons :",
+            "Carlo BIANCA",
+            "Malik BOUAISSI",
+            "Mathis JACQUES--LLORENS",
+            "Antoine PICOU",
+            "Mohammed BELFAR",
+            "",
+            "Design : ",
+            "Antoine PICOU",
+            "",
+            "Un grand merci d'avoir joué !",
         ]
         self.lines = []
 

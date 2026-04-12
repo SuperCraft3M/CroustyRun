@@ -7,10 +7,11 @@ Platformer codé en Python dont le but est de récupérer des déchets afin de d
 
 Commande de build :
 ```bash
-  python -m nuitka --standalone --onefile `
-  --include-data-dir=assets=assets `
-  --include-package=pymysql `
-  --include-package-data=certifi `
-  --output-dir=build_final `
-  src/main.py
+python -m nuitka --standalone --onefile `
+--include-data-dir=assets=assets `
+--include-package=pymysql `
+--include-package-data=certifi `
+--windows-disable-console `
+--output-dir=build_final `
+src/main.py
 ```

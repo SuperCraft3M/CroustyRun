@@ -23,7 +23,6 @@ class Level1(BaseLevelScene):
         self.elements = [
             Obstacle(x=7150, bottom_y=3750),
             Obstacle(x=394, bottom_y=2835),
-            Brick(x=1970, bottom_y=2835, version=1),
             Obstacle(x=6390, bottom_y=2835),
             Brick(x=1970, bottom_y=2820, version=1),
             Obstacle(x=3402, bottom_y=2697),

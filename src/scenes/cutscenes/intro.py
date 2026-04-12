@@ -8,6 +8,7 @@ class IntroCutscene(BaseCutscene):
         self.typed_name = ""
         super().__init__(game)
         self.game.player_name = "Joueur"  # Nom par défaut
+        self.game.texte_didacticiel = "Écris ton pseudo ici :"
 
     def get_jefe_images(self):
         # OPTIM: Utilise le cache d'images
@@ -56,6 +57,8 @@ class IntroCutscene(BaseCutscene):
             (None, None, 2, None),
             ("Dans ce cas, il faut que tu élimines toutes les ordures de la ville...", "top_right", 5, None),
             ("...comme ça, le vent soufflera et chassera ce vilain nuage de saleté !", "top_right", 4, None),
+            ("Ah et j'allais oublier, utilises Q/D ou ←/→ pour te déplacer...", "top_right", 6, None),
+            ("...ESPACE pour sauter et Z ou ↑ pour monter les échelles !", "top_right", 6, None),
             ("C'est le moment ! Saute, cours et attrape tous les déchets.", "bottom_center", 4, None),
             ("En route pour le premier niveau !", "bottom_center", 3, lambda: self.move_player_to(1400, 3))
         ]
@@ -93,12 +96,20 @@ class IntroCutscene(BaseCutscene):
 
         # Dessiner l'interface de saisie de nom (spécifique à intro)
         if self.asking_name:
-            font = pygame.font.Font(None, 48)
-            text_surface = font.render(self.typed_name + "_", True, (255, 255, 255))
-            rect = text_surface.get_rect(center=(self.game.screen_width // 2, self.game.screen_height // 2))
+            prompt_font = pygame.font.Font(None, 40)
+            input_font = pygame.font.Font(None, 48)
 
-            bg_rect = rect.inflate(40, 40)
+            prompt_text = getattr(self.game, "texte_didacticiel", "")
+            prompt_surface = prompt_font.render(prompt_text, True, (255, 255, 255))
+
+            text_surface = input_font.render(self.typed_name + "_", True, (255, 255, 255))
+            rect = text_surface.get_rect(center=(self.game.screen_width // 2, self.game.screen_height // 2))
+            prompt_rect = prompt_surface.get_rect(midbottom=(rect.centerx, rect.top - 12))
+
+            ui_rect = rect.union(prompt_rect)
+            bg_rect = ui_rect.inflate(40, 40)
             pygame.draw.rect(screen, (0, 0, 0), bg_rect)
             pygame.draw.rect(screen, (255, 255, 255), bg_rect, 2)
 
+            screen.blit(prompt_surface, prompt_rect)
             screen.blit(text_surface, rect)
