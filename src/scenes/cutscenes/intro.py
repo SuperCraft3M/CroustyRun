@@ -57,6 +57,8 @@ class IntroCutscene(BaseCutscene):
             (None, None, 2, None),
             ("Dans ce cas, il faut que tu élimines toutes les ordures de la ville...", "top_right", 5, None),
             ("...comme ça, le vent soufflera et chassera ce vilain nuage de saleté !", "top_right", 4, None),
+            ("Ah et j'allais oublier, utilises Q/D ou ←/→ pour te déplacer...", "top_right", 6, None),
+            ("...ESPACE pour sauter et Z ou ↑ pour monter les échelles !", "top_right", 6, None),
             ("C'est le moment ! Saute, cours et attrape tous les déchets.", "bottom_center", 4, None),
             ("En route pour le premier niveau !", "bottom_center", 3, lambda: self.move_player_to(1400, 3))
         ]
