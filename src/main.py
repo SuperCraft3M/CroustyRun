@@ -1,6 +1,7 @@
 import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
 import cProfile
 import pstats
+from codecarbon import EmissionsTracker
 
 from src.config import isDevMode
 from src.scenes.cutscenes.afterLvl1 import AfterLvl1Cutscene
@@ -30,7 +31,7 @@ class Game:
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
             except Exception:
                 pass
-        #------------------------------------
+        # ------------------------------------
 
         pygame.init()
         self.screen_width = 1280
@@ -45,8 +46,9 @@ class Game:
         self.clock = pygame.time.Clock()
         self.timer = Timer()
         self.current_scene = None
-        self.scenes = {} # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
-        self.scenes = { # ATTENTION : Si c'est un niveau toujours écrire "level" dans son nom et si c'est une cutscene toujours écrire "cutscene" sinon ça risque de casser la boucle du jeu
+        self.scenes = {}  # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
+        self.scenes = {
+            # ATTENTION : Si c'est un niveau toujours écrire "level" dans son nom et si c'est une cutscene toujours écrire "cutscene" sinon ça risque de casser la boucle du jeu
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
             "leaderboard": Leaderboard(self),
@@ -71,7 +73,7 @@ class Game:
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    return # Utilisation de return pour permettre au profiler de finir proprement
+                    return  # Utilisation de return pour permettre au profiler de finir proprement
                 self.current_scene.handle_events(event)
 
             self.current_scene.update()
@@ -94,8 +96,17 @@ if __name__ == "__main__":
         profiler = cProfile.Profile()
         profiler.enable()
 
-    game = Game()
-    game.run()
+    if isDevMode:
+        tracker = EmissionsTracker()
+        tracker.start()
+        try:
+            game = Game()
+            game.run()
+        finally:
+            tracker.stop()
+    else:
+        game = Game()
+        game.run()
 
     if isDevMode:
         profiler.disable()
