@@ -1,4 +1,4 @@
-import ctypes  # Uniquement utile pour communiquer avec Windows pour l'icône de la barre des tâches
+import ctypes
 import cProfile
 import pstats
 from codecarbon import EmissionsTracker
@@ -23,15 +23,12 @@ from src.utils.json_parser import *
 
 class Game:
     def __init__(self):
-        # BLOC UNIQUE POUR L'ICÔNE DE LA BARRE DES TÂCHES SUR WINDOWS
         if sys.platform == "win32":
             try:
-                # On définit un identifiant unique pour ton jeu
                 myappid = 'lesBoss.croustyrun.v1'
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
             except Exception:
                 pass
-        # ------------------------------------
 
         pygame.init()
         self.screen_width = 1280
@@ -39,16 +36,14 @@ class Game:
         self.screen = pygame.display.set_mode((self.screen_width, self.screen_height))
         pygame.display.set_caption("CroustyRun")
 
-        # Chargement de l'icone dans la window en haut
         icon_path = resource_path("assets/elements/luckyCrousty.png")
         pygame.display.set_icon(pygame.image.load(icon_path).convert_alpha())
 
         self.clock = pygame.time.Clock()
         self.timer = Timer()
         self.current_scene = None
-        self.scenes = {}  # On ajoute l'attribut avant de l'instancier pour éviter les erreurs de référence circulaire
+        self.scenes = {}
         self.scenes = {
-            # ATTENTION : Si c'est un niveau toujours écrire "level" dans son nom et si c'est une cutscene toujours écrire "cutscene" sinon ça risque de casser la boucle du jeu
             "devModeScene": DevModeScene(self),
             "main_menu": MainMenu(self),
             "leaderboard": Leaderboard(self),
@@ -73,13 +68,12 @@ class Game:
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    return  # Utilisation de return pour permettre au profiler de finir proprement
+                    return
                 self.current_scene.handle_events(event)
 
             self.current_scene.update()
             self.current_scene.draw(self.screen)
             pygame.display.flip()
-            # OPTIM: tick() standard (pas tick_busy_loop qui consomme trop de CPU)
             self.clock.tick(60)
 
     def change_scene(self, scene_name):

@@ -1,4 +1,4 @@
-isDevMode = False  # Variable globale pour activer/désactiver le mode développeur
+isDevMode = False
 
 GRAVITY = 35
 FPS = 60
@@ -9,7 +9,6 @@ FISH_SPEED = 5
 BIN_MOVE_SPEED = 2
 BIN_TROWING_SPEED = 7
 
-# Configuration de la base de données
 DB_CONFIG = {
     "host": "databases.supercraft.tech",
     "user": "CroustyRun",

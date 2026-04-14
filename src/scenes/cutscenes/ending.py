@@ -10,11 +10,9 @@ class EndingCutscene(BaseCutscene):
         super().__init__(game)
         self.score_saved = False
 
-        # Son de saut pour quand le jefe est happy
         self.jump_sound = pygame.mixer.Sound(resource_path("assets/sounds/jump.mp3"))
 
     def get_jefe_images(self):
-        # OPTIM: Utilise le cache d'images
         return [
             _load_cutscene_image(self.base_path, "elements", "jefe_boss.png"),
             _load_cutscene_image(self.base_path, "elements", "jefe_happy.png")
@@ -65,13 +63,11 @@ class EndingCutscene(BaseCutscene):
         ]
 
     def set_jefe_animation(self, index):
-        """Override: le jefe happy est plus grand, donc on ajuste la position Y."""
         if self.jefe_animation_index == index:
             return True
 
         if index == 1:
             self.jefe_rect.y -= 100
-            # Jouer le son de saut quand le jefe devient happy
             self.jump_sound.play()
         else:
             self.jefe_rect.y += 100
@@ -80,7 +76,6 @@ class EndingCutscene(BaseCutscene):
         return True
 
     def save_final_score(self):
-        """Sauvegarde le score du joueur dans le fichier JSON et dans la BDD"""
         if self.score_saved:
             return True
         self.score_saved = True

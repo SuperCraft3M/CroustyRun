@@ -6,7 +6,6 @@ class AfterLvl2Cutscene(BaseCutscene):
         super().__init__(game)
 
     def get_jefe_images(self):
-        # OPTIM: Utilise le cache d'images
         return [
             _load_cutscene_image(self.base_path, "elements", "jefe_side.png"),
             _load_cutscene_image(self.base_path, "elements", "jefe_thinking.png")

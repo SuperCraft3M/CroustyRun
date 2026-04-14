@@ -11,7 +11,6 @@ class Level1(BaseLevelScene):
         self.level_width = 7400
         self.level_height = 3000
 
-        # --- Sol dynamique : liste de sections (start_x, end_x, variante) ---
         self.ground_sections = build_ground_sections(self.level_height, [
             dict(start_x=0, end_x=2015, variant=1, polluted="polluted", has_left=False, has_left_omen=False, has_right=True, has_right_omen=False),
             dict(start_x=2202, end_x=3814, variant=2, polluted="polluted", has_left=True, has_left_omen=False, has_right=True, has_right_omen=False),
@@ -93,23 +92,18 @@ class Level1(BaseLevelScene):
         for mobile_platform in mobiles_platforms:
             self.elements.append(mobile_platform)
 
-        # --- Camion poubelle de fin de niveau (obstacle solide) ---
         self.bin_truck = BinTruck(x=6996, bottom_y=2836)
         self.next_scene = "afterLvl1_cutscene"
 
-        # --- Listes de collision construites automatiquement ---
         self.setup_level_common()
 
-        # --- Joueur ---
         self.player = Player(start_x=59, ground_y=2835)
 
-        # Config du comportement standard géré par BaseLevelScene.
         self.show_progress_bar = True
         self.track_last_ground_position = True
         self.fall_respawn_enabled = True
         self.auto_game_over_enabled = True
 
-        # --- Ennemis ---
         self.enemies = [
             Bin(start_x=6849, ground_y=2836, shoot_interval_seconds=1.5),
             Fish(start_x=628, ground_y=2835),
@@ -121,7 +115,6 @@ class Level1(BaseLevelScene):
             Bin(start_x=3700, ground_y=1540, shoot_interval_seconds=1.5),
         ]
 
-        # --- Sauvegarde de la dernière position (pour respawn après chute) ---
         self.last_ground_position = (59, 2835)
 
     def get_pollution_level(self):

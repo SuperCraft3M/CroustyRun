@@ -7,11 +7,10 @@ class IntroCutscene(BaseCutscene):
         self.asking_name = False
         self.typed_name = ""
         super().__init__(game)
-        self.game.player_name = "Joueur"  # Nom par défaut
+        self.game.player_name = "Joueur"
         self.game.texte_didacticiel = "Écris ton pseudo ici :"
 
     def get_jefe_images(self):
-        # OPTIM: Utilise le cache d'images
         return [
             _load_cutscene_image(self.base_path, "elements", "jefe_intro_crying.png"),
             _load_cutscene_image(self.base_path, "elements", "jefe_intro_sit.png")
@@ -64,7 +63,6 @@ class IntroCutscene(BaseCutscene):
         ]
 
     def start_asking_name(self):
-        """Action déclenchée par le dialogue pour afficher la saisie de texte"""
         self.asking_name = True
         return False
 
@@ -94,7 +92,6 @@ class IntroCutscene(BaseCutscene):
     def draw(self, screen):
         super().draw(screen)
 
-        # Dessiner l'interface de saisie de nom (spécifique à intro)
         if self.asking_name:
             prompt_font = pygame.font.Font(None, 40)
             input_font = pygame.font.Font(None, 48)

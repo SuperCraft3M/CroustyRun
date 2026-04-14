@@ -9,31 +9,23 @@ class MainMenu(Scene):
     def __init__(self, game):
         super().__init__(game)
 
-        # Initialisation de la police
         self.font = pygame.font.Font(None, 36)
 
-        # Paramètres de positionnement par défaut
         center_x = self.game.screen_width / 2
         screen_height = pygame.display.get_surface().get_height()
 
-        # Charger les éléments de fond
         self.ground = pygame.image.load(resource_path("assets/backgrounds/main.png")).convert_alpha()
 
-        # Charger l'image du
-        # convert_alpha() est utilisé pour les images avec transparence, comme les boutons, afin de préserver les zones transparentes [CONSOMME PLUS DE PROCESSEUR]
         self.start_button_img = pygame.image.load(resource_path("assets/elements/button_play.png")).convert_alpha()
         self.infos_button_img = pygame.image.load(resource_path("assets/elements/button_ranking.png")).convert_alpha()
         self.quit_button_img = pygame.image.load(resource_path("assets/elements/button_leave.png")).convert_alpha()
 
-        # Position des éléments de fond
         self.ground_rect = self.ground.get_rect(bottomleft=(0, screen_height))
 
-        # Positions des boutons
         self.quit_button_rect = self.quit_button_img.get_rect(midbottom=(center_x, self.game.screen_height - 50))
         self.options_button_rect = self.infos_button_img.get_rect(midbottom=(center_x, self.quit_button_rect.top - 20))
         self.start_button_rect = self.start_button_img.get_rect(midbottom=(center_x, self.options_button_rect.top - 20))
 
-        # Précharger le son de clic
         self.click_sound = pygame.mixer.Sound(resource_path("assets/sounds/click.mp3"))
 
 
@@ -56,7 +48,7 @@ class MainMenu(Scene):
                 self.game.change_scene("leaderboard")
             elif self.quit_button_rect.collidepoint(event.pos):
                 self.click_sound.play()
-                time.sleep(0.3)  # Attendre que le son soit joué
+                time.sleep(0.3)
                 quit_game()
 
 
