@@ -28,6 +28,8 @@ def quit_game():
     pygame.quit()
     sys.exit()
 
+
+
 _dev_mode_cache = {"font_id": None, "surface": None, "rect": None}
 
 def draw_dev_mode_button(screen, font):
