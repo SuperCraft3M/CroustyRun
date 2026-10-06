@@ -21,6 +21,8 @@ def resource_path(relative_path):
     return os.path.join(base_path, relative_path)
 
 
+
+
 def quit_game():
     """Ferme proprement le jeu et le système."""
     pygame.quit()
