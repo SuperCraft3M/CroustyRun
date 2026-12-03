@@ -141,6 +141,22 @@ class Leaderboard(Scene):
         super().draw(screen)
 
 
+def _connect_db():
+    """Crée une connexion PyMySQL à partir de DB_CONFIG."""
+    import pymysql
+
+    if not all(DB_CONFIG.get(k) for k in ("host", "user", "database")):
+        raise ValueError("Base de données non configurée")
+
+    return pymysql.connect(
+        host=DB_CONFIG["host"],
+        user=DB_CONFIG["user"],
+        password=DB_CONFIG["password"],
+        database=DB_CONFIG["database"],
+        connect_timeout=5,
+    )
+
+
 def fetch_leaderboard_scores(limit=9):
     try:
         import pymysql
@@ -148,13 +164,7 @@ def fetch_leaderboard_scores(limit=9):
         return [], "Module pymysql non installé"
 
     try:
-        connection = pymysql.connect(
-            host=DB_CONFIG["host"],
-            user=DB_CONFIG["user"],
-            password=DB_CONFIG["password"],
-            database=DB_CONFIG["database"],
-            connect_timeout=5
-        )
+        connection = _connect_db()
 
         cursor = connection.cursor()
         cursor.execute("""
@@ -171,6 +181,8 @@ def fetch_leaderboard_scores(limit=9):
 
         return scores, None
 
+    except ValueError as err:
+        return [], str(err)
     except pymysql.err.OperationalError as err:
         error_code = err.args[0] if err.args else None
         if error_code == 2003:
@@ -181,7 +193,7 @@ def fetch_leaderboard_scores(limit=9):
             return [], "Base de données introuvable"
         else:
             return [], "Aucune connexion internet"
-    except Exception as e:
+    except Exception:
         return [], "Aucune connexion internet"
 
 
@@ -192,13 +204,7 @@ def add_score(pseudo, temps):
         return False, "Module pymysql non installé"
 
     try:
-        connection = pymysql.connect(
-            host=DB_CONFIG["host"],
-            user=DB_CONFIG["user"],
-            password=DB_CONFIG["password"],
-            database=DB_CONFIG["database"],
-            connect_timeout=5
-        )
+        connection = _connect_db()
 
         cursor = connection.cursor()
         cursor.execute("""
@@ -212,6 +218,8 @@ def add_score(pseudo, temps):
 
         return True, "Score enregistré avec succès"
 
+    except ValueError as err:
+        return False, str(err)
     except pymysql.err.OperationalError as err:
         error_code = err.args[0] if err.args else None
         if error_code == 2003:
